@@ -8,10 +8,6 @@ from domaintools.exceptions import ServiceUnavailableException
 
 def test_iris_enrich_does_not_repeat_account_info_call():
     """Confirm account_information is fetched only once for multiple iris_enrich calls on same API instance."""
-    # Reset class-level state that may have been set by previous tests
-    API.limits = {}
-    API.limits_set = False
-
     api = API("test_user", "test_key", rate_limit=True)
 
     # Fake account info response
@@ -79,10 +75,6 @@ def test_iris_enrich_does_not_repeat_account_info_call():
 
 def test_iris_enrich_succeeds_when_account_info_is_rate_limited():
     """Verify that iris_enrich proceeds normally even if account_information returns a 503."""
-    # Reset class-level state that may have been set by previous tests
-    API.limits = {}
-    API.limits_set = False
-
     api = API("test_user", "test_key", rate_limit=True)
 
     # Fake iris-enrich response
@@ -135,7 +127,7 @@ def test_iris_enrich_succeeds_when_account_info_is_rate_limited():
     )
 
     # Verify limits_set was set to True so it won't retry account_info
-    assert api.limits_set is True
+    assert api.domains._rate_limiter.limits_set is True
 
     # Verify the result contains expected data
     assert result["results_count"] == 1

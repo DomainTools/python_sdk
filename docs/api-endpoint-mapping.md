@@ -1,0 +1,87 @@
+# API Endpoint Mapping
+
+Quick-reference table: Python method → HTTP method → URL path → result class → v3 client namespace.
+
+For RTTF feeds, the URL switches between `v1/feed/<slug>/` (streaming) and `v1/download/<slug>/` (batch) based on the `endpoint` kwarg (default `feed`).
+
+## Standard API — DomainsAPI (`api.domains`)
+
+| Method | HTTP | URL | Result class | Client |
+|---|---|---|---|---|
+| `brand_monitor(query)` | GET | `/v1/mark-alert` | `Results` | `DomainsAPI` |
+| `domain_profile(query)` | GET | `/v1/{query}` | `Results` | `DomainsAPI` |
+| `domain_history(query)` | GET | `/v1/domain-history` | `Results` | `DomainsAPI` |
+| `domain_search(query)` | GET | `/v2/domain-search` | `Results` | `DomainsAPI` |
+| `hosting_history(query)` | GET | `/v1/{query}/hosting-history` | `GroupedIterable` | `DomainsAPI` |
+| `name_server_monitor(query)` | GET | `/v1/name-server-monitor` | `Results` | `DomainsAPI` |
+| `parsed_whois(query)` | GET | `/v1/{query}/whois/parsed` | `ParsedWhois` | `DomainsAPI` |
+| `parsed_domain_rdap(query)` | GET | `/v1/{query}/rdap/parsed/` | `ParsedDomainRdap` | `DomainsAPI` |
+| `registrant_monitor(query)` | GET | `/v1/registrant-alert` | `Results` | `DomainsAPI` |
+| `reputation(query)` | GET | `/v1/reputation` | `Reputation` | `DomainsAPI` |
+| `reverse_ip(domain)` | GET | `/v1/{domain}/reverse-ip` | `Results` | `DomainsAPI` |
+| `reverse_name_server(query)` | GET | `/v1/{query}/name-server-domains` | `Results` | `DomainsAPI` |
+| `reverse_whois(query)` | GET | `/v1/reverse-whois` | `Results` | `DomainsAPI` |
+| `risk(domain)` | GET | `/v1/risk` | `Reputation` | `DomainsAPI` |
+| `risk_evidence(domain)` | GET | `/v1/risk/evidence/` | `Results` | `DomainsAPI` |
+| `whois(query)` | GET | `/v1/{query}/whois` | `Results` | `DomainsAPI` |
+| `whois_history(query)` | GET | `/v1/{query}/whois/history` | `Results` | `DomainsAPI` |
+
+## IP Endpoints — IpsAPI (`api.ips`)
+
+| Method | HTTP | URL | Result class | Client |
+|---|---|---|---|---|
+| `host_domains(ip)` | GET | `/v1/{ip}/host-domains` | `Results` | `IpsAPI` |
+| `ip_monitor(query)` | GET | `/v1/ip-monitor` | `Results` | `IpsAPI` |
+| `ip_registrant_monitor(query)` | GET | `/v1/ip-registrant-monitor` | `Results` | `IpsAPI` |
+| `reverse_ip_whois(query\|ip)` | GET | `/v1/reverse-ip-whois` | `Results` | `IpsAPI` |
+
+## Accounts — AccountsAPI (`api.accounts`)
+
+| Method | HTTP | URL | Result class | Client |
+|---|---|---|---|---|
+| `account_information()` | GET | `/v1/account` | `Results` | `AccountsAPI` |
+| `available_api_calls()` | — | *(derived from account_information)* | `list` | `AccountsAPI` |
+
+## Iris — IrisAPI (`api.iris`)
+
+| Method | HTTP | URL | Result class | Client |
+|---|---|---|---|---|
+| `iris(domain\|ip\|email\|...)` | GET | `/v1/iris` | `Results` | `IrisAPI` |
+| `iris_enrich(*domains)` | POST | `/v1/iris-enrich/` | `Results` | `IrisAPI` |
+| `iris_enrich_cli(domains)` | POST | `/v1/iris-enrich/` | `Results` | `IrisAPI` |
+| `iris_investigate(...)` | GET / POST | `/v1/iris-investigate/` | `Results` | `IrisAPI` |
+
+> `iris_investigate` uses POST when `irisql` is provided (body = raw IrisQL string, params via query string); otherwise GET.
+
+## Iris Detect — DetectAPI (`api.detect`)
+
+| Method | HTTP | URL | Result class | Client |
+|---|---|---|---|---|
+| `iris_detect_monitors()` | GET | `/v1/iris-detect/monitors/` | `Results` | `DetectAPI` |
+| `iris_detect_new_domains()` | GET | `/v1/iris-detect/domains/new/` | `Results` | `DetectAPI` |
+| `iris_detect_watched_domains()` | GET | `/v1/iris-detect/domains/watched/` | `Results` | `DetectAPI` |
+| `iris_detect_ignored_domains()` | GET | `/v1/iris-detect/domains/ignored/` | `Results` | `DetectAPI` |
+| `iris_detect_manage_watchlist_domains(ids, state)` | PATCH | `/v1/iris-detect/domains/` | `Results` | `DetectAPI` |
+| `iris_detect_escalate_domains(ids, type)` | POST | `/v1/iris-detect/escalations/` | `Results` | `DetectAPI` |
+
+## Real-Time Threat Feeds (RTTF) — FeedsAPI (`api.feeds`)
+
+All feeds default to `endpoint="feed"` (streaming NDJSON via `FeedsResults`). Pass `endpoint="download"` to get a standard JSON batch listing via `Results`. Authentication is header-based (`X-Api-Key`) by default.
+
+| Method | Feed slug | Feed URL | Download URL | Feed result | Download result | Client |
+|---|---|---|---|---|---|---|
+| `nod()` | `nod` | `v1/feed/nod/` | `v1/download/nod/` | `FeedsResults` | `Results` | `FeedsAPI` |
+| `nad()` | `nad` | `v1/feed/nad/` | `v1/download/nad/` | `FeedsResults` | `Results` | `FeedsAPI` |
+| `noh()` | `noh` | `v1/feed/noh/` | `v1/download/noh/` | `FeedsResults` | `Results` | `FeedsAPI` |
+| `domainrdap()` | `domainrdap` | `v1/feed/domainrdap/` | `v1/download/domainrdap/` | `FeedsResults` | `Results` | `FeedsAPI` |
+| `domaindiscovery()` | `domaindiscovery` | `v1/feed/domaindiscovery/` | `v1/download/domaindiscovery/` | `FeedsResults` | `Results` | `FeedsAPI` |
+| `realtime_domain_risk()` | `domainrisk` | `v1/feed/domainrisk/` | `v1/download/domainrisk/` | `FeedsResults` | `Results` | `FeedsAPI` |
+| `domainhotlist()` | `domainhotlist` | `v1/feed/domainhotlist/` | `v1/download/domainhotlist/` | `FeedsResults` | `Results` | `FeedsAPI` |
+| `iphotlist()` | `iphotlist` | `v1/feed/iphotlist/` | `v1/download/iphotlist/` | `FeedsResults` | `Results` | `FeedsAPI` |
+| `iprisk()` | `iprisk` | `v1/feed/iprisk/` | `v1/download/iprisk/` | `FeedsResults` | `Results` | `FeedsAPI` |
+
+> Download endpoints only accept `limit` (all feeds) and additionally `page` / `prefix` for `realtime_domain_risk`, `domainhotlist`, `iphotlist`, and `iprisk`.
+
+## Certs — CertsAPI (`api.certs`)
+
+No endpoints in v3.0. Endpoints ship in v3.1 when the Certs REST API spec is available.
