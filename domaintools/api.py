@@ -120,7 +120,10 @@ class API:
 
     @always_sign_api_key.setter
     def always_sign_api_key(self, value: bool) -> None:
-        self.feeds.auth_mode = AuthMode.HMAC if value else AuthMode.HEADER
+        standard_mode, feeds_mode = API._resolve_auth_modes(value, None)
+        for client in (self.domains, self.ips, self.iris, self.accounts, self.detect, self.certs):
+            client.auth_mode = standard_mode
+        self.feeds.auth_mode = feeds_mode
 
     @property
     def header_authentication(self) -> bool:
@@ -128,10 +131,10 @@ class API:
 
     @header_authentication.setter
     def header_authentication(self, value: bool) -> None:
-        if value:
-            self.feeds.auth_mode = AuthMode.HEADER
-        else:
-            self.feeds.auth_mode = AuthMode.PLAIN_KEY
+        standard_mode, feeds_mode = API._resolve_auth_modes(None, value)
+        for client in (self.domains, self.ips, self.iris, self.accounts, self.detect, self.certs):
+            client.auth_mode = standard_mode
+        self.feeds.auth_mode = feeds_mode
 
     @property
     def verify_ssl(self):

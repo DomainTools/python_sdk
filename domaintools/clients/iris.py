@@ -16,7 +16,12 @@ class IrisAPI(BaseClient):
     SPEC_NAMES = ["iris"]
 
     def __call__(self, *args, **kwargs):
-        return self.iris(*args, **kwargs)
+        import warnings
+        warnings.warn(
+            "api.iris() is deprecated. Use api.iris_investigate() or api.iris_enrich() instead.",
+            DeprecationWarning,
+            stacklevel=2,
+        )
 
     def iris(
         self,

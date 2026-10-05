@@ -28,17 +28,32 @@ class TestIrisAPIAuthMode:
 
 
 class TestIrisAPICall:
-    """IrisAPI.__call__ delegates to self.iris()."""
+    """IrisAPI.__call__ is deprecated — emits DeprecationWarning and returns None."""
 
-    def test_call_invokes_iris_method(self, client):
-        client.iris = MagicMock(name="iris")
-        client(domain="example.com")
-        client.iris.assert_called_once_with(domain="example.com")
+    def test_call_emits_deprecation_warning(self, client):
+        import warnings
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            result = client(domain="example.com")
+        assert len(caught) == 1
+        assert issubclass(caught[0].category, DeprecationWarning)
+        assert "iris_investigate" in str(caught[0].message)
+        assert "iris_enrich" in str(caught[0].message)
 
-    def test_call_forwards_positional_args(self, client):
+    def test_call_returns_none(self, client):
+        import warnings
+        with warnings.catch_warnings(record=True):
+            warnings.simplefilter("always")
+            result = client(domain="example.com")
+        assert result is None
+
+    def test_call_does_not_invoke_iris_method(self, client):
+        import warnings
         client.iris = MagicMock(name="iris")
-        client("example.com")
-        client.iris.assert_called_once_with("example.com")
+        with warnings.catch_warnings(record=True):
+            warnings.simplefilter("always")
+            client(domain="example.com")
+        client.iris.assert_not_called()
 
 
 class TestIrisMethod:

@@ -44,6 +44,41 @@ being passed in as method arguments:
 api.iris_enrich('domaintools.com')
 ```
 
+Namespaced Access
+===================
+
+In v3, each product family is also accessible as a named client attribute. Use namespaced
+access to scope calls to a specific product or to pass a single client to a helper function:
+
+```python
+api.iris.iris_investigate(domain='domaintools.com')
+api.feeds.nod(after='-60')
+api.domains.domain_profile('domaintools.com')
+api.detect.iris_detect_monitors()
+api.ips.host_domains('8.8.8.8')
+api.accounts.account_information()
+```
+
+Individual clients can also be constructed directly, sharing a single `DTAuth` object:
+
+```python
+from domaintools.auth.dt_auth import DTAuth
+from domaintools.clients.feeds import FeedsAPI
+
+auth = DTAuth('my_user', 'my_key')
+feeds = FeedsAPI(auth)
+```
+
+Pass `None` as the username if you are only using header-authenticated endpoints (RTTF feeds):
+
+```python
+auth = DTAuth(None, 'my_key')
+feeds = FeedsAPI(auth)
+```
+
+> **Upgrading from v2?** See [docs/v3-migration.md](docs/v3-migration.md) for a full list of
+> what changed and what stayed the same.
+
 You can get an overview of every endpoint that you can interact with using the builtin help function:
 
 ```python
