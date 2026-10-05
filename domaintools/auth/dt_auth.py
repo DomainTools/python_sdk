@@ -20,7 +20,7 @@ class DTAuth:
 
     def __init__(
         self,
-        username: str,
+        username: Optional[str],
         key: str,
         *,
         key_sign_hash: str = "sha256",
@@ -39,6 +39,8 @@ class DTAuth:
 
         Path is normalized to a leading '/' before signing (v2 parity).
         """
+        if self.username is None:
+            raise ValueError("username is required for HMAC authentication")
         sign_path = path if path.startswith("/") else f"/{path}"
         params_copy = dict(params)
         params_copy["api_username"] = self.username
@@ -63,6 +65,8 @@ class DTAuth:
         elif mode == AuthMode.HEADER:
             headers["X-Api-Key"] = self.key
         elif mode == AuthMode.PLAIN_KEY:
+            if self.username is None:
+                raise ValueError("username is required for PLAIN_KEY authentication")
             params_copy["api_username"] = self.username
             params_copy["api_key"] = self.key
 

@@ -46,6 +46,9 @@ class TestConstruction:
         DTAuth("user", "key", key_sign_hash="sha256")
         DTAuth("user", "key", key_sign_hash="sha1")
 
+    def test_none_username_constructs_without_error(self):
+        DTAuth(None, "key")
+
 
 class TestSign:
     """sign() — golden signature vectors and purity."""
@@ -97,6 +100,11 @@ class TestApplyHeader:
         assert "timestamp" not in params
         assert "signature" not in params
 
+    def test_none_username_works_for_header_mode(self):
+        auth = DTAuth(None, "test_key")
+        params, headers = auth.apply("/v1/feed/nod/", {}, mode=AuthMode.HEADER)
+        assert headers.get("X-Api-Key") == "test_key"
+
 
 class TestApplyPlainKey:
     """apply() — PLAIN_KEY mode."""
@@ -117,6 +125,25 @@ class TestApplyPlainKey:
         params, headers = auth_sha256.apply("/v1/iris-investigate/", {}, mode=AuthMode.PLAIN_KEY)
         assert "timestamp" not in params
         assert "signature" not in params
+
+
+class TestNoneUsername:
+    """Behaviour when username=None — allowed for HEADER, rejected for HMAC/PLAIN_KEY."""
+
+    def test_hmac_raises_without_username(self):
+        auth = DTAuth(None, "test_key")
+        with pytest.raises(ValueError, match="username is required for HMAC"):
+            auth.apply("/v1/iris-investigate/", {}, mode=AuthMode.HMAC)
+
+    def test_plain_key_raises_without_username(self):
+        auth = DTAuth(None, "test_key")
+        with pytest.raises(ValueError, match="username is required for PLAIN_KEY"):
+            auth.apply("/v1/iris-investigate/", {}, mode=AuthMode.PLAIN_KEY)
+
+    def test_sign_raises_without_username(self):
+        auth = DTAuth(None, "test_key")
+        with pytest.raises(ValueError, match="username is required for HMAC"):
+            auth.sign("/v1/iris-investigate/", {})
 
 
 class TestApplyPurity:

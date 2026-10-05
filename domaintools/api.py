@@ -52,7 +52,7 @@ class API:
 
     def __init__(
         self,
-        username: str,
+        username: Optional[str],
         key: str,
         https: bool = True,
         verify_ssl: Union[str, bool] = True,
