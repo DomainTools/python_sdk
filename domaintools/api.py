@@ -85,21 +85,21 @@ class API:
 
         rate_limiter = RateLimiter()
 
-        def _make_client(cls, auth_mode=standard_mode):
-            kwargs = shared.copy()
-            kwargs["rate_limiter"] = rate_limiter
+        def _make_client(cls, auth_mode=standard_mode, **kwargs):
+            client_kwargs = shared.copy()
+            client_kwargs["rate_limiter"] = rate_limiter
             if auth_mode is not None:
-                kwargs["auth_mode"] = auth_mode
-            return cls(self._auth, **kwargs)
+                client_kwargs["auth_mode"] = auth_mode
+            client_kwargs.update(kwargs)
+            return cls(self._auth, **client_kwargs)
 
         self.domains = _make_client(DomainsAPI)
         self.ips = _make_client(IpsAPI)
         self.iris = _make_client(IrisAPI)
         self.accounts = _make_client(AccountsAPI)
         self.detect = _make_client(DetectAPI)
-        self.feeds = _make_client(FeedsAPI, auth_mode=feeds_mode)
+        self.feeds = _make_client(FeedsAPI, auth_mode=feeds_mode, rate_limit=False)
         self.certs = _make_client(CertsAPI)
-
 
     # back Compatiblity read-only properties
     @property
@@ -190,13 +190,13 @@ class API:
 
         #                                           standard_mode       feeds_mode
         _AUTH_MODE_TABLE = {
-            (True,  None ): (AuthMode.HMAC,      AuthMode.HMAC     ),
-            (True,  False): (AuthMode.HMAC,      AuthMode.HMAC     ),
-            (False, None ): (AuthMode.PLAIN_KEY, AuthMode.HEADER   ),
+            (True, None): (AuthMode.HMAC, AuthMode.HMAC),
+            (True, False): (AuthMode.HMAC, AuthMode.HMAC),
+            (False, None): (AuthMode.PLAIN_KEY, AuthMode.HEADER),
             (False, False): (AuthMode.PLAIN_KEY, AuthMode.PLAIN_KEY),
-            (False, True ): (AuthMode.HEADER,    AuthMode.HEADER   ),
-            (None,  True ): (AuthMode.HEADER,    AuthMode.HEADER   ),
-            (None,  False): (AuthMode.HMAC,      AuthMode.PLAIN_KEY),
+            (False, True): (AuthMode.HEADER, AuthMode.HEADER),
+            (None, True): (AuthMode.HEADER, AuthMode.HEADER),
+            (None, False): (AuthMode.HMAC, AuthMode.PLAIN_KEY),
         }
 
         return _AUTH_MODE_TABLE[(always_sign_api_key, header_authentication)]
