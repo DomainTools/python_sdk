@@ -42,6 +42,20 @@ class TestAPIConstruction:
         assert api.detect._rate_limiter is rl
         assert api.accounts._rate_limiter is rl
 
+    def test_feeds_rate_limit_disabled_by_default(self):
+        api = API("user", "key")
+        assert api.feeds.rate_limit is False
+
+    def test_feeds_rate_limit_disabled_even_when_rate_limit_true(self):
+        api = API("user", "key", rate_limit=True)
+        assert api.feeds.rate_limit is False
+
+    def test_standard_clients_inherit_rate_limit_flag(self):
+        api_on = API("user", "key", rate_limit=True)
+        assert api_on.domains.rate_limit is True
+        api_off = API("user", "key", rate_limit=False)
+        assert api_off.domains.rate_limit is False
+
 
 class TestAPIAuthModeResolution:
     """API resolves auth modes per the v2 truth table (B1)."""

@@ -136,7 +136,7 @@ class BaseClient:
         Early-returns (without fetching) for RTTF products — they bypass rate limiting entirely.
         """
         if product in RTTF_PRODUCTS_LIST:
-            self._rate_limiter.limits_set = False
+            self._rate_limiter.limits_set = True
             return
 
         self._rate_limiter.limits_set = True

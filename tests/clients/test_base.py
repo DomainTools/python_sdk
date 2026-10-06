@@ -114,10 +114,10 @@ class TestBaseClientCompatProperties:
 class TestBaseClientRateLimit:
     """_rate_limit skips for RTTF products; populates limits for standard products."""
 
-    def test_rttf_product_skips_account_fetch_and_resets(self, client):
+    def test_rttf_product_skips_account_fetch_and_leaves_limits_set_true(self, client):
         client._rate_limiter.limits_set = True
         client._rate_limit("newly-observed-domains-feed-(api)")
-        assert client._rate_limiter.limits_set is False
+        assert client._rate_limiter.limits_set is True
 
     def test_non_rttf_sets_limits_set_and_populates_limits(self, client):
         product_data = [
