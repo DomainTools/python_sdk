@@ -4,6 +4,8 @@ stages:
 .tox-base:
   stage: test
   image: python:${PYTHON_VERSION}-slim
+  tags:
+    - on_prem_docker_runner
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
   before_script:
