@@ -1,9 +1,11 @@
 """Tests for domaintools.clients.base — no HTTP."""
 
 import pytest
+from datetime import timedelta
 from unittest.mock import MagicMock, patch
 
 from domaintools.auth.dt_auth import AuthMode, DTAuth
+from domaintools.base_results import Results as BaseResults
 from domaintools.clients.base import BaseClient, RateLimiter
 from domaintools.exceptions import ServiceException, ServiceUnavailableException
 
@@ -129,6 +131,58 @@ class TestBaseClientRateLimit:
         assert client._rate_limiter.limits_set is True
         assert "iris-investigate" in client._rate_limiter.limits
         assert "domain-search" in client._rate_limiter.limits
+
+    def test_null_limits_mean_unlimited_no_throttle(self, client):
+        # null = unlimited; product gets no limits entry so requests are not throttled
+        product_data = [
+            {"id": "unlimited-product", "per_minute_limit": None, "per_hour_limit": None},
+        ]
+        with patch.object(client, "_results", return_value=iter(product_data)):
+            client._rate_limit("unlimited-product")
+        assert "unlimited-product" not in client._rate_limiter.limits
+        mock_api = MagicMock()
+        mock_api.rate_limit = True
+        mock_api.limits = client._rate_limiter.limits
+        r = BaseResults(mock_api, "unlimited-product", "https://api.domaintools.com/v1/account")
+        assert r._wait_time() == 0
+
+    def test_zero_limits_mean_no_access_no_throttle(self, client):
+        # 0 = no access; SDK skips throttling and lets the API return a 503 response
+        product_data = [
+            {"id": "no-access-product", "per_minute_limit": 0, "per_hour_limit": 0},
+        ]
+        with patch.object(client, "_results", return_value=iter(product_data)):
+            client._rate_limit("no-access-product")
+        assert "no-access-product" not in client._rate_limiter.limits
+        mock_api = MagicMock()
+        mock_api.rate_limit = True
+        mock_api.limits = client._rate_limiter.limits
+        r = BaseResults(mock_api, "no-access-product", "https://api.domaintools.com/v1/account")
+        assert r._wait_time() == 0
+
+    def test_only_hourly_limit_set_interval_is_360s(self, client):
+        product_data = [
+            {"id": "hourly-only", "per_minute_limit": 0, "per_hour_limit": 10},
+        ]
+        with patch.object(client, "_results", return_value=iter(product_data)):
+            client._rate_limit("hourly-only")
+        assert client._rate_limiter.limits["hourly-only"]["interval"] == timedelta(seconds=360)
+
+    def test_both_limits_set_hourly_is_tighter(self, client):
+        product_data = [
+            {"id": "hourly-tighter", "per_minute_limit": 60, "per_hour_limit": 10},
+        ]
+        with patch.object(client, "_results", return_value=iter(product_data)):
+            client._rate_limit("hourly-tighter")
+        assert client._rate_limiter.limits["hourly-tighter"]["interval"] == timedelta(seconds=360)
+
+    def test_both_limits_set_per_minute_is_tighter(self, client):
+        product_data = [
+            {"id": "minute-tighter", "per_minute_limit": 60, "per_hour_limit": 3600},
+        ]
+        with patch.object(client, "_results", return_value=iter(product_data)):
+            client._rate_limit("minute-tighter")
+        assert client._rate_limiter.limits["minute-tighter"]["interval"] == timedelta(seconds=1)
 
 
 class TestBaseClientResultsRateLimitTrigger:
