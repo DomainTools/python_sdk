@@ -6,6 +6,14 @@ stages:
   image: python:${PYTHON_VERSION}-slim
   tags:
     - on_prem_docker_runner
+  cache:
+    key:
+      files:
+        - tox.ini
+        - pyproject.toml
+    paths:
+      - .tox
+      - .cache/pip
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
   before_script:
