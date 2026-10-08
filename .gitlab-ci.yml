@@ -1,0 +1,43 @@
+stages:
+  - test
+
+.tox-base:
+  stage: test
+  image: python:${PYTHON_VERSION}-slim
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+  before_script:
+    - pip install --quiet tox
+  script:
+    - tox -e ${TOX_ENV}
+  coverage: '/TOTAL.*\s+(\d+%)$/'
+
+test:py39:
+  extends: .tox-base
+  variables:
+    PYTHON_VERSION: "3.9"
+    TOX_ENV: "py39"
+
+test:py310:
+  extends: .tox-base
+  variables:
+    PYTHON_VERSION: "3.10"
+    TOX_ENV: "py310"
+
+test:py311:
+  extends: .tox-base
+  variables:
+    PYTHON_VERSION: "3.11"
+    TOX_ENV: "py311"
+
+test:py312:
+  extends: .tox-base
+  variables:
+    PYTHON_VERSION: "3.12"
+    TOX_ENV: "py312"
+
+test:py313:
+  extends: .tox-base
+  variables:
+    PYTHON_VERSION: "3.13"
+    TOX_ENV: "py313"
