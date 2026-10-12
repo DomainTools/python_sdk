@@ -141,16 +141,16 @@ class BaseClient:
 
         self._rate_limiter.limits_set = True
         for product_data in self._results("account-information", "/v1/account", items_path=("products",)):
-            limit_minutes = product_data.get("per_minute_limit") or None
-            limit_hours = product_data.get("per_hour_limit") or None
+            limit_minutes = float(product_data.get("per_minute_limit") or 0)
+            limit_hours = float(product_data.get("per_hour_limit") or 0)
 
             intervals = []
-            if limit_minutes:
-                intervals.append(60 / float(limit_minutes))
-            if limit_hours:
-                intervals.append(3600 / float(limit_hours))
+            if limit_minutes > 0:
+                intervals.append(60 / limit_minutes)
+            if limit_hours > 0:
+                intervals.append(3600 / limit_hours)
             if not intervals:
-                continue  # null = unlimited (can request freely); 0 = no access, skip throttling and let the API return a 503
+                continue  # null/0 = unlimited or no access; let the API return a 503 rather than throttling
 
             self._rate_limiter.limits[product_data["id"]] = {
                 "interval": timedelta(seconds=max(intervals))

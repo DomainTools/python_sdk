@@ -47,13 +47,15 @@ async def test_async_simple_await_post():
 @vcr.use_cassette
 @pytest.mark.asyncio
 async def test_async_simple_await_patch():
-    detect_results = await api.iris_detect_manage_watchlist_domains(watchlist_domain_ids=["gae08rdVWG"], state="watched")
+    detect_results = await api.iris_detect_manage_watchlist_domains(
+        watchlist_domain_ids=["gae08rdVWG"], state="watched"
+    )
     assert detect_results["watchlist_domains"][0]["state"] == "watched"
 
 
 @pytest.mark.asyncio
 async def test_async_irisql_uses_raw_body():
-    query = "# IrisQL-1.0\nDOMAIN CONTAINS \"phishing\""
+    query = '# IrisQL-1.0\nDOMAIN CONTAINS "phishing"'
     mock_response = MagicMock()
     mock_response.status_code = 200
     mock_response.json.return_value = {"response": {"results": [], "results_count": 0}}
@@ -73,7 +75,7 @@ async def test_async_irisql_uses_raw_body():
 
 @pytest.mark.asyncio
 async def test_async_irisql_with_pagination_kwargs():
-    query = "# IrisQL-1.0\nDOMAIN CONTAINS \"phishing\""
+    query = '# IrisQL-1.0\nDOMAIN CONTAINS "phishing"'
     mock_response = MagicMock()
     mock_response.status_code = 200
     mock_response.json.return_value = {"response": {"results": [], "results_count": 0}}
@@ -89,3 +91,23 @@ async def test_async_irisql_with_pagination_kwargs():
         assert kwargs.get("content") == query
         assert "page_size" in kwargs.get("params", {})
         assert "sort_by" in kwargs.get("params", {})
+
+
+@pytest.mark.asyncio
+async def test_async_xml_format_stores_raw_string():
+    """Regression for B1: awaited format='xml' request stores raw string in _data, not a callable."""
+    xml_body = "<response><domain>google.com</domain></response>"
+    mock_response = MagicMock()
+    mock_response.status_code = 200
+    mock_response.text = xml_body
+
+    with patch("domaintools_async.AsyncClient") as mock_client:
+        mock_session = AsyncMock()
+        mock_client.return_value.__aenter__.return_value = mock_session
+        mock_session.get.return_value = mock_response
+
+        result = await api.domain_search("google", format="xml")
+
+        assert result._data == xml_body
+        assert isinstance(result._data, str)
+        assert str(result) == xml_body

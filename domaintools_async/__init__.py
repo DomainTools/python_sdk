@@ -67,20 +67,24 @@ class AsyncResults(Results):
             results = await session.patch(url=self.url, json=patch_data)
         else:
             parameters = session_params_and_headers.get("parameters")
-            results = await session.get(url=self.url, params=parameters, headers=headers, **self.api.extra_request_params)
+            results = await session.get(
+                url=self.url, params=parameters, headers=headers, **self.api.extra_request_params
+            )
         if results:
             self.setStatus(results.status_code, results)
             if self.kwargs.get("format", "json") == "json":
                 self._data = results.json()
             else:
-                self._data = results.text()
+                self._data = results.text
 
             self.check_limit_exceeded()
 
     async def __awaitable__(self):
         if self._data is None:
 
-            async with AsyncClient(verify=self.api.verify_ssl, proxy=self.api.proxy_url, timeout=None) as session:
+            async with AsyncClient(
+                verify=self.api.verify_ssl, proxy=self.api.proxy_url, timeout=None
+            ) as session:
                 wait_time = self._wait_time()
                 if wait_time is None and self.api:
                     try:

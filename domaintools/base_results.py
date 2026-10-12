@@ -24,6 +24,7 @@ from domaintools.exceptions import (
     ServiceUnavailableException,
     IncompleteResponseException,
     RequestUriTooLongException,
+    UnsupportedFormatOperation,
 )
 
 try:  # pragma: no cover
@@ -173,20 +174,19 @@ class Results(MutableMapping, MutableSequence):
     def check_limit_exceeded(self):
         limit_exceeded, reason = False, ""
 
-        if isinstance(self._data, dict) and (
-            "response" in self._data
-            and "limit_exceeded" in self._data["response"]
-            and self._data["response"]["limit_exceeded"] is True
-        ):
-            limit_exceeded, reason = True, self._data["response"]["message"]
-        elif "response" in self._data and "limit_exceeded" in self._data:
-            # check for xml format, and return the actual error message
-            if self.kwargs.get("format") == "xml" and isinstance(self._data, str):
-                if re.search(r"<limit_exceeded>1</limit_exceeded>", self._data):
-                    msg = re.search(r"<message>(.*?)</message>", self._data)
-                    limit_exceeded, reason = True, msg.group(1) if msg else ""
-            else:
+        if isinstance(self._data, dict):
+            if (
+                "response" in self._data
+                and "limit_exceeded" in self._data["response"]
+                and self._data["response"]["limit_exceeded"] is True
+            ):
+                limit_exceeded, reason = True, self._data["response"]["message"]
+            elif "response" in self._data and "limit_exceeded" in self._data:
                 limit_exceeded = True
+        elif isinstance(self._data, str) and self.kwargs.get("format") == "xml":
+            if re.search(r"<limit_exceeded>1</limit_exceeded>", self._data):
+                msg = re.search(r"<message>(.*?)</message>", self._data)
+                limit_exceeded, reason = True, msg.group(1) if msg else ""
 
         if limit_exceeded:
             raise ServiceException(503, f"Limit Exceeded {reason}")
@@ -236,14 +236,33 @@ class Results(MutableMapping, MutableSequence):
 
     def response(self):
         if self._response is None:
-            response = self.data()
+            data = self.data()
+            if self.kwargs.get("format", "json") != "json":
+                self._response = data
+                return self._response
+            response = data
             for step in self.response_path:
                 response = response[step]
             self._response = response
 
         return self._response
 
+    def _require_structured(self, op: str):
+        """Raise UnsupportedFormatOperation if the result is a raw (non-JSON) format.
+
+        Call at the top of any method that requires dict/list access (e.g. __getitem__,
+        __iter__, items). xml/html results are raw strings — structured access is meaningless.
+        """
+        fmt = self.kwargs.get("format", "json")
+        if fmt not in ("json", "jsonl"):
+            raise UnsupportedFormatOperation(
+                f"'{op}' is not available for format={fmt!r} results; "
+                f"the payload is a raw string. Use str(result) or result.data(), "
+                f"or request format='json'."
+            )
+
     def items(self):
+        self._require_structured("items")
         return self.response().items()
 
     def emails(self):
@@ -251,6 +270,7 @@ class Results(MutableMapping, MutableSequence):
         return set(re.findall(r"[\w\.-]+@[\w\.-]+", str(self.response())))
 
     def _items(self):
+        self._require_structured("iteration")
         if self._items_list is None:
             if not self.items_path:
                 return self.items()
@@ -263,30 +283,38 @@ class Results(MutableMapping, MutableSequence):
         return self._items_list
 
     def __getitem__(self, key):
+        self._require_structured("__getitem__")
         return self.response()[key]
 
     def __setitem__(self, key, item):
+        self._require_structured("__setitem__")
         self.response()[key] = item
 
     def __delitem__(self, key):
+        self._require_structured("__delitem__")
         del self.response()[key]
 
     def __iter__(self):
         return self._items().__iter__()
 
     def has_key(self, key):
+        self._require_structured("has_key")
         return key in self.response()
 
     def values(self):
+        self._require_structured("values")
         return self.response().values()
 
     def insert(self, index, item):
+        self._require_structured("insert")
         return self._items().insert(index, item)
 
     def update(self, *args, **kwargs):
+        self._require_structured("update")
         return self.response().update(*args, **kwargs)
 
     def __len__(self):
+        self._require_structured("__len__")
         return len(self._items())
 
     def __enter__(self):
@@ -300,7 +328,7 @@ class Results(MutableMapping, MutableSequence):
     def json(self):
         if self._data is not None:
             return self
-        self.kwargs.pop("format", None)
+        kwargs = {k: v for k, v in self.kwargs.items() if k != "format"}
         return self.__class__(
             format="json",
             product=self.product,
@@ -308,12 +336,12 @@ class Results(MutableMapping, MutableSequence):
             items_path=self.items_path,
             response_path=self.response_path,
             api=self.api,
-            **self.kwargs,
+            **kwargs,
         )
 
     @property
     def jsonl(self):
-        self.kwargs.pop("format", None)
+        kwargs = {k: v for k, v in self.kwargs.items() if k != "format"}
         return self.__class__(
             format="jsonl",
             product=self.product,
@@ -321,12 +349,12 @@ class Results(MutableMapping, MutableSequence):
             items_path=self.items_path,
             response_path=self.response_path,
             api=self.api,
-            **self.kwargs,
+            **kwargs,
         )
 
     @property
     def csv(self):
-        self.kwargs.pop("format", None)
+        kwargs = {k: v for k, v in self.kwargs.items() if k != "format"}
         return self.__class__(
             format="csv",
             product=self.product,
@@ -334,12 +362,12 @@ class Results(MutableMapping, MutableSequence):
             items_path=self.items_path,
             response_path=self.response_path,
             api=self.api,
-            **self.kwargs,
+            **kwargs,
         )
 
     @property
     def xml(self):
-        self.kwargs.pop("format", None)
+        kwargs = {k: v for k, v in self.kwargs.items() if k != "format"}
         return self.__class__(
             format="xml",
             product=self.product,
@@ -347,12 +375,12 @@ class Results(MutableMapping, MutableSequence):
             items_path=self.items_path,
             response_path=self.response_path,
             api=self.api,
-            **self.kwargs,
+            **kwargs,
         )
 
     @property
     def html(self):
-        self.kwargs.pop("format", None)
+        kwargs = {k: v for k, v in self.kwargs.items() if k != "format"}
         return self.__class__(
             api=self.api,
             product=self.product,
@@ -360,10 +388,11 @@ class Results(MutableMapping, MutableSequence):
             items_path=self.items_path,
             response_path=self.response_path,
             format="html",
-            **self.kwargs,
+            **kwargs,
         )
 
     def as_list(self):
+        self._require_structured("as_list")
         return "\n".join([json.dumps(item, indent=4, separators=(",", ": ")) for item in self._items()])
 
     def __str__(self):
