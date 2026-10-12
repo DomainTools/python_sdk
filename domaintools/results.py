@@ -34,6 +34,7 @@ class GroupedIterable(Results):
     """Returns a results item in a format that allows for grouped iteration of mulpitle result lists"""
 
     def _items(self):
+        self._require_structured("iteration")
         if self._items_list is None:
             self._items_list = chain(
                 *[

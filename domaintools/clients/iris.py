@@ -17,6 +17,7 @@ class IrisAPI(BaseClient):
 
     def __call__(self, *args, **kwargs):
         import warnings
+
         warnings.warn(
             "api.iris() is deprecated. Use api.iris_investigate() or api.iris_enrich() instead.",
             DeprecationWarning,
@@ -84,6 +85,9 @@ class IrisAPI(BaseClient):
             items_path=("results",),
             **kwargs,
         )
+
+        if results.kwargs.get("format", "json") not in ("json", "jsonl"):
+            return results
 
         risk_score = kwargs.pop("risk_score", {}) or None
         younger_than_date = kwargs.pop("younger_than_date", {}) or None
@@ -193,6 +197,9 @@ class IrisAPI(BaseClient):
             items_path=("results",),
             **kwargs,
         )
+
+        if results.kwargs.get("format", "json") not in ("json", "jsonl"):
+            return results
 
         filtered_results = DTResultFilter(result_set=results).by(
             [

@@ -32,9 +32,14 @@ class ServiceUnavailableException(ServiceException):
 class IncompleteResponseException(ServiceException):
     pass
 
+
 class RequestUriTooLongException(ServiceException):
     pass
 
 
 class NotAcceptableException(ServiceException):
+    pass
+
+
+class UnsupportedFormatOperation(TypeError):
     pass
