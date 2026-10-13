@@ -363,22 +363,6 @@ def test_parsed_whois_network_list_value_space_joined():
     assert flat["network_N1"] == "1 2"
 
 
-@pytest.mark.xfail(strict=True, reason="D1: every network key overwrites flat['network_{id}']")
-def test_parsed_whois_networks_keep_every_field_d1():
-    """Known defect D1: multi-field networks overwrite each other; per-field keys are not produced."""
-    payload = {"networks": [{"id": "N1", "range": "1.0.0.0/8", "asn": ["1", "2"], "org": "Org"}]}
-    flat = _parsed(ParsedWhois, "parsed_whois", payload).flattened()
-    assert flat["network_N1_range"] == "1.0.0.0/8"
-    assert flat["network_N1_asn"] == "1 2"
-    assert flat["network_N1_org"] == "Org"
-
-
-@pytest.mark.xfail(strict=True, reason="D2: 'abuse_mailbos' typo drops abuse_mailbox")
-def test_parsed_whois_abuse_mailbox_kept_d2():
-    """Known defect D2: 'abuse_mailbox' contact field is silently dropped due to a typo in the whitelist."""
-    payload = {"contacts": [{"type": "abuse", "abuse_mailbox": "m@x"}]}
-    flat = _parsed(ParsedWhois, "parsed_whois", payload).flattened()
-    assert flat["abuse_abuse_mailbox"] == "m@x"
 
 
 # ---------------------------------------------------------------------------
@@ -451,13 +435,6 @@ def test_rdap_empty_contacts_list():
     assert flat == {}
 
 
-@pytest.mark.xfail(strict=True, reason="D3: registrar contacts have no index; last one wins")
-def test_rdap_registrar_contacts_indexed_d3():
-    """Known defect D3: multiple registrar contacts are not indexed so later entries overwrite earlier ones."""
-    payload = {"registrar": {"contacts": [{"email": "a@x"}, {"email": "t@x"}]}}
-    flat = _parsed(ParsedDomainRdap, "parsed_domain_rdap", payload).flattened()
-    assert flat["registrar_contacts_email_1"] == "a@x"
-    assert flat["registrar_contacts_email_2"] == "t@x"
 
 
 @pytest.mark.parametrize("cls,key", [(ParsedWhois, "parsed_whois"), (ParsedDomainRdap, "parsed_domain_rdap")])

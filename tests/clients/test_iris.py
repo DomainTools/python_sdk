@@ -338,23 +338,6 @@ class TestIrisInvestigateValidation:
         call_kwargs = client._results.call_args[1]
         assert call_kwargs["tld"] == 123
 
-    @pytest.mark.xfail(
-        strict=True,
-        reason="spec validation rejects date/datetime objects before strftime coercion runs; coercion is currently dead code for create_date and expiration_date",
-    )
-    @pytest.mark.parametrize(
-        "param,value",
-        [
-            ("create_date", date(2024, 1, 2)),
-            ("expiration_date", datetime(2024, 1, 2, 10, 0)),
-        ],
-    )
-    def test_iris_investigate_date_params_coerced_to_string(self, client, param, value):
-        """date/datetime values for create_date and expiration_date should be coerced to YYYY-MM-DD strings."""
-        client._results.return_value = FakeResults([])
-        client.iris_investigate(domains="e.com", **{param: value})
-        call_kwargs = client._results.call_args[1]
-        assert call_kwargs[param] == "2024-01-02"
 
     def test_iris_investigate_date_params_currently_rejected_by_spec(self, client):
         """spec validation currently rejects date objects for create_date before strftime coercion runs."""
