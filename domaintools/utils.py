@@ -1,7 +1,7 @@
 import re
 
 from datetime import datetime
-from typing import Optional
+from typing import Iterator, List, Optional, Sequence
 
 from domaintools.constants import Endpoint, OutputFormat
 
@@ -168,6 +168,24 @@ def get_pivots(data_obj, name, return_data=None, count=0, pivot_threshold=500):
         return
     else:
         return return_data
+
+
+def chunk_list(items: Sequence, size: int) -> Iterator[List]:
+    """
+    Splits a sequence into consecutive chunks of at most `size` items each.
+    Useful for staying under per-request domain/item limits on bulk endpoints
+    such as iris_investigate or iris_enrich.
+    Args:
+        items: Sequence to split up.
+        size: Maximum number of items per chunk.
+
+    Returns: Generator yielding successive chunks (lists) of `items`.
+    """
+    if size <= 0:
+        raise ValueError("size must be a positive integer")
+
+    for i in range(0, len(items), size):
+        yield list(items[i : i + size])
 
 
 def convert_str_to_dateobj(string_date: str, date_format: Optional[str] = "%Y-%m-%d") -> datetime:
