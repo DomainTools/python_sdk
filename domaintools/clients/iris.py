@@ -73,7 +73,7 @@ class IrisAPI(BaseClient):
             raise ValueError("One or more domains to enrich must be provided")
 
         domains = ",".join(domains)
-        data_updated_after = kwargs.get("data_updated_after", None)
+        data_updated_after = kwargs.pop("data_updated_after", None)
         if hasattr(data_updated_after, "strftime"):
             data_updated_after = data_updated_after.strftime("%Y-%m-%d")
 
@@ -121,7 +121,7 @@ class IrisAPI(BaseClient):
 
         if isinstance(domains, (list, tuple)):
             domains = ",".join(domains)
-        data_updated_after = kwargs.get("data_updated_after", None)
+        data_updated_after = kwargs.pop("data_updated_after", None)
         if hasattr(data_updated_after, "strftime"):
             data_updated_after = data_updated_after.strftime("%Y-%m-%d")
 
