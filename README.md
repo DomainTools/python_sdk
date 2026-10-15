@@ -44,6 +44,41 @@ being passed in as method arguments:
 api.iris_enrich('domaintools.com')
 ```
 
+Namespaced Access
+===================
+
+In v3, each product family is also accessible as a named client attribute. Use namespaced
+access to scope calls to a specific product or to pass a single client to a helper function:
+
+```python
+api.iris.iris_investigate(domain='domaintools.com')
+api.feeds.nod(after='-60')
+api.domains.domain_profile('domaintools.com')
+api.detect.iris_detect_monitors()
+api.ips.host_domains('8.8.8.8')
+api.accounts.account_information()
+```
+
+Individual clients can also be constructed directly, sharing a single `DTAuth` object:
+
+```python
+from domaintools.auth.dt_auth import DTAuth
+from domaintools.clients.feeds import FeedsAPI
+
+auth = DTAuth('my_user', 'my_key')
+feeds = FeedsAPI(auth)
+```
+
+Pass `None` as the username if you are only using header-authenticated endpoints (RTTF feeds):
+
+```python
+auth = DTAuth(None, 'my_key')
+feeds = FeedsAPI(auth)
+```
+
+> **Upgrading from v2?** See [docs/v3-migration.md](docs/v3-migration.md) for a full list of
+> what changed and what stayed the same.
+
 You can get an overview of every endpoint that you can interact with using the builtin help function:
 
 ```python
@@ -92,14 +127,22 @@ api.iris_enrich('domaintools.com').data() == {'response': { ... }}
 api.iris_enrich('domaintools.com').response() == { ... }
 ```
 
-You can directly get the html, xml, or json version of the response by calling `.(html|xml|json)()` These only work with non AsyncResults:
+You can get the html, xml, or json version of the response using the `.html`, `.xml`, and `.json` properties. These return a new result object configured for that format — use `str()` to get the raw string:
 ```python
-json = str(api.domain_search('google').json())
-xml = str(api.domain_search('google').xml())
-html = str(api.domain_search('google').html())
+json_str = str(api.domain_search('google').json)
+xml_str  = str(api.domain_search('google').xml)
+html_str = str(api.domain_search('google').html)
 ```
 
-If any API call is unsuccesfull, one of the exceptions defined in `domaintools.exceptions` will be raised:
+You can also pass `format` directly to any endpoint method. For `xml` and `html` the result is a raw string — use `str(result)` or `result.data()` to access it. Dict-style access (`result["key"]`, iteration) is JSON-only:
+```python
+result = api.whois('google.com', format='xml')
+xml_str = str(result)       # raw XML string
+xml_str = result.data()     # same
+result['registrant']        # TypeError — use format='json' for key access
+```
+
+If any API call is unsuccessful, one of the exceptions defined in `domaintools.exceptions` will be raised:
 
 ```python-traceback
 api.domain_profile('notvalid').data()
@@ -143,6 +186,69 @@ You can get the status code of a response outside of exception handling by doing
 ```python
 
 api.domain_profile('google.com').status == 200
+```
+
+Parsed WHOIS and RDAP
+===================
+
+`parsed_whois()` and `parsed_domain_rdap()` return the most recent registration record for a domain, already broken
+out into fields. Both return result objects that behave like the standard results (dict access, `.data()`,
+`.response()`) and add a `.flattened()` helper:
+
+```python
+whois = api.parsed_whois('domaintools.com')
+print(whois['parsed_whois']['registrar']['name'])
+print(whois['parsed_whois']['created_date'])
+
+rdap = api.parsed_domain_rdap('domaintools.com')
+print(rdap['parsed_domain_rdap']['nameservers'])
+```
+
+`.flattened()` returns a single-level `OrderedDict`, which is convenient for CSV rows or dataframes:
+
+```python
+flat = api.parsed_whois('domaintools.com').flattened()
+flat['domain']             # 'domaintools.com'
+flat['name_servers']       # 'ns1.example.net | ns2.example.net'  (lists are joined with ' | ')
+flat['registrar_name']     # registrar fields are prefixed with 'registrar_'
+flat['registrant_email']   # contact fields are prefixed with the contact type
+
+flat = api.parsed_domain_rdap('domaintools.com').flattened()
+flat['nameservers']        # 'ns1.example.net | ns2.example.net'
+flat['registrar_name']
+flat['contact_roles_1']    # RDAP contacts are numbered from 1: contact_<field>_<n>
+flat['contact_email_1']
+```
+
+`.flattened()` needs a JSON result. Calling it on a `format='xml'` or `format='html'` result raises
+`UnsupportedFormatOperation`.
+
+### Domain history with parsed records
+
+`domain_history()` returns the change events for a domain. It supports field filtering, pagination, and embedding the
+full parsed WHOIS / RDAP record in each event's `before` / `after` objects:
+
+```python
+history = api.domain_history(
+    'domaintools.com',
+    include_fields='ip,registrar',   # or exclude_fields='all_ssl' (do not combine the two)
+    page_size=50,                    # max 100
+    offset=0,                        # 0-indexed; increment by page_size for the next page
+    parsed_whois=True,               # embed the parsed WHOIS record in before/after
+    parsed_domain_rdap=True,         # embed the parsed Domain RDAP record in before/after
+)
+for change in history:
+    print(change)
+```
+
+Pass `next=True` to get a `next` URL in the response for cursor-based pagination.
+
+The same options are available on the command line:
+
+```bash
+domaintools parsed_whois -q domaintools.com -u $TEST_USER -k $TEST_KEY
+domaintools parsed_domain_rdap -q domaintools.com -u $TEST_USER -k $TEST_KEY
+domaintools domain_history -q domaintools.com --include-fields ip,registrar --page-size 50 --parsed-whois -u $TEST_USER -k $TEST_KEY
 ```
 
 IrisQL

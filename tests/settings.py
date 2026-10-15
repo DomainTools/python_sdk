@@ -50,6 +50,7 @@ with vcr.use_cassette("init_user_account"):
     api = API(
         os.getenv("TEST_USER", "test"),
         os.getenv("TEST_KEY", "test"),
+        rate_limit=False,
     )
 
     feeds_api = API(

@@ -353,7 +353,7 @@ def test_exception_handling():
     assert "not understand" in exception.reason["error"]["message"]
 
     with pytest.raises(exceptions.NotFoundException):
-        api._results("i_made_this_product_up", "/v1/steianrstierstnrsiatiarstnsto.com/whois").data()
+        api.domains._results("i_made_this_product_up", "/v1/steianrstierstnrsiatiarstnsto.com/whois").data()
     with pytest.raises(exceptions.NotAuthorizedException):
         API("notauser", "notakey").domain_search("amazon").data()
     with pytest.raises(
@@ -493,7 +493,7 @@ def test_iris_investigate_risk_score_threshold_with_scoreless_result():
 
 def test_iris_investigate_irisql_calls_results_with_irisql():
     query = "# IrisQL-1.0\nDOMAIN CONTAINS \"phishing\""
-    with patch.object(api, "_results") as mock_results:
+    with patch.object(api.iris, "_results") as mock_results:
         api.iris_investigate(irisql=query)
         mock_results.assert_called_once_with(
             "iris-investigate",
@@ -505,7 +505,7 @@ def test_iris_investigate_irisql_calls_results_with_irisql():
 
 def test_iris_investigate_irisql_with_pagination_kwargs():
     query = "# IrisQL-1.0\nDOMAIN CONTAINS \"phishing\""
-    with patch.object(api, "_results") as mock_results:
+    with patch.object(api.iris, "_results") as mock_results:
         api.iris_investigate(irisql=query, page_size=50, sort_by="risk_score", position=0)
         mock_results.assert_called_once_with(
             "iris-investigate",
@@ -520,7 +520,7 @@ def test_iris_investigate_irisql_with_pagination_kwargs():
 
 def test_iris_investigate_irisql_warns_and_ignores_domains(capsys):
     query = "# IrisQL-1.0\nDOMAIN CONTAINS \"phishing\""
-    with patch.object(api, "_results"):
+    with patch.object(api.iris, "_results"):
         api.iris_investigate(irisql=query, domains=["google.com"])
     captured = capsys.readouterr()
     assert "Warning" in captured.out
@@ -529,7 +529,7 @@ def test_iris_investigate_irisql_warns_and_ignores_domains(capsys):
 
 def test_iris_investigate_irisql_does_not_require_other_params():
     query = "# IrisQL-1.0\nDOMAIN CONTAINS \"phishing\""
-    with patch.object(api, "_results"):
+    with patch.object(api.iris, "_results"):
         api.iris_investigate(irisql=query)
 
 
