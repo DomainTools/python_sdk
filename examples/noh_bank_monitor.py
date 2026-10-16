@@ -24,7 +24,9 @@ api = API(USER_NAME, KEY)
 
 first_poll = True
 while True:
-    kwargs = {"sessionID": SESSION_ID, "domain": FILTER}
+    # top=50 caps each server response at 50 records to keep output manageable
+    # and avoid exhausting rate limits during testing.
+    kwargs = {"sessionID": SESSION_ID, "domain": FILTER, "top": 50}
     if first_poll:
         # Seed the session cursor at 60 seconds ago so the first poll has a
         # defined starting point. Omit `after` on all subsequent calls.
