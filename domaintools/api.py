@@ -99,7 +99,7 @@ class API:
         self.accounts = _make_client(AccountsAPI)
         self.detect = _make_client(DetectAPI)
         self.feeds = _make_client(FeedsAPI, auth_mode=feeds_mode, rate_limit=False)
-        self.certs = _make_client(CertsAPI)
+        self.certs = _make_client(CertsAPI, auth_mode=None)
 
     # back Compatiblity read-only properties
     @property
@@ -121,7 +121,7 @@ class API:
     @always_sign_api_key.setter
     def always_sign_api_key(self, value: bool) -> None:
         standard_mode, feeds_mode = API._resolve_auth_modes(value, None)
-        for client in (self.domains, self.ips, self.iris, self.accounts, self.detect, self.certs):
+        for client in (self.domains, self.ips, self.iris, self.accounts, self.detect):
             client.auth_mode = standard_mode
         self.feeds.auth_mode = feeds_mode
 
@@ -132,7 +132,7 @@ class API:
     @header_authentication.setter
     def header_authentication(self, value: bool) -> None:
         standard_mode, feeds_mode = API._resolve_auth_modes(None, value)
-        for client in (self.domains, self.ips, self.iris, self.accounts, self.detect, self.certs):
+        for client in (self.domains, self.ips, self.iris, self.accounts, self.detect):
             client.auth_mode = standard_mode
         self.feeds.auth_mode = feeds_mode
 
@@ -188,7 +188,7 @@ class API:
         if always_sign_api_key is None and header_authentication is None:
             return (None, None)
 
-        #                                           standard_mode       feeds_mode
+        #                   standard_mode       feeds_mode
         _AUTH_MODE_TABLE = {
             (True, None): (AuthMode.HMAC, AuthMode.HMAC),
             (True, False): (AuthMode.HMAC, AuthMode.HMAC),

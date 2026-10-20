@@ -6,7 +6,12 @@ from copy import deepcopy
 from httpx import AsyncClient
 
 from domaintools.base_results import Results
-from domaintools.constants import RTTF_PRODUCTS_LIST, OutputFormat, HEADER_ACCEPT_KEY_CSV_FORMAT
+from domaintools.constants import (
+    JSON_POST_PRODUCTS,
+    RTTF_PRODUCTS_LIST,
+    OutputFormat,
+    HEADER_ACCEPT_KEY_CSV_FORMAT,
+)
 from domaintools.exceptions import ServiceUnavailableException
 
 
@@ -45,7 +50,10 @@ class AsyncResults(Results):
     async def _make_async_request(self, session):
         session_params_and_headers = self._get_session_params_and_headers()
         headers = session_params_and_headers.get("headers")
-        if self.product in ["iris-investigate", "iris-enrich", "iris-detect-escalate-domains"]:
+        if self.product in JSON_POST_PRODUCTS:
+            body, query_params = self._json_post_request_parts()
+            results = await session.post(url=self.url, json=body, params=query_params, headers=headers)
+        elif self.product in ["iris-investigate", "iris-enrich", "iris-detect-escalate-domains"]:
             if self.product == "iris-investigate" and "irisql" in self.kwargs:
                 irisql_query = self.kwargs["irisql"]
                 auth_keys = {"api_username", "timestamp", "signature", "api_key"}

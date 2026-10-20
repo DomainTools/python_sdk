@@ -116,7 +116,11 @@ def test_find_ips():
 
 def test_get_pivots():
     pivots = utils.get_pivots(iris_investigate_data.domaintools().get("results"), "")
-    assert pivots == [["IP ADDRESS", ("199.30.228.112", 4)], ["IP ASN", (17318, 111)], ["IP ISP", ("DomainTools LLC", 222)]]
+    assert pivots == [
+        ["IP ADDRESS", ("199.30.228.112", 4)],
+        ["IP ASN", (17318, 111)],
+        ["IP ISP", ("DomainTools LLC", 222)],
+    ]
 
 
 def test_validate_feeds_parameters_should_raise_error_if_no_required_params():

@@ -10,6 +10,8 @@ from datetime import datetime
 from httpx import Client
 
 from domaintools.constants import (
+    JSON_BODY_KWARG,
+    JSON_POST_PRODUCTS,
     RTTF_PRODUCTS_LIST,
     OutputFormat,
     HEADER_ACCEPT_KEY_CSV_FORMAT,
@@ -100,10 +102,19 @@ class Results(MutableMapping, MutableSequence):
         session_param_and_headers = {"parameters": parameters, "headers": headers}
         return session_param_and_headers
 
+    def _json_post_request_parts(self) -> tuple:
+        body = deepcopy(self.kwargs.get(JSON_BODY_KWARG, {}))
+        query_params = {k: v for k, v in self.kwargs.items() if k not in (JSON_BODY_KWARG, "format")}
+        query_params.update(self.api.extra_request_params)
+        return body, query_params
+
     def _make_request(self):
         with Client(verify=self.api.verify_ssl, proxy=self.api.proxy_url, timeout=None) as session:
             session_params_and_headers = self._get_session_params_and_headers()
             headers = session_params_and_headers.get("headers")
+            if self.product in JSON_POST_PRODUCTS:
+                body, query_params = self._json_post_request_parts()
+                return session.post(url=self.url, json=body, params=query_params, headers=headers)
             if self.product in [
                 "iris-investigate",
                 "iris-enrich",

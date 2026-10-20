@@ -338,7 +338,6 @@ class TestIrisInvestigateValidation:
         call_kwargs = client._results.call_args[1]
         assert call_kwargs["tld"] == 123
 
-
     def test_iris_investigate_date_params_currently_rejected_by_spec(self, client):
         """spec validation currently rejects date objects for create_date before strftime coercion runs."""
         with pytest.raises(ValueError, match="Expected string, got date"):
@@ -392,5 +391,3 @@ class TestIrisInvestigateInputHandling:
         call_kwargs = client._results.call_args[1]
         assert "domain" not in call_kwargs
         assert call_kwargs["irisql"] == "# IrisQL-1.0\nx"
-
-
