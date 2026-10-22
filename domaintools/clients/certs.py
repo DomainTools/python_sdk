@@ -150,7 +150,8 @@ class CertsAPI(BaseClient):
         def _is_provided(val):
             return val is not None and (not isinstance(val, str) or val.strip())
 
-        provided = [n for n in ("sha256", "hostname", "ip") if _is_provided(locals()[n])]
+        _primary = {"sha256": sha256, "hostname": hostname, "ip": ip}
+        provided = [n for n in ("sha256", "hostname", "ip") if _is_provided(_primary[n])]
 
         if ctl:
             if "sha256" not in provided:
@@ -170,7 +171,7 @@ class CertsAPI(BaseClient):
                     f"Exactly one of sha256, hostname, or ip must be provided; got: {', '.join(provided)}"
                 )
             primary_name = provided[0]
-            primary_value = locals()[primary_name]
+            primary_value = _primary[primary_name]
             url = f"/v1/certificates/events/{primary_name}"
             items_path = ("active_events",) if primary_name == "sha256" else ("events",)
 

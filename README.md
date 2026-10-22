@@ -277,6 +277,33 @@ results = api.iris_investigate(irisql=query, page_size=50, sort_by="risk_score",
 
 When `irisql` is set, any domain or filter parameters passed alongside it are silently ignored. IrisQL uses header-based authentication (`X-Api-Key`) automatically.
 
+Certificate API
+===================
+
+The Certificate API lets you search certificate transparency data using CertsQL queries and retrieve certificate discovery events by hostname, IP, or SHA-256 fingerprint.
+
+```python
+from domaintools.auth.dt_auth import DTAuth
+from domaintools.clients.certs import CertsAPI
+
+client = CertsAPI(DTAuth(None, "your_api_key"))  # no username needed
+
+# Search — query must begin with '# CertsQL-1.0'
+query = "# CertsQL-1.0\nsubject_organization equals \"Example Corp\""
+results = client.certificates_search(query)
+for cert in results:
+    print(cert["sha256"])
+
+# Events by hostname
+events = client.certificates_events(hostname="example.com")
+for event in events:
+    print(event)
+```
+
+Also accessible via the umbrella `API` object as `api.certs.certificates_search(...)` or `api.certificates_search(...)`.
+
+See [docs/certs.md](docs/certs.md) for full parameter reference, CertsQL operator list, pagination, and CLI usage.
+
 Using the API Asynchronously
 ===================
 

@@ -89,7 +89,7 @@ All feeds default to `endpoint="feed"` (streaming NDJSON via `FeedsResults`). Pa
 | `certificates_search(query_string, ...)` | POST | `/v1/certificates/search` | `Results` (`items_path=("hits",)`) | `CertsAPI` |
 | `certificates_events(hostname=..., ...)` | POST | `/v1/certificates/events/hostname` | `Results` (`items_path=("events",)`) | `CertsAPI` |
 | `certificates_events(ip=..., ...)` | POST | `/v1/certificates/events/ip` | `Results` (`items_path=("events",)`) | `CertsAPI` |
-| `certificates_events(sha256=..., ...)` | POST | `/v1/certificates/events/sha256` | `Results` (`items_path=("events",)`) | `CertsAPI` |
+| `certificates_events(sha256=..., ...)` | POST | `/v1/certificates/events/sha256` | `Results` (`items_path=("active_events",)`) | `CertsAPI` |
 | `certificates_events(sha256=..., ctl=True)` | POST | `/v1/certificates/events/ctl` | `Results` (`items_path=("ctl_events",)`) | `CertsAPI` |
 
 > `certificates_search` uses CertsQL. The `query_string` must start with `# CertsQL-1.0\n`. Auth: X-Api-Key header.
