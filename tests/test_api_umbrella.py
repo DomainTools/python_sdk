@@ -232,6 +232,86 @@ class TestMethodRegistry:
         assert METHOD_REGISTRY["available_api_calls"] == "accounts"
 
 
+class TestCertsRegistryAndDelegation:
+    """METHOD_REGISTRY maps certs methods to 'certs'; flat delegation forwards correctly."""
+
+    def test_registry_certificates_search(self):
+        """METHOD_REGISTRY maps certificates_search to 'certs'."""
+        assert METHOD_REGISTRY["certificates_search"] == "certs"
+
+    def test_registry_certificates_events(self):
+        """METHOD_REGISTRY maps certificates_events to 'certs'."""
+        assert METHOD_REGISTRY["certificates_events"] == "certs"
+
+    def test_certificates_search_is_callable_on_api(self):
+        """API instance exposes certificates_search as a callable attribute."""
+        assert hasattr(API, "certificates_search")
+        api = API("u", "k")
+        assert callable(api.certificates_search)
+
+    def test_certificates_events_is_callable_on_api(self):
+        """API instance exposes certificates_events as a callable attribute."""
+        assert hasattr(API, "certificates_events")
+        api = API("u", "k")
+        assert callable(api.certificates_events)
+
+    def test_flat_delegate_forwards_to_certs_client(self):
+        """api.certificates_search() is forwarded to api.certs.certificates_search()."""
+        from unittest.mock import patch
+
+        api = API("u", "k")
+        with patch.object(api.certs, "certificates_search") as mock_cs:
+            api.certificates_search("# CertsQL-1.0\nx")
+            mock_cs.assert_called_once_with("# CertsQL-1.0\nx")
+
+    def test_flat_delegate_events_forwards_to_certs_client(self):
+        """api.certificates_events() is forwarded to api.certs.certificates_events()."""
+        from unittest.mock import patch
+
+        api = API("u", "k")
+        with patch.object(api.certs, "certificates_events") as mock_ce:
+            api.certificates_events(hostname="example.com")
+            mock_ce.assert_called_once_with(hostname="example.com")
+
+
+class TestCertsAuthPinning:
+    """api.certs.auth_mode is always HEADER regardless of umbrella auth flags."""
+
+    @pytest.mark.parametrize(
+        "kwargs",
+        [
+            {},
+            {"always_sign_api_key": True},
+            {"always_sign_api_key": False},
+            {"always_sign_api_key": False, "header_authentication": False},
+            {"header_authentication": False},
+            {"header_authentication": True},
+        ],
+    )
+    def test_certs_auth_is_always_header(self, kwargs):
+        """api.certs.auth_mode == HEADER for all umbrella auth constructor combinations."""
+        api = API("u", "k", **kwargs)
+        assert api.certs.auth_mode == AuthMode.HEADER
+
+    def test_certs_auth_pinned_after_always_sign_setter(self):
+        """Setting api.always_sign_api_key = True does not change certs to HMAC."""
+        api = API("u", "k")
+        api.always_sign_api_key = True
+        assert api.certs.auth_mode == AuthMode.HEADER
+
+    def test_certs_auth_pinned_after_header_authentication_setter(self):
+        """Setting api.header_authentication = False does not change certs from HEADER."""
+        api = API("u", "k")
+        api.header_authentication = False
+        assert api.certs.auth_mode == AuthMode.HEADER
+
+    def test_verify_ssl_propagates_to_certs(self):
+        """api.verify_ssl = False still propagates to api.certs."""
+        api = API("u", "k")
+        api.verify_ssl = False
+        assert api.certs.verify_ssl is False
+
+
 class TestFlatCallParityWithV2:
     """Every v2 public method (except bare 'iris') is accessible on the umbrella."""
 

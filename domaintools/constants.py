@@ -65,6 +65,10 @@ RTTF_PRODUCTS_CMD_MAPPING = {
     "real-time-ip-risk-(s3)": "iprisk",
 }
 
+JSON_POST_PRODUCTS = ["certificates-search", "certificates-events"]
+
+JSON_BODY_KWARG = "json_body"
+
 SPECS_MAPPING = {
     "iris": "iris-openapi.yaml",
     # "rttf": "feeds-openapi.yaml",

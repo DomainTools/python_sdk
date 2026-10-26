@@ -71,6 +71,8 @@ _command_help_mapper = {
     c.FEEDS_REALTIME_DOMAIN_RISK: "Returns realtime domain risk information for apex-level domains, regardless of observed traffic.",
     c.FEEDS_IPHOTLIST: "Returns ip hotlist feed.",
     c.FEEDS_IPRISK: "Returns ip risk feed.",
+    c.CERTS_SEARCH: "Search certificates using a CertsQL query string (must begin with '# CertsQL-1.0').",
+    c.CERTS_EVENTS: "Returns certificate events. Exactly one primary input (--sha256, --hostname, or --ip) is required; use --ctl with --sha256 for CTL events.",
 }
 
 

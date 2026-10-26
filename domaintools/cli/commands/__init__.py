@@ -4,3 +4,4 @@ from .domains import *
 from .ips import *
 from .detects import *
 from .feeds import *
+from .certs import *

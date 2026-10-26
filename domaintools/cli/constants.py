@@ -40,6 +40,10 @@ IRIS_DETECT_MANAGE_WATCHLIST_DOMAINS = "iris_detect_manage_watchlist_domains"
 IRIS_DETECT_ESCALATE_DOMAINS = "iris_detect_escalate_domains"
 IRIS_DETECT_IGNORED_DOMAINS = "iris_detect_ignored_domains"
 
+# certs
+CERTS_SEARCH = "certificates_search"
+CERTS_EVENTS = "certificates_events"
+
 # feeds
 FEEDS_NAD = "nad"
 FEEDS_NOD = "nod"

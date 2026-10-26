@@ -93,9 +93,7 @@ class RequestValidator:
 
                 # Check Type if the property exists in the user input
                 if p_name in body_data:
-                    RequestValidator._check_type(
-                        body_data[p_name], p_type, f"body.{p_name}", errors
-                    )
+                    RequestValidator._check_type(body_data[p_name], p_type, f"body.{p_name}", errors)
 
         if errors:
             raise ValueError("Body Validation Failed:\n  - " + "\n  - ".join(errors))

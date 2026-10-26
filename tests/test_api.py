@@ -492,7 +492,7 @@ def test_iris_investigate_risk_score_threshold_with_scoreless_result():
 
 
 def test_iris_investigate_irisql_calls_results_with_irisql():
-    query = "# IrisQL-1.0\nDOMAIN CONTAINS \"phishing\""
+    query = '# IrisQL-1.0\nDOMAIN CONTAINS "phishing"'
     with patch.object(api.iris, "_results") as mock_results:
         api.iris_investigate(irisql=query)
         mock_results.assert_called_once_with(
@@ -504,7 +504,7 @@ def test_iris_investigate_irisql_calls_results_with_irisql():
 
 
 def test_iris_investigate_irisql_with_pagination_kwargs():
-    query = "# IrisQL-1.0\nDOMAIN CONTAINS \"phishing\""
+    query = '# IrisQL-1.0\nDOMAIN CONTAINS "phishing"'
     with patch.object(api.iris, "_results") as mock_results:
         api.iris_investigate(irisql=query, page_size=50, sort_by="risk_score", position=0)
         mock_results.assert_called_once_with(
@@ -519,7 +519,7 @@ def test_iris_investigate_irisql_with_pagination_kwargs():
 
 
 def test_iris_investigate_irisql_warns_and_ignores_domains(capsys):
-    query = "# IrisQL-1.0\nDOMAIN CONTAINS \"phishing\""
+    query = '# IrisQL-1.0\nDOMAIN CONTAINS "phishing"'
     with patch.object(api.iris, "_results"):
         api.iris_investigate(irisql=query, domains=["google.com"])
     captured = capsys.readouterr()
@@ -528,13 +528,13 @@ def test_iris_investigate_irisql_warns_and_ignores_domains(capsys):
 
 
 def test_iris_investigate_irisql_does_not_require_other_params():
-    query = "# IrisQL-1.0\nDOMAIN CONTAINS \"phishing\""
+    query = '# IrisQL-1.0\nDOMAIN CONTAINS "phishing"'
     with patch.object(api.iris, "_results"):
         api.iris_investigate(irisql=query)
 
 
 def test_iris_investigate_irisql_request_uses_raw_body():
-    query = "# IrisQL-1.0\nDOMAIN CONTAINS \"phishing\""
+    query = '# IrisQL-1.0\nDOMAIN CONTAINS "phishing"'
     mock_response = MagicMock()
     mock_response.status_code = 200
     mock_response.json.return_value = {"response": {"results": [], "results_count": 0}}
@@ -554,8 +554,6 @@ def test_iris_investigate_irisql_request_uses_raw_body():
         assert kwargs.get("headers", {}).get("X-Api-Key") == api.key
         for auth_key in ("api_username", "timestamp", "signature", "api_key"):
             assert auth_key not in kwargs.get("params", {})
-
-
 
 
 @vcr.use_cassette
@@ -857,6 +855,7 @@ def test_domain_hotlist():
         assert "proximity_risk" in feed_result.keys()
         assert "overall_risk" in feed_result.keys()
 
+
 @vcr.use_cassette
 def test_ip_hotlist():
     results = feeds_api.iphotlist(after="-60", top=5)
@@ -936,7 +935,8 @@ def test_rttf_hmac_signature_is_correct():
 def test_rttf_hmac_explicit_header_auth_false_still_signs():
     """Explicit header_authentication=False with always_sign_api_key=True must produce a signature."""
     hmac_api = API(
-        "testuser", "testkey",
+        "testuser",
+        "testkey",
         rate_limit=False,
         always_sign_api_key=True,
         header_authentication=False,
@@ -1005,4 +1005,3 @@ def test_feeds_download_endpoint_does_not_require_time_params():
     feeds_api.header_authentication = True
     result = feeds_api.nod(endpoint="download")
     assert result is not None
-
