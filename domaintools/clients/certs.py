@@ -118,7 +118,10 @@ class CertsAPI(BaseClient):
         - ``sha256``   → ``POST /v1/certificates/events/sha256``
         - ``ctl=True`` + ``sha256`` → ``POST /v1/certificates/events/ctl``
 
-        Exactly one of ``sha256``, ``hostname``, or ``ip`` must be provided (non-empty).
+        When multiple of ``sha256``, ``hostname``, and ``ip`` are provided, routing uses
+        priority order: ``ip`` > ``sha256`` > ``hostname``.  The primary key determines the
+        sub-endpoint; the remaining provided values are included in the request body as filters.
+        At least one of the three must be provided.
         ``ctl=True`` requires ``sha256`` and no other primary input.
 
         Server defaults (not enforced by the SDK): limit 500 (range 1–10,000),
@@ -162,20 +165,22 @@ class CertsAPI(BaseClient):
             url = "/v1/certificates/events/ctl"
             items_path = ("ctl_events",)
             primary_name = "sha256"
-            primary_value = sha256
         else:
             if len(provided) == 0:
                 raise ValueError("Exactly one of sha256, hostname, or ip must be provided")
-            if len(provided) > 1:
-                raise ValueError(
-                    f"Exactly one of sha256, hostname, or ip must be provided; got: {', '.join(provided)}"
-                )
-            primary_name = provided[0]
-            primary_value = _primary[primary_name]
+            for candidate in ("ip", "sha256", "hostname"):
+                if _is_provided(_primary[candidate]):
+                    primary_name = candidate
+                    break
             url = f"/v1/certificates/events/{primary_name}"
             items_path = ("active_events",) if primary_name == "sha256" else ("events",)
 
-        body = {primary_name: primary_value}
+        body = {}
+        for k, v in {"sha256": sha256, "hostname": hostname, "ip": ip}.items():
+            if _is_provided(v):
+                body[k] = v
+        if ctl:
+            body = {primary_name: _primary[primary_name]}
         for k, v in kwargs.items():
             if v is not None:
                 body[k] = v

@@ -148,13 +148,6 @@ class TestCertsEventsCLI:
         result = runner.invoke(dt_cli, ["certificates_events", "-u", "x", "-k", "y"])
         assert "sha256" in result.output or "hostname" in result.output or "ip" in result.output
 
-    def test_two_primary_inputs_shows_exclusivity_error(self):
-        """Providing --hostname and --ip together surfaces the exclusivity ValueError."""
-        result = runner.invoke(
-            dt_cli, ["certificates_events", "-u", "x", "-k", "y", "--hostname", "a.com", "--ip", "1.2.3.4"]
-        )
-        assert "hostname" in result.output or "ip" in result.output
-
     def test_ctl_without_sha256_shows_error(self):
         """Using --ctl without --sha256 surfaces the requires-sha256 ValueError."""
         result = runner.invoke(dt_cli, ["certificates_events", "-u", "x", "-k", "y", "--ctl"])

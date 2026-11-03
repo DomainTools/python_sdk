@@ -216,20 +216,42 @@ class TestCertificatesEvents:
             client.certificates_events()
 
     @pytest.mark.parametrize(
-        "kwargs",
+        "kwargs,expected_url",
         [
-            {"sha256": "s", "hostname": "h"},
-            {"sha256": "s", "ip": "1"},
-            {"hostname": "h", "ip": "1"},
-            {"sha256": "s", "hostname": "h", "ip": "1"},
+            ({"ip": "1.2.3.4", "hostname": "foo.com"}, "/v1/certificates/events/ip"),
+            ({"ip": "1.2.3.4", "sha256": "abc"}, "/v1/certificates/events/ip"),
+            ({"sha256": "abc", "hostname": "foo.com"}, "/v1/certificates/events/sha256"),
+            ({"sha256": "abc", "hostname": "foo.com", "ip": "1.2.3.4"}, "/v1/certificates/events/ip"),
         ],
     )
-    def test_multiple_primary_inputs_raises(self, client, kwargs):
-        """More than one primary input raises ValueError listing all provided names."""
-        with pytest.raises(ValueError) as exc_info:
-            client.certificates_events(**kwargs)
-        for key in kwargs:
-            assert key in str(exc_info.value)
+    def test_multiple_inputs_routes_by_priority(self, client, kwargs, expected_url):
+        """Multiple primary inputs route by priority (ip > sha256 > hostname); no error is raised."""
+        client.certificates_events(**kwargs)
+        _, call_kwargs = client._results.call_args
+        assert call_kwargs["json_body"] is not None
+        positional_args = client._results.call_args[0]
+        assert positional_args[1] == expected_url
+
+    def test_events_ip_with_hostname_filter(self, client):
+        """ip+hostname routes to /events/ip; body contains both ip and hostname."""
+        client.certificates_events(ip="1.2.3.4", hostname="foo.com")
+        _, call_kwargs = client._results.call_args
+        assert client._results.call_args[0][1] == "/v1/certificates/events/ip"
+        assert call_kwargs["json_body"] == {"ip": "1.2.3.4", "hostname": "foo.com"}
+
+    def test_events_ip_with_sha256_filter(self, client):
+        """ip+sha256 routes to /events/ip; body contains both ip and sha256."""
+        client.certificates_events(ip="1.2.3.4", sha256="abc")
+        _, call_kwargs = client._results.call_args
+        assert client._results.call_args[0][1] == "/v1/certificates/events/ip"
+        assert call_kwargs["json_body"] == {"ip": "1.2.3.4", "sha256": "abc"}
+
+    def test_events_sha256_with_hostname_filter(self, client):
+        """sha256+hostname routes to /events/sha256; body contains both sha256 and hostname."""
+        client.certificates_events(sha256="abc", hostname="foo.com")
+        _, call_kwargs = client._results.call_args
+        assert client._results.call_args[0][1] == "/v1/certificates/events/sha256"
+        assert call_kwargs["json_body"] == {"sha256": "abc", "hostname": "foo.com"}
 
     def test_optional_kwargs_in_body(self, client):
         """Optional kwargs appear in the body; None values are omitted."""
