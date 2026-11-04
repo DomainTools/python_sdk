@@ -192,3 +192,15 @@ class CertsAPI(BaseClient):
             response_path=(),
             json_body=body,
         )
+
+    def certificates_search_schema(self):
+        """Return the field schema for the certificates search endpoint.
+
+        Routes to ``GET /v1/certificates/search/schema``.
+        """
+        return self._results(
+            "certificates-search-schema",
+            "/v1/certificates/search/schema",
+            response_path=(),
+        )
+

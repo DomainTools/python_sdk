@@ -260,5 +260,8 @@ class FeedsResults(Results):
                 break
         self._status = None
 
+    def __iter__(self) -> Generator:
+        yield from self.response()
+
     def __str__(self):
         return f"{self.__class__.__name__} - {self.product}"

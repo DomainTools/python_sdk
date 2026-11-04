@@ -1,10 +1,10 @@
 # API Endpoint Mapping
 
-Quick-reference table: Python method → HTTP method → URL path → result class → v3 client namespace.
+Quick-reference table: Python method - HTTP method - URL path - result class - v3 client namespace.
 
 For RTTF feeds, the URL switches between `v1/feed/<slug>/` (streaming) and `v1/download/<slug>/` (batch) based on the `endpoint` kwarg (default `feed`).
 
-## Standard API — DomainsAPI (`api.domains`)
+## Standard API - DomainsAPI (`api.domains`)
 
 | Method | HTTP | URL | Result class | Client |
 |---|---|---|---|---|
@@ -26,7 +26,7 @@ For RTTF feeds, the URL switches between `v1/feed/<slug>/` (streaming) and `v1/d
 | `whois(query)` | GET | `/v1/{query}/whois` | `Results` | `DomainsAPI` |
 | `whois_history(query)` | GET | `/v1/{query}/whois/history` | `Results` | `DomainsAPI` |
 
-## IP Endpoints — IpsAPI (`api.ips`)
+## IP Endpoints - IpsAPI (`api.ips`)
 
 | Method | HTTP | URL | Result class | Client |
 |---|---|---|---|---|
@@ -35,14 +35,14 @@ For RTTF feeds, the URL switches between `v1/feed/<slug>/` (streaming) and `v1/d
 | `ip_registrant_monitor(query)` | GET | `/v1/ip-registrant-monitor` | `Results` | `IpsAPI` |
 | `reverse_ip_whois(query\|ip)` | GET | `/v1/reverse-ip-whois` | `Results` | `IpsAPI` |
 
-## Accounts — AccountsAPI (`api.accounts`)
+## Accounts - AccountsAPI (`api.accounts`)
 
 | Method | HTTP | URL | Result class | Client |
 |---|---|---|---|---|
 | `account_information()` | GET | `/v1/account` | `Results` | `AccountsAPI` |
-| `available_api_calls()` | — | *(derived from account_information)* | `list` | `AccountsAPI` |
+| `available_api_calls()` | - | *(derived from account_information)* | `list` | `AccountsAPI` |
 
-## Iris — IrisAPI (`api.iris`)
+## Iris - IrisAPI (`api.iris`)
 
 | Method | HTTP | URL | Result class | Client |
 |---|---|---|---|---|
@@ -53,7 +53,7 @@ For RTTF feeds, the URL switches between `v1/feed/<slug>/` (streaming) and `v1/d
 
 > `iris_investigate` uses POST when `irisql` is provided (body = raw IrisQL string, params via query string); otherwise GET.
 
-## Iris Detect — DetectAPI (`api.detect`)
+## Iris Detect - DetectAPI (`api.detect`)
 
 | Method | HTTP | URL | Result class | Client |
 |---|---|---|---|---|
@@ -64,7 +64,7 @@ For RTTF feeds, the URL switches between `v1/feed/<slug>/` (streaming) and `v1/d
 | `iris_detect_manage_watchlist_domains(ids, state)` | PATCH | `/v1/iris-detect/domains/` | `Results` | `DetectAPI` |
 | `iris_detect_escalate_domains(ids, type)` | POST | `/v1/iris-detect/escalations/` | `Results` | `DetectAPI` |
 
-## Real-Time Threat Feeds (RTTF) — FeedsAPI (`api.feeds`)
+## Real-Time Threat Feeds (RTTF) - FeedsAPI (`api.feeds`)
 
 All feeds default to `endpoint="feed"` (streaming NDJSON via `FeedsResults`). Pass `endpoint="download"` to get a standard JSON batch listing via `Results`. Authentication is header-based (`X-Api-Key`) by default.
 
@@ -82,7 +82,7 @@ All feeds default to `endpoint="feed"` (streaming NDJSON via `FeedsResults`). Pa
 
 > Download endpoints only accept `limit` (all feeds) and additionally `page` / `prefix` for `realtime_domain_risk`, `domainhotlist`, `iphotlist`, and `iprisk`.
 
-## Certs — CertsAPI (`api.certs`)
+## Certs - CertsAPI (`api.certs`)
 
 | Method | HTTP | URL | Result class | Client |
 |---|---|---|---|---|
@@ -91,8 +91,10 @@ All feeds default to `endpoint="feed"` (streaming NDJSON via `FeedsResults`). Pa
 | `certificates_events(ip=..., ...)` | POST | `/v1/certificates/events/ip` | `Results` (`items_path=("events",)`) | `CertsAPI` |
 | `certificates_events(sha256=..., ...)` | POST | `/v1/certificates/events/sha256` | `Results` (`items_path=("active_events",)`) | `CertsAPI` |
 | `certificates_events(sha256=..., ctl=True)` | POST | `/v1/certificates/events/ctl` | `Results` (`items_path=("ctl_events",)`) | `CertsAPI` |
+| `certificates_search_schema()` | GET | `/v1/certificates/search/schema` | `Results` (`response_path=()`) | `CertsAPI` |
+| `certificates_events_schema()` | GET | `/v1/certificates/events/schema` | `Results` (`response_path=()`) | `CertsAPI` |
 
 > `certificates_search` uses CertsQL. The `query_string` must start with `# CertsQL-1.0\n`. Auth: X-Api-Key header.
 > `certificates_events` routes to one of four sub-endpoints based on the primary input (`hostname`, `ip`, `sha256`) or `ctl=True`.
 > `domain` is an optional filter for `ip` and `sha256` sub-endpoints, not a primary input.
-> `certificates_schema` is not yet available; it ships with the GA spec.
+> `certificates_search_schema` and `certificates_events_schema` are GET endpoints requiring only an X-Api-Key header.
