@@ -4,6 +4,7 @@ Additionally, defines any custom result objects that may be used to enable more 
 """
 
 import logging
+import time
 from itertools import zip_longest, chain
 from typing import Generator
 
@@ -218,6 +219,11 @@ class FeedsResults(Results):
         Creates and manages the httpx stream request, yielding data line by line.
         This is the core generator that communicates with the DT frontend API server.
         """
+        wait_for = self._wait_time() or 0
+        if wait_for > 0:
+            log.info("Sleeping for [%s] prior to requesting [%s].", wait_for, self.product)
+            time.sleep(wait_for)
+
         session_info = self._get_session_params_and_headers()
         headers = session_info.get("headers")
         headers["Accept-Encoding"] = "identity"

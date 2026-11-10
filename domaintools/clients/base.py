@@ -1,14 +1,20 @@
+import logging
 import ssl
+import threading
 import yaml
-from datetime import timedelta
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import List, Optional, Union
+
+import httpx
 
 from domaintools._version import current as version
 from domaintools.auth.dt_auth import AuthMode, DTAuth
 from domaintools.constants import RTTF_PRODUCTS_LIST, SPECS_MAPPING
-from domaintools.exceptions import ServiceException, ServiceUnavailableException
+from domaintools.exceptions import RateLimitConfigurationError, ServiceException, ServiceUnavailableException
 from domaintools.results import Results
+
+log = logging.getLogger(__name__)
 
 
 class RateLimiter:
@@ -17,6 +23,48 @@ class RateLimiter:
     def __init__(self):
         self.limits: dict = {}
         self.limits_set: bool = False
+        self._lock = threading.Lock()
+
+    def penalize(self, product: str, seconds: float) -> None:
+        """Push next slot for product to at least now + seconds."""
+        with self._lock:
+            entry = self.limits.get(product)
+            if entry is None:
+                return
+            earliest = datetime.now() + timedelta(seconds=seconds)
+            if entry.get("last_scheduled", datetime.min) < earliest:
+                entry["last_scheduled"] = earliest
+
+    def acquire(self, product: str) -> float:
+        """Return seconds to sleep before the next request for product; updates last_scheduled.
+
+        Returns 0 on the first call per product (no prior slot recorded) or when the
+        window has already elapsed.
+        """
+        with self._lock:
+            if product not in self.limits:
+                return 0
+            now = datetime.now()
+            limit = self.limits[product]
+            if "last_scheduled" not in limit:
+                limit["last_scheduled"] = now
+                return 0
+            safe_after = limit["last_scheduled"] + limit["interval"]
+            if now < safe_after:
+                wait_for = (safe_after - now).total_seconds()
+                limit["last_scheduled"] = safe_after
+                return wait_for
+            limit["last_scheduled"] = now
+            return 0
+
+    def set_limits(self, limits: dict) -> None:
+        """Replace the limits dict (used by custom limiters to inject externally-fetched limits)."""
+        with self._lock:
+            self.limits = limits
+
+    def has_limits(self) -> bool:
+        """Return True if limits have been populated."""
+        return bool(self.limits)
 
 
 class BaseClient:
@@ -44,6 +92,10 @@ class BaseClient:
         auth_mode: Optional[AuthMode] = None,
         default_parameters: Optional[dict] = None,
         rate_limiter: Optional[RateLimiter] = None,
+        rate_limit_headroom: float = 0.95,
+        max_retries: int = 1,
+        retry_delay: float = 60.0,
+        strict_rate_limit: bool = False,
     ):
         if not https:
             raise Exception(
@@ -51,11 +103,19 @@ class BaseClient:
             )
         if proxy_url and not isinstance(proxy_url, str):
             raise Exception("Proxy URL must be a string. For example: '127.0.0.1:8888'")
+        if not (0 < rate_limit_headroom <= 1.0):
+            raise ValueError("rate_limit_headroom must be in the range (0, 1.0]")
+        if max_retries < 0:
+            raise ValueError("max_retries must be >= 0")
 
         self.auth = auth
         self.auth_mode = auth_mode if auth_mode is not None else self.DEFAULT_AUTH_MODE
         self._rate_limiter = rate_limiter if rate_limiter is not None else RateLimiter()
         self._rate_limit_enabled = rate_limit
+        self._rate_limit_headroom = rate_limit_headroom
+        self.max_retries = max_retries
+        self.retry_delay = retry_delay
+        self._strict_rate_limit = strict_rate_limit
         self._proxy_url = proxy_url
         self.extra_request_params: dict = {}
 
@@ -131,14 +191,9 @@ class BaseClient:
         self._rest_api_url = rest_api_url
 
     def _rate_limit(self, product: str) -> None:
-        """Fetch /v1/account and populate per-product rate-limit intervals.
-
-        Early-returns (without fetching) for RTTF products — they bypass rate limiting entirely.
-        """
-        if product in RTTF_PRODUCTS_LIST:
-            self._rate_limiter.limits_set = True
+        """Fetch /v1/account and populate per-product rate-limit intervals."""
+        if self._rate_limiter.limits_set:
             return
-
         self._rate_limiter.limits_set = True
         for product_data in self._results("account-information", "/v1/account", items_path=("products",)):
             limit_minutes = float(product_data.get("per_minute_limit") or 0)
@@ -153,7 +208,7 @@ class BaseClient:
                 continue  # null/0 = unlimited or no access; let the API return a 503 rather than throttling
 
             self._rate_limiter.limits[product_data["id"]] = {
-                "interval": timedelta(seconds=max(intervals))
+                "interval": timedelta(seconds=max(intervals) / self._rate_limit_headroom)
             }
 
     def _results(self, product: str, path: str, cls=Results, **kwargs) -> Results:
@@ -169,7 +224,17 @@ class BaseClient:
         ):
             try:
                 self._rate_limit(product)
-            except (ServiceUnavailableException, ServiceException):
+            except (ServiceException, httpx.HTTPError) as exc:
+                if self._strict_rate_limit:
+                    raise RateLimitConfigurationError(
+                        503, "Could not fetch rate limits from /v1/account"
+                    ) from exc
+                log.warning(
+                    "Could not fetch rate limits from /v1/account (%s); "
+                    "client-side rate limiting is DISABLED for this API instance. "
+                    "503 retries remain active.",
+                    exc,
+                )
                 self._rate_limiter.limits_set = True
 
         uri = "/".join((self._rest_api_url, path.lstrip("/")))

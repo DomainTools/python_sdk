@@ -74,16 +74,16 @@ class TestAsyncJsonPost:
 
     @pytest.mark.asyncio
     async def test_async_post_called(self, search_results):
-        """session.post is awaited and _data is populated from the JSON response."""
+        """session.post is awaited and the response is returned; _data is set by __awaitable__, not here."""
         mock_session = AsyncMock()
         mock_response = MagicMock(status_code=200)
         mock_response.json.return_value = {"hits": []}
         mock_session.post.return_value = mock_response
 
-        await search_results._make_async_request(mock_session)
+        result = await search_results._make_async_request(mock_session)
 
         mock_session.post.assert_awaited_once()
-        assert search_results._data == {"hits": []}
+        assert result.json() == {"hits": []}
 
     @pytest.mark.asyncio
     async def test_async_json_body_correct(self, search_results):

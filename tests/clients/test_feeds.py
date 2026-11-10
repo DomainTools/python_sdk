@@ -243,3 +243,69 @@ class TestFeedsAuth:
         feeds = FeedsAPI(auth, rate_limiter=rl)
         assert domains.auth_mode == AuthMode.HEADER
         assert feeds.auth_mode == AuthMode.HEADER
+
+
+class TestFeedsRateLimit:
+    """FeedsResults respects rate limiting when rate_limit=True."""
+
+    def test_rate_limit_false_skips_wait(self, auth):
+        """No sleep is called when rate_limit=False (default)."""
+        from unittest.mock import MagicMock, patch
+        from domaintools.results import FeedsResults
+
+        client = FeedsAPI(auth, rate_limit=False)
+        feeds_result = FeedsResults(
+            client,
+            "newly-observed-domains-feed-(api)",
+            "https://api.domaintools.com/v1/feed/nod/",
+            after=-60,
+        )
+        client._rate_limiter.limits = {
+            "newly-observed-domains-feed-(api)": {
+                "interval": __import__("datetime").timedelta(seconds=3),
+                "last_scheduled": __import__("datetime").datetime.now(),
+            }
+        }
+
+        with patch("domaintools.results.time.sleep") as mock_sleep, \
+             patch.object(feeds_result, "_get_session_params_and_headers", return_value={"headers": {}, "parameters": {}}), \
+             patch("domaintools.results.httpx.stream") as mock_stream:
+            mock_stream.return_value.__enter__ = MagicMock(return_value=MagicMock(status_code=200, iter_lines=MagicMock(return_value=iter([]))))
+            mock_stream.return_value.__exit__ = MagicMock(return_value=False)
+            list(feeds_result._make_request())
+
+        mock_sleep.assert_not_called()
+
+    def test_rate_limit_true_sleeps_before_stream(self, auth):
+        """sleep() is called with the wait time when rate_limit=True and interval is set."""
+        from unittest.mock import MagicMock, patch, call
+        from domaintools.results import FeedsResults
+        import datetime
+
+        client = FeedsAPI(auth, rate_limit=True)
+        past = datetime.datetime.now() - datetime.timedelta(seconds=2)
+        client._rate_limiter.limits = {
+            "newly-observed-domains-feed-(api)": {
+                "interval": datetime.timedelta(seconds=3),
+                "last_scheduled": past,
+            }
+        }
+        client._rate_limiter.limits_set = True
+
+        feeds_result = FeedsResults(
+            client,
+            "newly-observed-domains-feed-(api)",
+            "https://api.domaintools.com/v1/feed/nod/",
+            after=-60,
+        )
+
+        with patch("domaintools.results.time.sleep") as mock_sleep, \
+             patch.object(feeds_result, "_get_session_params_and_headers", return_value={"headers": {}, "parameters": {}}), \
+             patch("domaintools.results.httpx.stream") as mock_stream:
+            mock_stream.return_value.__enter__ = MagicMock(return_value=MagicMock(status_code=200, iter_lines=MagicMock(return_value=iter([]))))
+            mock_stream.return_value.__exit__ = MagicMock(return_value=False)
+            list(feeds_result._make_request())
+
+        mock_sleep.assert_called_once()
+        sleep_arg = mock_sleep.call_args[0][0]
+        assert 0 < sleep_arg <= 1.5

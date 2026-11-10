@@ -4,6 +4,8 @@ import asyncio
 import pytest
 from unittest.mock import MagicMock, AsyncMock, patch
 
+from domaintools import API
+from domaintools.exceptions import ServiceUnavailableException
 from tests.settings import api, vcr
 
 
@@ -111,3 +113,83 @@ async def test_async_xml_format_stores_raw_string():
         assert result._data == xml_body
         assert isinstance(result._data, str)
         assert str(result) == xml_body
+
+
+# ---------------------------------------------------------------------------
+# Async retry tests
+# ---------------------------------------------------------------------------
+
+
+def _make_resp(status_code, body=None):
+    resp = MagicMock()
+    resp.status_code = status_code
+    resp.headers = {}
+    if body is None:
+        body = {"response": {"domain": "example.com"}}
+    resp.json.return_value = body
+    resp.text = str(body)
+    return resp
+
+
+@pytest.mark.asyncio
+async def test_async_503_retries_and_succeeds():
+    """async __awaitable__ retries a 503 and succeeds on the second attempt."""
+    local_api = API("u", "k", max_retries=1, retry_delay=0.0)
+    local_api.domains._rate_limiter.limits_set = True
+
+    responses = [_make_resp(503, {"error": "rate limit"}), _make_resp(200)]
+    idx = iter(responses)
+
+    with (
+        patch("domaintools_async.AsyncClient") as mock_client,
+        patch("domaintools_async.asyncio.sleep") as mock_sleep,
+    ):
+        mock_session = AsyncMock()
+        mock_client.return_value.__aenter__.return_value = mock_session
+        mock_session.get.side_effect = lambda **kw: next(idx)
+
+        result = await local_api.domain_profile("example.com")
+
+    assert mock_session.get.call_count == 2
+    mock_sleep.assert_called()
+
+
+@pytest.mark.asyncio
+async def test_async_max_retries_0_raises_immediately():
+    """async __awaitable__ with max_retries=0 raises ServiceUnavailableException after 1 request."""
+    local_api = API("u", "k", max_retries=0)
+    local_api.domains._rate_limiter.limits_set = True
+
+    with (
+        patch("domaintools_async.AsyncClient") as mock_client,
+        patch("domaintools_async.asyncio.sleep") as mock_sleep,
+    ):
+        mock_session = AsyncMock()
+        mock_client.return_value.__aenter__.return_value = mock_session
+        mock_session.get.return_value = _make_resp(503, {"error": "rate limit"})
+
+        with pytest.raises(ServiceUnavailableException):
+            await local_api.domain_profile("example.com")
+
+    assert mock_session.get.call_count == 1
+    mock_sleep.assert_not_called()
+
+
+@pytest.mark.asyncio
+async def test_async_rate_limit_false_no_retry():
+    """async __awaitable__ with rate_limit=False does not retry on 503."""
+    local_api = API("u", "k", rate_limit=False, max_retries=5)
+
+    with (
+        patch("domaintools_async.AsyncClient") as mock_client,
+        patch("domaintools_async.asyncio.sleep") as mock_sleep,
+    ):
+        mock_session = AsyncMock()
+        mock_client.return_value.__aenter__.return_value = mock_session
+        mock_session.get.return_value = _make_resp(503, {"error": "rate limit"})
+
+        with pytest.raises(ServiceUnavailableException):
+            await local_api.domain_profile("example.com")
+
+    assert mock_session.get.call_count == 1
+    mock_sleep.assert_not_called()

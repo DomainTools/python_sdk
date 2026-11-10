@@ -1,12 +1,13 @@
 """Defines the base result object - which specifies how DomainTools API endpoints will be interacted with"""
 
+
 import json
 import re
 import time
 import logging
 
 from copy import deepcopy
-from datetime import datetime
+from datetime import timezone
 from httpx import Client
 
 from domaintools.constants import (
@@ -63,25 +64,9 @@ class Results(MutableMapping, MutableSequence):
         self._status = None
 
     def _wait_time(self):
-        if not self.api.rate_limit or not self.product in self.api.limits:
+        if not self.api.rate_limit:
             return 0
-
-        now = datetime.now()
-        limit = self.api.limits[self.product]
-        if "last_scheduled" not in limit:
-            limit["last_scheduled"] = now
-            return None
-
-        safe_after = limit["last_scheduled"] + limit["interval"]
-        wait_for = 0
-        if now < safe_after:
-            wait_for = safe_after - now
-            wait_for = float(wait_for.seconds) + (float(wait_for.microseconds) / 1000000.0)
-            limit["last_scheduled"] = safe_after
-        else:
-            limit["last_scheduled"] = now
-
-        return wait_for
+        return self.api._rate_limiter.acquire(self.product)
 
     def _get_session_params_and_headers(self):
         headers = {}
@@ -149,26 +134,41 @@ class Results(MutableMapping, MutableSequence):
                     **self.api.extra_request_params,
                 )
 
-    def _get_results(self):
-        wait_for = self._wait_time()
-        if self.api.rate_limit and (wait_for is None or self.product == "account-information"):
-            data = self._make_request()
-            if data.status_code == 503 and self.product != "account-information":  # pragma: no cover
-                sleeptime = 60
-                log.info(
-                    "503 encountered for [%s] - sleeping [%s] seconds before retrying request.",
-                    self.product,
-                    sleeptime,
-                )
-                time.sleep(sleeptime)
-                self._wait_time()
-                data = self._make_request()
-            return data
+    def _retry_delay(self, response) -> float:
+        header = getattr(response, "headers", {}).get("Retry-After", "")
+        if header:
+            try:
+                return min(float(header), 300.0)
+            except (ValueError, TypeError):
+                pass
+        return min(self.api.retry_delay, 300.0)
 
-        if wait_for > 0:
-            log.info("Sleeping for [%s] prior to requesting [%s].", wait_for, self.product)
-            time.sleep(wait_for)
-        return self._make_request()
+    def _get_results(self):
+        retry_enabled = (
+            self.api.rate_limit
+            and self.product != "account-information"
+            and self.product not in RTTF_PRODUCTS_LIST
+        )
+        attempt = 0
+        while True:
+            wait_for = self._wait_time()
+            if wait_for > 0:
+                log.info("Sleeping for [%s] prior to requesting [%s].", wait_for, self.product)
+                time.sleep(wait_for)
+            data = self._make_request()
+            if not retry_enabled or data.status_code != 503 or attempt >= self.api.max_retries:
+                return data
+            delay = self._retry_delay(data)
+            log.warning(
+                "503 for [%s]; retry %d/%d in %.1fs",
+                self.product,
+                attempt + 1,
+                self.api.max_retries,
+                delay,
+            )
+            self.api._rate_limiter.penalize(self.product, delay)
+            time.sleep(delay)
+            attempt += 1
 
     def data(self):
         if self._data is None:

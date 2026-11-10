@@ -65,9 +65,21 @@ class API:
         app_version: str = version,
         api_url: Optional[str] = None,
         api_port: Optional[int] = None,
+        rate_limit_headroom: float = 0.95,
+        max_retries: int = 1,
+        retry_delay: float = 60.0,
+        strict_rate_limit: bool = False,
+        rate_limiter=None,
         **default_parameters,
     ):
         self._auth = DTAuth(username, key, key_sign_hash=key_sign_hash)
+
+        if rate_limiter is not None:
+            for attr in ("acquire", "penalize", "set_limits", "has_limits"):
+                if not callable(getattr(rate_limiter, attr, None)):
+                    raise TypeError(
+                        f"rate_limiter must implement '{attr}'; " f"{type(rate_limiter).__name__!r} does not"
+                    )
 
         standard_mode, feeds_mode = API._resolve_auth_modes(always_sign_api_key, header_authentication)
 
@@ -81,13 +93,17 @@ class API:
             api_url=api_url,
             api_port=api_port,
             default_parameters=default_parameters if default_parameters else {},
+            rate_limit_headroom=rate_limit_headroom,
+            max_retries=max_retries,
+            retry_delay=retry_delay,
+            strict_rate_limit=strict_rate_limit,
         )
 
-        rate_limiter = RateLimiter()
+        _rate_limiter = rate_limiter if rate_limiter is not None else RateLimiter()
 
         def _make_client(cls, auth_mode=standard_mode, **kwargs):
             client_kwargs = shared.copy()
-            client_kwargs["rate_limiter"] = rate_limiter
+            client_kwargs["rate_limiter"] = _rate_limiter
             if auth_mode is not None:
                 client_kwargs["auth_mode"] = auth_mode
             client_kwargs.update(kwargs)

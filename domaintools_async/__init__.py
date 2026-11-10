@@ -52,14 +52,14 @@ class AsyncResults(Results):
         headers = session_params_and_headers.get("headers")
         if self.product in JSON_POST_PRODUCTS:
             body, query_params = self._json_post_request_parts()
-            results = await session.post(url=self.url, json=body, params=query_params, headers=headers)
+            return await session.post(url=self.url, json=body, params=query_params, headers=headers)
         elif self.product in ["iris-investigate", "iris-enrich", "iris-detect-escalate-domains"]:
             if self.product == "iris-investigate" and "irisql" in self.kwargs:
                 irisql_query = self.kwargs["irisql"]
                 auth_keys = {"api_username", "timestamp", "signature", "api_key"}
                 query_params = {k: v for k, v in self.kwargs.items() if k != "irisql" and k not in auth_keys}
                 query_params.update(self.api.extra_request_params)
-                results = await session.post(
+                return await session.post(
                     url=self.url,
                     content=irisql_query,
                     params=query_params,
@@ -68,42 +68,45 @@ class AsyncResults(Results):
             else:
                 post_data = self.kwargs.copy()
                 post_data.update(self.api.extra_request_params)
-                results = await session.post(url=self.url, data=post_data, headers=headers)
+                return await session.post(url=self.url, data=post_data, headers=headers)
         elif self.product in ["iris-detect-manage-watchlist-domains"]:
             patch_data = self.kwargs.copy()
             patch_data.update(self.api.extra_request_params, headers=headers)
-            results = await session.patch(url=self.url, json=patch_data)
+            return await session.patch(url=self.url, json=patch_data)
         else:
             parameters = session_params_and_headers.get("parameters")
-            results = await session.get(
+            return await session.get(
                 url=self.url, params=parameters, headers=headers, **self.api.extra_request_params
             )
-        if results:
-            self.setStatus(results.status_code, results)
-            if self.kwargs.get("format", "json") == "json":
-                self._data = results.json()
-            else:
-                self._data = results.text
-
-            self.check_limit_exceeded()
 
     async def __awaitable__(self):
         if self._data is None:
-
+            retry_enabled = (
+                self.api.rate_limit
+                and self.product != "account-information"
+                and self.product not in RTTF_PRODUCTS_LIST
+            )
             async with AsyncClient(
                 verify=self.api.verify_ssl, proxy=self.api.proxy_url, timeout=None
             ) as session:
-                wait_time = self._wait_time()
-                if wait_time is None and self.api:
-                    try:
-                        await self._make_async_request(session)
-                    except ServiceUnavailableException:
-                        await asyncio.sleep(60)
-                        self._wait_time()
-                        await self._make_async_request(session)
-                else:
-                    await asyncio.sleep(wait_time)
-                    await self._make_async_request(session)
+                attempt = 0
+                while True:
+                    wait_time = self._wait_time()
+                    if wait_time > 0:
+                        await asyncio.sleep(wait_time)
+                    response = await self._make_async_request(session)
+                    if not retry_enabled or response.status_code != 503 or attempt >= self.api.max_retries:
+                        self.setStatus(response.status_code, response)
+                        if self.kwargs.get("format", "json") == "json":
+                            self._data = response.json()
+                        else:
+                            self._data = response.text
+                        self.check_limit_exceeded()
+                        break
+                    delay = self._retry_delay(response)
+                    self.api._rate_limiter.penalize(self.product, delay)
+                    await asyncio.sleep(delay)
+                    attempt += 1
 
         return self
 
