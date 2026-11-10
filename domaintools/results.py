@@ -219,7 +219,7 @@ class FeedsResults(Results):
         Creates and manages the httpx stream request, yielding data line by line.
         This is the core generator that communicates with the DT frontend API server.
         """
-        wait_for = self._wait_time() or 0
+        wait_for = self._wait_time()
         if wait_for > 0:
             log.info("Sleeping for [%s] prior to requesting [%s].", wait_for, self.product)
             time.sleep(wait_for)
