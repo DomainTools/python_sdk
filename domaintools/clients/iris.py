@@ -1,4 +1,3 @@
-from domaintools.auth.dt_auth import AuthMode
 from domaintools.clients.base import BaseClient
 from domaintools.decorators import api_endpoint, auto_patch_docstrings
 from domaintools.filters import (
@@ -12,7 +11,6 @@ from domaintools.filters import (
 
 @auto_patch_docstrings
 class IrisAPI(BaseClient):
-    DEFAULT_AUTH_MODE = AuthMode.HMAC
     SPEC_NAMES = ["iris"]
 
     def __call__(self, *args, **kwargs):

@@ -75,12 +75,12 @@ All feeds default to `endpoint="feed"` (streaming NDJSON via `FeedsResults`). Pa
 | `noh()` | `noh` | `v1/feed/noh/` | `v1/download/noh/` | `FeedsResults` | `Results` | `FeedsAPI` |
 | `domainrdap()` | `domainrdap` | `v1/feed/domainrdap/` | `v1/download/domainrdap/` | `FeedsResults` | `Results` | `FeedsAPI` |
 | `domaindiscovery()` | `domaindiscovery` | `v1/feed/domaindiscovery/` | `v1/download/domaindiscovery/` | `FeedsResults` | `Results` | `FeedsAPI` |
-| `realtime_domain_risk()` | `domainrisk` | `v1/feed/domainrisk/` | `v1/download/domainrisk/` | `FeedsResults` | `Results` | `FeedsAPI` |
+| `domain_risk()` ~~`realtime_domain_risk()`~~ | `domainrisk` | `v1/feed/domainrisk/` | `v1/download/domainrisk/` | `FeedsResults` | `Results` | `FeedsAPI` |
 | `domainhotlist()` | `domainhotlist` | `v1/feed/domainhotlist/` | `v1/download/domainhotlist/` | `FeedsResults` | `Results` | `FeedsAPI` |
 | `iphotlist()` | `iphotlist` | `v1/feed/iphotlist/` | `v1/download/iphotlist/` | `FeedsResults` | `Results` | `FeedsAPI` |
 | `iprisk()` | `iprisk` | `v1/feed/iprisk/` | `v1/download/iprisk/` | `FeedsResults` | `Results` | `FeedsAPI` |
 
-> Download endpoints only accept `limit` (all feeds) and additionally `page` / `prefix` for `realtime_domain_risk`, `domainhotlist`, `iphotlist`, and `iprisk`.
+> Download endpoints only accept `limit` (all feeds) and additionally `page` / `prefix` for `domain_risk`, `domainhotlist`, `iphotlist`, and `iprisk`.
 
 ## Certs - CertsAPI (`api.certs`)
 

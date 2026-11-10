@@ -21,10 +21,10 @@ def client(auth):
 
 
 class TestAccountsAPIAuthMode:
-    """AccountsAPI defaults to HMAC."""
+    """AccountsAPI defaults to HEADER."""
 
     def test_default_auth_mode(self, auth):
-        assert AccountsAPI(auth).auth_mode == AuthMode.HMAC
+        assert AccountsAPI(auth).auth_mode == AuthMode.HEADER
 
 
 class TestAccountInformation:

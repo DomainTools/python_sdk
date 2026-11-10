@@ -41,10 +41,10 @@ class TestCertsAPIAuthMode:
 
 
 class TestCertsAPIPublicSurface:
-    """CertsAPI exposes exactly the two public endpoint methods."""
+    """CertsAPI exposes exactly the public endpoint methods."""
 
     def test_public_method_set(self, auth):
-        """Public method set is exactly {'certificates_search', 'certificates_events'}."""
+        """Public method set is exactly the three certificates_* endpoint methods."""
         import inspect
 
         c = CertsAPI(auth)
@@ -64,7 +64,7 @@ class TestCertsAPIPublicSurface:
                 "extra_request_params",
             )
         }
-        assert public_methods == {"certificates_search", "certificates_events"}
+        assert public_methods == {"certificates_search", "certificates_events", "certificates_search_schema"}
 
 
 class TestCertificatesSearch:

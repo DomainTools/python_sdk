@@ -43,3 +43,7 @@ class NotAcceptableException(ServiceException):
 
 class UnsupportedFormatOperation(TypeError):
     pass
+
+
+class RateLimitConfigurationError(ServiceException):
+    pass

@@ -11,7 +11,9 @@ from domaintools.clients import (
     FeedsAPI,
     IpsAPI,
     IrisAPI,
+    RateLimiter,
 )
+from domaintools.exceptions import RateLimitConfigurationError
 
 __version__ = current
 
@@ -26,4 +28,6 @@ __all__ = [
     "DetectAPI",
     "FeedsAPI",
     "CertsAPI",
+    "RateLimiter",
+    "RateLimitConfigurationError",
 ]

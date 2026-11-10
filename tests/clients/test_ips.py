@@ -21,10 +21,10 @@ def client(auth):
 
 
 class TestIpsAPIAuthMode:
-    """IpsAPI defaults to HMAC auth."""
+    """IpsAPI defaults to HEADER auth."""
 
     def test_default_auth_mode(self, auth):
-        assert IpsAPI(auth).auth_mode == AuthMode.HMAC
+        assert IpsAPI(auth).auth_mode == AuthMode.HEADER
 
 
 class TestIpsAPIRouting:

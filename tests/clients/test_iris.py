@@ -21,11 +21,11 @@ def client(auth):
 
 
 class TestIrisAPIAuthMode:
-    """IrisAPI defaults to HMAC auth."""
+    """IrisAPI defaults to HEADER auth."""
 
     def test_default_auth_mode(self, auth):
-        """IrisAPI constructs with HMAC auth mode by default."""
-        assert IrisAPI(auth).auth_mode == AuthMode.HMAC
+        """IrisAPI constructs with HEADER auth mode by default."""
+        assert IrisAPI(auth).auth_mode == AuthMode.HEADER
 
 
 class TestIrisAPICall:

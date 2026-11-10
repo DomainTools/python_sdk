@@ -1,12 +1,9 @@
 from datetime import datetime
 
-from domaintools.auth.dt_auth import AuthMode
 from domaintools.clients.base import BaseClient
 
 
 class DetectAPI(BaseClient):
-    DEFAULT_AUTH_MODE = AuthMode.HMAC
-
     def iris_detect_monitors(
         self,
         include_counts=False,

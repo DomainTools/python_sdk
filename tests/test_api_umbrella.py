@@ -60,9 +60,9 @@ class TestAPIConstruction:
 class TestAPIAuthModeResolution:
     """API resolves auth modes per the v2 truth table (B1)."""
 
-    def test_default_none_none_hmac_for_standard_header_for_feeds(self):
+    def test_default_none_none_header_for_all(self):
         api = API("u", "k")
-        assert api.domains.auth_mode == AuthMode.HMAC
+        assert api.domains.auth_mode == AuthMode.HEADER
         assert api.feeds.auth_mode == AuthMode.HEADER
 
     def test_false_false_plain_key_for_all(self):
@@ -346,6 +346,7 @@ class TestFlatCallParityWithV2:
         "noh",
         "parsed_domain_rdap",
         "parsed_whois",
+        "domain_risk",
         "realtime_domain_risk",
         "registrant_monitor",
         "reputation",
@@ -367,3 +368,88 @@ class TestFlatCallParityWithV2:
     def test_iris_is_iris_api_not_a_plain_method(self):
         api = API("u", "k")
         assert isinstance(api.iris, IrisAPI)
+
+
+class TestAPINewRateLimitKwargs:
+    """New rate-limiting kwargs are forwarded to sub-clients and do not leak into default_parameters."""
+
+    def test_new_kwargs_do_not_appear_in_default_parameters(self):
+        """rate_limit_headroom, max_retries, retry_delay, strict_rate_limit are not query params."""
+        api = API(
+            "u",
+            "k",
+            rate_limit_headroom=0.8,
+            max_retries=3,
+            retry_delay=30.0,
+            strict_rate_limit=True,
+        )
+        for name in ("rate_limit_headroom", "max_retries", "retry_delay", "strict_rate_limit"):
+            assert name not in api.domains._default_parameters
+
+    def test_max_retries_forwarded_to_sub_clients(self):
+        """max_retries is accessible on sub-clients."""
+        api = API("u", "k", max_retries=5)
+        assert api.domains.max_retries == 5
+        assert api.iris.max_retries == 5
+
+    def test_retry_delay_forwarded(self):
+        """retry_delay is forwarded to sub-clients."""
+        api = API("u", "k", retry_delay=30.0)
+        assert api.domains.retry_delay == 30.0
+
+    def test_custom_rate_limiter_shared_across_non_feeds_clients(self):
+        """A rate_limiter passed to API is shared across all non-feeds standard clients."""
+        from domaintools.clients.base import RateLimiter
+
+        custom_rl = RateLimiter()
+        api = API("u", "k", rate_limiter=custom_rl)
+        for client in (api.domains, api.ips, api.iris, api.accounts, api.detect, api.certs):
+            assert client._rate_limiter is custom_rl
+
+    def test_custom_rate_limiter_duck_typed_works(self):
+        """A duck-typed rate_limiter (not a subclass) is accepted if it has the required methods."""
+
+        class DuckLimiter:
+            limits_set = False
+            limits = {}
+
+            def acquire(self, product):
+                return 0
+
+            def penalize(self, product, seconds):
+                pass
+
+            def set_limits(self, limits):
+                pass
+
+            def has_limits(self):
+                return False
+
+        dl = DuckLimiter()
+        api = API("u", "k", rate_limiter=dl)
+        assert api.domains._rate_limiter is dl
+
+    def test_rate_limiter_missing_acquire_raises_type_error(self):
+        """A rate_limiter missing the 'acquire' method raises TypeError at API construction."""
+
+        class BadLimiter:
+            limits_set = False
+            limits = {}
+
+            def penalize(self, product, seconds):
+                pass
+
+            def set_limits(self, limits):
+                pass
+
+            def has_limits(self):
+                return False
+
+        with pytest.raises(TypeError, match="acquire"):
+            API("u", "k", rate_limiter=BadLimiter())
+
+    def test_limits_and_limits_set_back_compat(self):
+        """API.limits and API.limits_set back-compat properties still work."""
+        api = API("u", "k")
+        assert isinstance(api.limits, dict)
+        assert api.limits_set is False
