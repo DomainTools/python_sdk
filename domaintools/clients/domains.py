@@ -1,4 +1,3 @@
-from domaintools.auth.dt_auth import AuthMode
 from domaintools.clients.base import BaseClient
 from domaintools.results import GroupedIterable, ParsedDomainRdap, ParsedWhois, Reputation
 
@@ -8,8 +7,6 @@ def delimited(items, character="|"):
 
 
 class DomainsAPI(BaseClient):
-    DEFAULT_AUTH_MODE = AuthMode.HMAC
-
     def brand_monitor(self, query, exclude=None, domain_status=None, days_back=None, **kwargs):
         """Pass in one or more terms as a list or separated by the pipe character ( | )"""
         if exclude is None:

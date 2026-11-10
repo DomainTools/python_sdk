@@ -34,9 +34,9 @@ for record in api.domainrdap(after=-60, top=50).response():
 for record in api.domaindiscovery(after=-60, top=50).response():
     print(record)
 
-# --- Real-Time Domain Risk (realtime_domain_risk) ---
+# --- Real-Time Domain Risk (domain_risk) ---
 # Risk scores for newly observed or changed domains.
-for record in api.realtime_domain_risk(after=-60, top=50).response():
+for record in api.domain_risk(after=-60, top=50).response():
     print(record)
 
 # --- Domain Hotlist (domainhotlist) ---

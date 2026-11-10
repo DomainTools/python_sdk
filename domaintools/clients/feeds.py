@@ -130,7 +130,7 @@ class FeedsAPI(BaseClient):
             **kwargs,
         )
 
-    def realtime_domain_risk(self, **kwargs) -> FeedsResults:
+    def domain_risk(self, **kwargs) -> FeedsResults:
         """Returns back list of the realtime domain risk feed."""
         validate_feeds_parameters(kwargs)
         endpoint = kwargs.pop("endpoint", Endpoint.FEED.value)
@@ -156,6 +156,16 @@ class FeedsAPI(BaseClient):
             cls=FeedsResults,
             **kwargs,
         )
+
+    def realtime_domain_risk(self, **kwargs) -> FeedsResults:
+        """Deprecated. Use domain_risk() instead. Will be removed in the next major version."""
+        import warnings
+        warnings.warn(
+            "realtime_domain_risk() is deprecated; use domain_risk() instead.",
+            DeprecationWarning,
+            stacklevel=2,
+        )
+        return self.domain_risk(**kwargs)
 
     def domainhotlist(self, **kwargs) -> FeedsResults:
         """Returns back list of domain hotlist feed."""

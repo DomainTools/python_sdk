@@ -21,15 +21,15 @@ def client(auth):
 
 
 class TestDomainsAPIAuthMode:
-    """DomainsAPI defaults to HMAC auth."""
+    """DomainsAPI defaults to HEADER auth."""
 
     def test_default_auth_mode(self, auth):
-        """DomainsAPI uses HMAC auth mode by default."""
+        """DomainsAPI uses HEADER auth mode by default."""
         c = DomainsAPI(auth)
-        assert c.auth_mode == AuthMode.HMAC
+        assert c.auth_mode == AuthMode.HEADER
 
     def test_auth_mode_override(self, auth):
-        """auth_mode constructor arg overrides the default HMAC mode."""
+        """auth_mode constructor arg overrides the default HEADER mode."""
         c = DomainsAPI(auth, auth_mode=AuthMode.PLAIN_KEY)
         assert c.auth_mode == AuthMode.PLAIN_KEY
 

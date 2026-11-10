@@ -26,7 +26,7 @@ class BaseClient:
     Receives a DTAuth object and delegates auth to it.
     """
 
-    DEFAULT_AUTH_MODE: AuthMode = AuthMode.HMAC
+    DEFAULT_AUTH_MODE: AuthMode = AuthMode.HEADER
     SPEC_NAMES: List[str] = []
 
     def __init__(

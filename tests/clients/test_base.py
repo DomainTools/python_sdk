@@ -35,9 +35,9 @@ class TestRateLimiter:
 class TestBaseClientConstruction:
     """BaseClient constructor sets attributes correctly."""
 
-    def test_default_auth_mode_is_hmac(self, auth):
+    def test_default_auth_mode_is_header(self, auth):
         c = BaseClient(auth)
-        assert c.auth_mode == AuthMode.HMAC
+        assert c.auth_mode == AuthMode.HEADER
 
     def test_auth_mode_override(self, auth):
         c = BaseClient(auth, auth_mode=AuthMode.PLAIN_KEY)

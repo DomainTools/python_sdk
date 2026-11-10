@@ -1,10 +1,7 @@
-from domaintools.auth.dt_auth import AuthMode
 from domaintools.clients.base import BaseClient
 
 
 class IpsAPI(BaseClient):
-    DEFAULT_AUTH_MODE = AuthMode.HMAC
-
     def ip_monitor(self, query, days_back=0, page=1, **kwargs):
         """Pass in the IP Address you wish to query ( i.e. 199.30.228.112 )."""
         return self._results(

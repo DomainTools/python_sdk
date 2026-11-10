@@ -29,7 +29,7 @@ FEEDS = [
     ("noh", "newly-observed-hosts-feed", "noh", True, False),
     ("domainrdap", "domain-registration-data-access-protocol-feed", "domainrdap", False, False),
     ("domaindiscovery", "real-time-domain-discovery-feed", "domaindiscovery", True, False),
-    ("realtime_domain_risk", "real-time-domain-risk", "domainrisk", True, True),
+    ("domain_risk", "real-time-domain-risk", "domainrisk", True, True),
     ("domainhotlist", "real-time-domain-hotlist", "domainhotlist", True, True),
     ("iphotlist", "real-time-ip-hotlist", "iphotlist", True, True),
     ("iprisk", "real-time-ip-risk", "iprisk", True, True),
@@ -220,12 +220,26 @@ class TestFeedsNoh:
 class TestFeedsAuth:
     """Auth mode is independent per-client regardless of call order."""
 
+    def test_realtime_domain_risk_deprecated_alias(self, auth):
+        """realtime_domain_risk() emits DeprecationWarning and delegates to domain_risk()."""
+        import pytest
+        from unittest.mock import MagicMock
+
+        client = FeedsAPI(auth)
+        client.domain_risk = MagicMock(return_value="sentinel")
+
+        with pytest.warns(DeprecationWarning, match="realtime_domain_risk"):
+            result = client.realtime_domain_risk(after=-60)
+
+        client.domain_risk.assert_called_once_with(after=-60)
+        assert result == "sentinel"
+
     def test_feeds_client_is_header_regardless_of_domain_call_order(self, auth):
-        """FeedsAPI auth mode stays HEADER even when a DomainsAPI (HMAC) instance shares the same RateLimiter."""
+        """FeedsAPI auth mode stays HEADER even when a DomainsAPI instance shares the same RateLimiter."""
         from domaintools.clients.domains import DomainsAPI
 
         rl = __import__("domaintools.clients.base", fromlist=["RateLimiter"]).RateLimiter()
         domains = DomainsAPI(auth, rate_limiter=rl)
         feeds = FeedsAPI(auth, rate_limiter=rl)
-        assert domains.auth_mode == AuthMode.HMAC
+        assert domains.auth_mode == AuthMode.HEADER
         assert feeds.auth_mode == AuthMode.HEADER

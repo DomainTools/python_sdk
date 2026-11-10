@@ -1,13 +1,10 @@
 import re
 
-from domaintools.auth.dt_auth import AuthMode
 from domaintools.clients.base import BaseClient
 from domaintools.constants import RTTF_PRODUCTS_CMD_MAPPING, RTTF_PRODUCTS_LIST
 
 
 class AccountsAPI(BaseClient):
-    DEFAULT_AUTH_MODE = AuthMode.HMAC
-
     def account_information(self, **kwargs):
         """Provides a snapshot of your accounts current API usage"""
         return self._results("account-information", "/v1/account", items_path=("products",), **kwargs)

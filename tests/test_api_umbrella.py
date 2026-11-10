@@ -60,9 +60,9 @@ class TestAPIConstruction:
 class TestAPIAuthModeResolution:
     """API resolves auth modes per the v2 truth table (B1)."""
 
-    def test_default_none_none_hmac_for_standard_header_for_feeds(self):
+    def test_default_none_none_header_for_all(self):
         api = API("u", "k")
-        assert api.domains.auth_mode == AuthMode.HMAC
+        assert api.domains.auth_mode == AuthMode.HEADER
         assert api.feeds.auth_mode == AuthMode.HEADER
 
     def test_false_false_plain_key_for_all(self):
@@ -346,6 +346,7 @@ class TestFlatCallParityWithV2:
         "noh",
         "parsed_domain_rdap",
         "parsed_whois",
+        "domain_risk",
         "realtime_domain_risk",
         "registrant_monitor",
         "reputation",
