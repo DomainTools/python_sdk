@@ -8,7 +8,9 @@ from typing import List, Optional, Union
 
 import httpx
 
-from domaintools._version import current as version
+from importlib.metadata import version as _pkg_version
+
+_sdk_version = _pkg_version("domaintools_api")
 from domaintools.auth.dt_auth import AuthMode, DTAuth
 from domaintools.constants import RTTF_PRODUCTS_LIST, SPECS_MAPPING
 from domaintools.exceptions import RateLimitConfigurationError, ServiceException, ServiceUnavailableException
@@ -86,7 +88,7 @@ class BaseClient:
         rate_limit: bool = True,
         proxy_url: Optional[str] = None,
         app_name: str = "python_wrapper",
-        app_version: str = version,
+        app_version: str = _sdk_version,
         api_url: Optional[str] = None,
         api_port: Optional[int] = None,
         auth_mode: Optional[AuthMode] = None,

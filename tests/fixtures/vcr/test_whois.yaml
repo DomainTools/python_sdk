@@ -1375,4 +1375,69 @@ interactions:
     status:
       code: 200
       message: OK
+- request:
+    body: ''
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - gzip, deflate
+      connection:
+      - keep-alive
+      host:
+      - api.domaintools.com
+      user-agent:
+      - python-httpx/0.28.1
+    method: GET
+    uri: https://api.domaintools.com/v1/google.com/whois?app_name=python_wrapper&app_version=3.0.0
+  response:
+    body:
+      string: !!binary |
+        H4sIAAAAAAAAA7VVW4+aQBT+KxOe2qwiIOuFNwJ2S6K4AXebpmwMC7M6qc6YYVxrN/73ngEvoLjx
+        pQkP5JzvXOY7tw+F42zFaIYV6wP+ZyQTPKZCsZRg4NrOZOCib+MAPQbes+38VBpHjCCMSpuE41jg
+        FAz0fr/b1PpN/R5g+M+KgGsQG5rRy8UmiNerdI82NL0vxVq/5JSDYhTz3yNGiWAceTRRQZ2JWKwz
+        6e2XkiwIpsLFCyzwI2dz8kqkw8ZeMYHsszfMa1RPeeyKIsP8HfMaZ4Wi1lmhunD2smsoNF7iaaHP
+        c/VDXX0Yjx+GA9UZj8DWD41zQftcYJYFLw1lM2ckk0zLgAWfnaauw5cTlzAu6XTZMiYU+ZCBhWaM
+        zRZYTdgyokFB7RbtEZ5rIUNv9+51c+qOR7bnTyFQ8zkI/SM45ujH97EXojB/i4XyHNQlVGZZVKbi
+        G+BBqSvQQNa++HUhZ4h3bIGJ1rU0DT5V07S7/K+UYm64PTdq1xo5su9OIU7NV4suypWeXJtNDbwb
+        E82w9K7VbtfkA2OAHEZFnAj0FAwtNBdilVlRK2qlOZeXjLRyoqJWUphFrZpKSLdFmY4TFgwevHAS
+        2P6kghrzWUzJ3/yZJXRpHivwUHCMxQ1Ah4jtTf6ArKgFPf5OaAL5OnZF/8hgLhdAUYpvCcrWFGps
+        oaew6mXO6C32A2B8cQ03wcn8v9SKnxVhdHKSL6cy8sB/+97U0AANGZ1tCJ2hIS2jCvJHmJOUxLRq
+        f8a355bVFbp77Y7Zqbito5df42Sz2VzysSeiuQZSSj4+f7Rn+3axU/pGWW6/wsI+hC+Hhn21uoxd
+        FClqrUnUiqVpk+MV4+Kqy0Pf3OmqofU6sM6699p1dDFwlw/ZL8UwPzAWqj8UV2CX1+EK8Py+XMDq
+        T8oV2A1h689aRCULx51OM10tt/yZ0vhM2f5MaV5THvODipB3XNUN4wyWxDymM5zKDS3XcweW9EQz
+        LbNj6f3ThkZfljALCG4fkPsVXu+H4cCx0JpmZEblQ6HdEXtDYo6R59i+vz9nsP1jBIS8LvASTpZs
+        MDmg4TYTeFk0aTEe6YpnKqECc0oSlWIhJ0LZHe7tNGNrnshjfHqpstv9A+nawVVNCQAA
+    headers:
+      access-control-allow-origin:
+      - '*'
+      cache-control:
+      - no-store, no-cache, must-revalidate
+      content-encoding:
+      - gzip
+      content-security-policy:
+      - 'default-src * data: blob: ''unsafe-eval'' ''unsafe-inline'''
+      content-type:
+      - application/json;charset=utf-8
+      date:
+      - Thu, 12 Nov 2026 15:16:33 GMT
+      expires:
+      - Thu, 19 Nov 1981 08:52:00 GMT
+      pragma:
+      - no-cache
+      set-cookie:
+      - dtsession=17ee0diopukeieju6nmbftnulr18ubrjj6ffflsr0rglpocfhndjaqf5qackopp7opbhefmhodqp26uvakq4d48j0uo941uqslit6is;
+        expires=Sat, 12-Dec-2026 15:16:33 GMT; Max-Age=2592000; path=/; SameSite=Lax;
+        domain=.domaintools.com; secure; HttpOnly
+      strict-transport-security:
+      - max-age=31536000; includeSubDomains
+      transfer-encoding:
+      - chunked
+      vary:
+      - Accept-Encoding
+      x-time:
+      - '47460'
+    status:
+      code: 200
+      message: OK
 version: 1

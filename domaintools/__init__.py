@@ -1,6 +1,9 @@
 """DomainTools Official Python API"""
 
-from domaintools._version import current
+from importlib.metadata import version as _pkg_version
+
+__version__ = _pkg_version("domaintools_api")
+
 from domaintools.api import API
 from domaintools.auth.dt_auth import AuthMode, DTAuth
 from domaintools.clients import (
@@ -14,8 +17,6 @@ from domaintools.clients import (
     RateLimiter,
 )
 from domaintools.exceptions import RateLimitConfigurationError
-
-__version__ = current
 
 __all__ = [
     "API",

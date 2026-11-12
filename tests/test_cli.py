@@ -6,8 +6,10 @@ from unittest.mock import patch, MagicMock
 
 from typer.testing import CliRunner
 
+import domaintools
 from domaintools.cli import dt_cli
-from domaintools._version import current
+
+current = domaintools.__version__
 
 runner = CliRunner()
 

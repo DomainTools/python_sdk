@@ -25652,4 +25652,62 @@ interactions:
     status:
       code: 200
       message: OK
+- request:
+    body: ''
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - identity
+      connection:
+      - keep-alive
+      host:
+      - api.domaintools.com
+      user-agent:
+      - python-httpx/0.28.1
+    method: GET
+    uri: https://api.domaintools.com/v1/feed/domainrisk/?after=-60&app_name=python_wrapper&app_version=3.0.0&top=5
+  response:
+    body:
+      string: '{"timestamp":"2026-11-12T15:16:10Z","domain":"h6p6.top","phishing_risk":99,"malware_risk":99,"spam_risk":99,"proximity_risk":100,"overall_risk":100}
+
+        {"timestamp":"2026-11-12T15:16:06Z","domain":"accruewelldata.space","phishing_risk":99,"malware_risk":99,"spam_risk":99,"proximity_risk":100,"overall_risk":100}
+
+        {"timestamp":"2026-11-12T15:16:08Z","domain":"hilolmoha.my","phishing_risk":99,"malware_risk":99,"spam_risk":99,"proximity_risk":100,"overall_risk":100}
+
+        {"timestamp":"2026-11-12T15:16:07Z","domain":"yaninvio.xyz","phishing_risk":99,"malware_risk":99,"spam_risk":99,"proximity_risk":100,"overall_risk":100}
+
+        {"timestamp":"2026-11-12T15:16:10Z","domain":"8489jy.com","phishing_risk":99,"malware_risk":99,"spam_risk":99,"proximity_risk":100,"overall_risk":100}
+
+        '
+    headers:
+      cache-control:
+      - no-store, no-cache, must-revalidate
+      content-length:
+      - '767'
+      content-security-policy:
+      - 'default-src * data: blob: ''unsafe-eval'' ''unsafe-inline'''
+      content-type:
+      - application/x-ndjson
+      date:
+      - Thu, 12 Nov 2026 15:16:57 GMT
+      expires:
+      - Thu, 19 Nov 1981 08:52:00 GMT
+      pragma:
+      - no-cache
+      set-cookie:
+      - dtsession=vhg735ospfbr93e9ptatb58peloec8dr9qumoandvtck00fkkfs6b10vqceqmu78gj9nr9f3kul4bbbc4ag7cneobksb3c9ottrblj6;
+        expires=Sat, 12-Dec-2026 15:16:57 GMT; Max-Age=2592000; path=/; SameSite=Lax;
+        domain=.domaintools.com; secure; HttpOnly
+      - 0566fae076d9b6615cd8f47a9e9500f2=8067ea2b7df2d623c7fde5ce4e27079a; path=/;
+        HttpOnly
+      strict-transport-security:
+      - max-age=31536000; includeSubDomains
+      x-request-id:
+      - e598a51b-8f72-410d-81a4-fc38ab4e961e
+      x-time:
+      - '177716'
+    status:
+      code: 200
+      message: OK
 version: 1

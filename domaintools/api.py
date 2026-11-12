@@ -1,6 +1,8 @@
 from typing import Optional, Union
 
-from domaintools._version import current as version
+from importlib.metadata import version as _pkg_version
+
+_sdk_version = _pkg_version("domaintools_api")
 from domaintools.auth.dt_auth import AuthMode, DTAuth
 from domaintools.clients import (
     METHOD_REGISTRY,
@@ -62,7 +64,7 @@ class API:
         header_authentication: Optional[bool] = None,
         key_sign_hash: str = "sha256",
         app_name: str = "python_wrapper",
-        app_version: str = version,
+        app_version: str = _sdk_version,
         api_url: Optional[str] = None,
         api_port: Optional[int] = None,
         rate_limit_headroom: float = 0.95,

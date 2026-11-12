@@ -13,19 +13,19 @@ from domaintools.constants import Endpoint, RTTF_PRODUCTS_LIST, OutputFormat
 from domaintools.results import FeedsResults
 from domaintools.cli.utils import get_file_extension
 from domaintools.exceptions import ServiceException
-from domaintools._version import current as version
+from importlib.metadata import version as _pkg_version
+
+_sdk_version = _pkg_version("domaintools_api")
 
 
 class DTCLICommand:
     API_SUCCESS_STATUS = 200
-    APP_PARTNER_NAME = f"python_wrapper_cli_{version}"
+    APP_PARTNER_NAME = f"python_wrapper_cli_{_sdk_version}"
 
     @staticmethod
     def print_api_version(value: bool):
         if value:
-            from domaintools._version import current as version
-
-            print("DomainTools CLI API Client {0}".format(version))
+            print("DomainTools CLI API Client {0}".format(_sdk_version))
             raise typer.Exit()
 
     @staticmethod

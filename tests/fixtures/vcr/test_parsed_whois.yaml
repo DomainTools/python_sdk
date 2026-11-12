@@ -1469,4 +1469,77 @@ interactions:
     status:
       code: 200
       message: OK
+- request:
+    body: ''
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - gzip, deflate
+      connection:
+      - keep-alive
+      host:
+      - api.domaintools.com
+      user-agent:
+      - python-httpx/0.28.1
+    method: GET
+    uri: https://api.domaintools.com/v1/google.com/whois/parsed?app_name=python_wrapper&app_version=3.0.0
+  response:
+    body:
+      string: !!binary |
+        H4sIAAAAAAAAA9VYbY/aOBD+KxafWnWBJLDskm8c0B7SLqwI29PpUkXZ4EJ04CAn7Mut9r/f+C22
+        87Lth1Olq6oKzzwz9jOeGU/62qE4P2Ukxx3/FX7v0rygMSk6fmc9n02mm/kMfV6t0d168XUy/RN9
+        mG0+di5KYJFmhBkmFMcF3oKVOx5fdZ1x170EGH4+peAfxJ7jXXPxEMTn01aiPccdM7EzNpxSUNzG
+        9O/bjKRFRtGCJD1Q50VcnHPm7a9OckgxKWb4gAt8R7N9+pAyhxdSsQEK+XdMG1T3fG9LkWP6iGmD
+        M6FodCZUNWff3i46JD7iSOj5WZeB2/uyWn25mfemq1uwXQZeVTCoCoam4NtF52mfpTmLNNtQxHPU
+        dV34ywOXZJSFc5Yd45SgJZzAR7ss2x1wL8mOIVmL0L4giVjMfOS5g+tLdxjNVreTxTKCjbpf18Gy
+        BMcU/fH7ahGggHPxET9D7wg3cxQ3Y/kG+P36xkf7ojj5YT/sPz091cEiYls0g3/hCI437DqQGN7G
+        8Xz3yh8MPjmO7zghQfKPzpCQTFmWQcZJa51qG+fK53ZVaw0xz7k2shfNWY6abnWqtrotIYMS0nPe
+        gQ2N3X10q4PCc1sbVLM+JAGrzYymZIf0+ReT5URc4dgzeU0eoD7QNCNFnBRoDjd98FE74G6fEeD7
+        ye15zvUIcuHqEg4f8DJjdupUzcVW1dfLpIqoVovWN1dgVf/eDs31aCT+umxtPHI6KiAQ9dLa7yzs
+        iu5ikv7DE6bZxoIHBcW4+AngNC1efsofEAz7QPExJQmcejqx9HcZtMkDXPG2hZG9aXYmEBwf3Qe2
+        F5EZP7TnOKigohLQz/FzXdKAkyn648i/oMn2KPtWSMRvcWtqZd+Lkqrwq7WIstZWgqkUVhRLWxWs
+        EiWiZC0VSSGScSgXtrZaoC9og5O95Mh/Kop8UWXIhZogXyp+Ulejx+UVdsJQkxMYxU2v1OG5RDJT
+        vy1dnddv6eHAWpigplaKnVpXCSq55qgkiqZG1JgqVYVs6UHzLZGKsiVQzJRQEjeWVURJn/GTc4DZ
+        Tknu9sy3Wcu9FvmgRT605LNlEMynPjqTPN0RGEZgFjnFNMfbSE8P/PmHSUEbsslITG+RnC1a31U9
+        ukV6DGl+wMvhz4Q2P6v/l9GuPtnZNwmm9hVywaAqMC+NOTWm3le+g5x+zQmhNhiAp5i95VEi3vLo
+        xHIVLK3HvIbCLDUBBYo0JnGU8hl87LGLpUzx3vDWkVOojACgGwdClnZyv7z6TVESfO/bIqO7FgTP
+        FNYLWPAbARDPBHrDe/YiG6cTWJx4b2gHJ6JJAOA+YHAZ4xb09/hZhFZFuZ0khChmT4ARkZK4SVLT
+        MY5uHtw6pHHEpuOwXQvoz7980wfRGH/xvrBxVuwxjU40O2FapFh0QJLnOAFE2SbLEnyJRHuUZdH8
+        eWR8p5KiLCxdPTkvH+Go/rHU5yUT9qVd2LeaA7ud/9hl2V2izHhdG1qMhVV30hlcDh00RzcZ2T2x
+        t+2GWDh5X7eYpltoKBUfcIMs+PxJBtRiZunFtQLdLVNeD0bDke3bLj5T0Rygpu9NFZXuGSJkebEa
+        o+UHvqVPdUci/GH/nIZ9btul+JTRot1p1NLMO9ZDEom3D3Bgkj7iivYQ55Bl+5js5P+XsMd2BE/u
+        xhn6w5HvjvWHJ/pwhJgiihN4DD/yChD/MxDl2ZnyOzBy4+3tXySGggf8EQAA
+    headers:
+      access-control-allow-origin:
+      - '*'
+      cache-control:
+      - no-store, no-cache, must-revalidate
+      content-encoding:
+      - gzip
+      content-security-policy:
+      - 'default-src * data: blob: ''unsafe-eval'' ''unsafe-inline'''
+      content-type:
+      - application/json;charset=utf-8
+      date:
+      - Thu, 12 Nov 2026 15:16:18 GMT
+      expires:
+      - Thu, 19 Nov 1981 08:52:00 GMT
+      pragma:
+      - no-cache
+      set-cookie:
+      - dtsession=mj44njdhoakld3seoufavv3ptbea4g9rhsc9futioq8ujldmqn2ng9kou64q54l278utesr9dcb98ll42kvl0ocq8s1o16asg5jddul;
+        expires=Sat, 12-Dec-2026 15:16:18 GMT; Max-Age=2592000; path=/; SameSite=Lax;
+        domain=.domaintools.com; secure; HttpOnly
+      strict-transport-security:
+      - max-age=31536000; includeSubDomains
+      transfer-encoding:
+      - chunked
+      vary:
+      - Accept-Encoding
+      x-time:
+      - '62373'
+    status:
+      code: 200
+      message: OK
 version: 1

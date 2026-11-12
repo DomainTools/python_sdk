@@ -1848,4 +1848,126 @@ interactions:
     status:
       code: 200
       message: OK
+- request:
+    body: ''
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - identity
+      connection:
+      - keep-alive
+      host:
+      - api.domaintools.com
+      user-agent:
+      - python-httpx/0.28.1
+    method: GET
+    uri: https://api.domaintools.com/v1/feed/domainrdap/?after=-60&app_name=python_wrapper&app_version=3.0.0&top=2
+  response:
+    body:
+      string: '{"timestamp":"2026-11-12T15:16:55Z","domain":"jbsolarenergy.cz","raw_record":{"first_request_timestamp":"2026-11-12T15:16:50Z","requests":[{"data":"{\"objectClassName\":
+        \"domain\", \"handle\": \"jbsolarenergy.cz\", \"ldhName\": \"jbsolarenergy.cz\",
+        \"links\": [{\"value\": \"https://rdap.nic.cz/domain/jbsolarenergy.cz\", \"rel\":
+        \"self\", \"href\": \"https://rdap.nic.cz/domain/jbsolarenergy.cz\", \"type\":
+        \"application/rdap+json\"}], \"events\": [{\"eventAction\": \"registration\",
+        \"eventDate\": \"2024-11-28T18:50:50+00:00\"}, {\"eventAction\": \"expiration\",
+        \"eventDate\": \"2027-11-27T23:00:00+00:00\"}, {\"eventAction\": \"last changed\",
+        \"eventDate\": \"2024-11-28T23:01:01+00:00\"}], \"status\": [\"active\"],
+        \"nameservers\": [{\"objectClassName\": \"nameserver\", \"ldhName\": \"ns2.web4u.cz\",
+        \"links\": [{\"value\": \"https://rdap.nic.cz/nameserver/ns2.web4u.cz\", \"rel\":
+        \"self\", \"href\": \"https://rdap.nic.cz/nameserver/ns2.web4u.cz\", \"type\":
+        \"application/rdap+json\"}], \"ipAddresses\": {\"v4\": [\"85.207.53.12\"],
+        \"v6\": [\"2a02:a40:100:28ff::12\"]}, \"handle\": \"ns2.web4u.cz\"}, {\"objectClassName\":
+        \"nameserver\", \"ldhName\": \"ns.web4u.cz\", \"links\": [{\"value\": \"https://rdap.nic.cz/nameserver/ns.web4u.cz\",
+        \"rel\": \"self\", \"href\": \"https://rdap.nic.cz/nameserver/ns.web4u.cz\",
+        \"type\": \"application/rdap+json\"}], \"ipAddresses\": {\"v4\": [\"185.14.224.241\"],
+        \"v6\": [\"2001:1568:fd::241\"]}, \"handle\": \"ns.web4u.cz\"}], \"secureDNS\":
+        {\"zoneSigned\": true, \"delegationSigned\": true, \"keyData\": [{\"flags\":
+        257, \"protocol\": 3, \"algorithm\": 14, \"publicKey\": \"U461zY1l10N221xjghBHxQKnQ8sLXymDWSzDuNIklooSPnuJwgdqh1+vFlWKXwgBi0rKHDHelr29OqJ8ntkEaMEPuWf0/GkmX7/hhXKsqJwqn6G6Is7lj7MR8LDDPsOS\"}],
+        \"maxSigLife\": 1209600}, \"entities\": [{\"objectClassName\": \"entity\",
+        \"handle\": \"JB-SOLAR-ENERGY\", \"roles\": [\"registrant\"], \"links\": [{\"value\":
+        \"https://rdap.nic.cz/entity/JB-SOLAR-ENERGY\", \"rel\": \"self\", \"href\":
+        \"https://rdap.nic.cz/entity/JB-SOLAR-ENERGY\", \"type\": \"application/rdap+json\"}]},
+        {\"objectClassName\": \"entity\", \"handle\": \"UNISYX-OF\", \"roles\": [\"administrative\"],
+        \"links\": [{\"value\": \"https://rdap.nic.cz/entity/UNISYX-OF\", \"rel\":
+        \"self\", \"href\": \"https://rdap.nic.cz/entity/UNISYX-OF\", \"type\": \"application/rdap+json\"}]},
+        {\"objectClassName\": \"entity\", \"handle\": \"REG-WEB4U\", \"vcardArray\":
+        [\"vcard\", [[\"version\", {}, \"text\", \"4.0\"], [\"fn\", {}, \"text\",
+        \"Web4U s.r.o.\"], [\"adr\", {\"type\": \"\"}, \"text\", [\"\", \"Korunn\\u00ed
+        2569/108, Vinohrady\", \"\", \"\", \"Praha 10\", \"\", \"10100\", \"CZ\"]],
+        [\"tel\", {\"type\": [\"voice\"]}, \"uri\", \"tel:+420.270001456\"]]], \"links\":
+        [{\"value\": \"https://rdap.nic.cz/entity/REG-WEB4U\", \"rel\": \"self\",
+        \"href\": \"https://rdap.nic.cz/entity/REG-WEB4U\", \"type\": \"application/rdap+json\"}],
+        \"roles\": [\"registrar\"]}], \"fred_nsset\": {\"objectClassName\": \"fred_nsset\",
+        \"handle\": \"WEB4U\", \"links\": [{\"value\": \"https://rdap.nic.cz/fred_nsset/WEB4U\",
+        \"rel\": \"self\", \"href\": \"https://rdap.nic.cz/fred_nsset/WEB4U\", \"type\":
+        \"application/rdap+json\"}], \"nameservers\": [{\"objectClassName\": \"nameserver\",
+        \"ldhName\": \"ns2.web4u.cz\", \"links\": [{\"value\": \"https://rdap.nic.cz/nameserver/ns2.web4u.cz\",
+        \"rel\": \"self\", \"href\": \"https://rdap.nic.cz/nameserver/ns2.web4u.cz\",
+        \"type\": \"application/rdap+json\"}], \"ipAddresses\": {\"v4\": [\"85.207.53.12\"],
+        \"v6\": [\"2a02:a40:100:28ff::12\"]}, \"handle\": \"ns2.web4u.cz\"}, {\"objectClassName\":
+        \"nameserver\", \"ldhName\": \"ns.web4u.cz\", \"links\": [{\"value\": \"https://rdap.nic.cz/nameserver/ns.web4u.cz\",
+        \"rel\": \"self\", \"href\": \"https://rdap.nic.cz/nameserver/ns.web4u.cz\",
+        \"type\": \"application/rdap+json\"}], \"ipAddresses\": {\"v4\": [\"185.14.224.241\"],
+        \"v6\": [\"2001:1568:fd::241\"]}, \"handle\": \"ns.web4u.cz\"}]}, \"fred_keyset\":
+        {\"objectClassName\": \"fred_keyset\", \"handle\": \"WEB4U\", \"links\": [{\"value\":
+        \"https://rdap.nic.cz/fred_keyset/WEB4U\", \"rel\": \"self\", \"href\": \"https://rdap.nic.cz/fred_keyset/WEB4U\",
+        \"type\": \"application/rdap+json\"}], \"dns_keys\": [{\"flags\": 257, \"protocol\":
+        3, \"algorithm\": 14, \"publicKey\": \"U461zY1l10N221xjghBHxQKnQ8sLXymDWSzDuNIklooSPnuJwgdqh1+vFlWKXwgBi0rKHDHelr29OqJ8ntkEaMEPuWf0/GkmX7/hhXKsqJwqn6G6Is7lj7MR8LDDPsOS\"}]},
+        \"rdapConformance\": [\"rdap_level_0\", \"fred_version_0\"], \"notices\":
+        [{\"title\": \"Disclaimer\", \"description\": [\"(c) 2023 CZ.NIC, z.s.p.o.\",
+        \"Intended use of supplied data and information\", \"Data contained in the
+        domain name register, as well as information supplied through public information
+        services of CZ.NIC association, are appointed only for purposes connected
+        with Internet network administration and operation, or for the purpose of
+        legal or other similar proceedings, in process as regards a matter connected
+        particularly with holding and using a concrete domain name.\"]}], \"port43\":
+        \"whois.nic.cz\"}","source_type":"registry","timestamp":"2026-11-12T15:16:50Z","url":"https://rdap.nic.cz/domain/jbsolarenergy.cz"}]},"parsed_record":{"parsed_fields":{"conformance":["rdap_level_0","fred_version_0"],"contacts":[{"handle":"JB-SOLAR-ENERGY","roles":["registrant"]},{"handle":"UNISYX-OF","roles":["administrative"]}],"creation_date":"2024-11-28T18:50:50+00:00","dnssec":{"signed":true},"domain":"jbsolarenergy.cz","domain_statuses":["active"],"email_domains":[],"emails":[],"expiration_date":"2027-11-27T23:00:00+00:00","handle":"jbsolarenergy.cz","last_changed_date":"2024-11-28T23:01:01+00:00","links":[{"href":"https://rdap.nic.cz/domain/jbsolarenergy.cz","rel":"self"}],"nameservers":["ns2.web4u.cz","ns.web4u.cz"],"registrar":{"name":"Web4U
+        s.r.o."},"unclassified_emails":[]},"registrar_request_url":null,"registry_request_url":"https://rdap.nic.cz/domain/jbsolarenergy.cz"}}
+
+        {"timestamp":"2026-11-12T15:16:55Z","domain":"arjiujitsu.com","raw_record":{"first_request_timestamp":"2026-11-12T15:16:48Z","requests":[{"data":"{\"objectClassName\":\"domain\",\"handle\":\"3166405830_DOMAIN_COM-VRSN\",\"ldhName\":\"ARJIUJITSU.COM\",\"links\":[{\"value\":\"https:\\/\\/rdap.verisign.com\\/com\\/v1\\/domain\\/arjiujitsu.com\",\"rel\":\"self\",\"href\":\"https:\\/\\/rdap.verisign.com\\/com\\/v1\\/domain\\/arjiujitsu.com\",\"type\":\"application\\/rdap+json\"},{\"value\":\"https:\\/\\/rdap.verisign.com\\/com\\/v1\\/domain\\/arjiujitsu.com\",\"rel\":\"related\",\"href\":\"https:\\/\\/rdap.hostinger.com\\/domain\\/ARJIUJITSU.COM\",\"type\":\"application\\/rdap+json\"}],\"status\":[\"client
+        transfer prohibited\"],\"entities\":[{\"objectClassName\":\"entity\",\"handle\":\"1636\",\"roles\":[\"registrar\"],\"links\":[{\"href\":\"http:\\/\\/www.hostinger.com\",\"type\":\"text\\/html\",\"value\":\"https:\\/\\/rdap.hostinger.com\\/\",\"rel\":\"about\"}],\"publicIds\":[{\"type\":\"IANA
+        Registrar ID\",\"identifier\":\"1636\"}],\"vcardArray\":[\"vcard\",[[\"version\",{},\"text\",\"4.0\"],[\"fn\",{},\"text\",\"HOSTINGER
+        operations, UAB\"]]],\"entities\":[{\"objectClassName\":\"entity\",\"roles\":[\"abuse\"],\"vcardArray\":[\"vcard\",[[\"version\",{},\"text\",\"4.0\"],[\"fn\",{},\"text\",\"\"],[\"tel\",{\"type\":\"voice\"},\"uri\",\"tel:+37064503378\"],[\"email\",{},\"text\",\"abuse-tracker@hostinger.com\"]]]}]}],\"events\":[{\"eventAction\":\"registration\",\"eventDate\":\"2026-11-10T16:24:48Z\"},{\"eventAction\":\"expiration\",\"eventDate\":\"2027-11-10T16:24:48Z\"},{\"eventAction\":\"last
+        changed\",\"eventDate\":\"2026-11-10T16:24:48Z\"},{\"eventAction\":\"last
+        update of RDAP database\",\"eventDate\":\"2026-11-12T15:16:33Z\"}],\"secureDNS\":{\"delegationSigned\":false},\"nameservers\":[{\"objectClassName\":\"nameserver\",\"ldhName\":\"ARTEMIS.DNS-PARKING.COM\"},{\"objectClassName\":\"nameserver\",\"ldhName\":\"HERMES.DNS-PARKING.COM\"}],\"rdapConformance\":[\"rdap_level_0\",\"icann_rdap_technical_implementation_guide_1\",\"icann_rdap_response_profile_1\"],\"notices\":[{\"title\":\"Terms
+        of Service\",\"description\":[\"Service subject to Terms of Use.\"],\"links\":[{\"href\":\"https:\\/\\/www.verisign.com\\/domain-names\\/registration-data-access-protocol\\/terms-service\\/index.xhtml\",\"type\":\"text\\/html\",\"value\":\"https:\\/\\/rdap.verisign.com\\/com\\/v1\\/domain\\/arjiujitsu.com\",\"rel\":\"terms-of-service\"}]},{\"title\":\"Status
+        Codes\",\"description\":[\"For more information on domain status codes, please
+        visit https:\\/\\/icann.org\\/epp\"],\"links\":[{\"href\":\"https:\\/\\/icann.org\\/epp\",\"type\":\"text\\/html\",\"value\":\"https:\\/\\/rdap.verisign.com\\/com\\/v1\\/domain\\/arjiujitsu.com\",\"rel\":\"glossary\"}]},{\"title\":\"RDDS
+        Inaccuracy Complaint Form\",\"description\":[\"URL of the ICANN RDDS Inaccuracy
+        Complaint Form: https:\\/\\/icann.org\\/wicf\"],\"links\":[{\"href\":\"https:\\/\\/icann.org\\/wicf\",\"type\":\"text\\/html\",\"value\":\"https:\\/\\/rdap.verisign.com\\/com\\/v1\\/domain\\/arjiujitsu.com\",\"rel\":\"help\"}]}]}","source_type":"registrar","timestamp":"2026-11-12T15:16:50Z","url":"https://rdap.verisign.com/com/v1/domain/arjiujitsu.com"}]},"parsed_record":{"parsed_fields":{"conformance":["rdap_level_0","icann_rdap_technical_implementation_guide_1","icann_rdap_response_profile_1"],"contacts":[],"creation_date":"2026-11-10T16:24:48+00:00","dnssec":{"signed":false},"domain":"ARJIUJITSU.COM","domain_statuses":["client
+        transfer prohibited"],"email_domains":["hostinger.com"],"emails":["abuse-tracker@hostinger.com"],"expiration_date":"2027-11-10T16:24:48+00:00","handle":"3166405830_DOMAIN_COM-VRSN","last_changed_date":"2026-11-10T16:24:48+00:00","links":[{"href":"https://rdap.verisign.com/com/v1/domain/arjiujitsu.com","rel":"self"},{"href":"https://rdap.hostinger.com/domain/ARJIUJITSU.COM","rel":"related"},{"href":"https://rdap.verisign.com/com/v1/domain/arjiujitsu.com","rel":"self"},{"href":"https://rdap.hostinger.com/domain/ARJIUJITSU.COM","rel":"related"}],"nameservers":["ARTEMIS.DNS-PARKING.COM","HERMES.DNS-PARKING.COM"],"registrar":{"contacts":[{"email":"abuse-tracker@hostinger.com","name":"","phone":"tel:+37064503378","roles":["abuse"]}],"iana_id":"1636","name":"HOSTINGER
+        operations, UAB"},"unclassified_emails":[]},"registrar_request_url":"https://rdap.verisign.com/com/v1/domain/arjiujitsu.com","registry_request_url":"https://rdap.verisign.com/com/v1/domain/arjiujitsu.com"}}
+
+        '
+    headers:
+      cache-control:
+      - no-store, no-cache, must-revalidate
+      content-security-policy:
+      - 'default-src * data: blob: ''unsafe-eval'' ''unsafe-inline'''
+      content-type:
+      - application/x-ndjson
+      date:
+      - Thu, 12 Nov 2026 15:16:55 GMT
+      expires:
+      - Thu, 19 Nov 1981 08:52:00 GMT
+      pragma:
+      - no-cache
+      set-cookie:
+      - dtsession=b5rtnq9ll3v8mif6mglael28c3ephqfvb2ov7tkpupbkit1aflhm4mj3a0i7390thkf2v524raooi3m5kmoegfmtr7scajiojaq74so;
+        expires=Sat, 12-Dec-2026 15:16:55 GMT; Max-Age=2592000; path=/; SameSite=Lax;
+        domain=.domaintools.com; secure; HttpOnly
+      - 0566fae076d9b6615cd8f47a9e9500f2=8067ea2b7df2d623c7fde5ce4e27079a; path=/;
+        HttpOnly
+      strict-transport-security:
+      - max-age=31536000; includeSubDomains
+      transfer-encoding:
+      - chunked
+      x-request-id:
+      - d95f31e0-265f-492a-84f5-374e10bae7f9
+      x-time:
+      - '77244'
+    status:
+      code: 200
+      message: OK
 version: 1
