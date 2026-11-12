@@ -97,7 +97,8 @@ class Results(MutableMapping, MutableSequence):
         return body, query_params
 
     def _make_request(self):
-        with Client(verify=self.api.verify_ssl, proxy=self.api.proxy_url, timeout=Timeout(connect=10, read=60, write=30, pool=10)) as session:
+        proxy_kwargs = {"proxy": self.api.proxy_url} if self.api.proxy_url else {}
+        with Client(verify=self.api.verify_ssl, timeout=Timeout(connect=10, read=60, write=30, pool=10), **proxy_kwargs) as session:
             session_params_and_headers = self._get_session_params_and_headers()
             headers = session_params_and_headers.get("headers")
             if self.product in JSON_POST_PRODUCTS:

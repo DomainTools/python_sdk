@@ -86,8 +86,9 @@ class AsyncResults(Results):
                 and self.product != "account-information"
                 and self.product not in RTTF_PRODUCTS_LIST
             )
+            proxy_kwargs = {"proxy": self.api.proxy_url} if self.api.proxy_url else {}
             async with AsyncClient(
-                verify=self.api.verify_ssl, proxy=self.api.proxy_url, timeout=Timeout(connect=10, read=60, write=30, pool=10)
+                verify=self.api.verify_ssl, timeout=Timeout(connect=10, read=60, write=30, pool=10), **proxy_kwargs
             ) as session:
                 attempt = 0
                 while True:

@@ -229,14 +229,15 @@ class FeedsResults(Results):
         headers["Accept-Encoding"] = "identity"
         parameters = session_info.get("parameters")
 
+        proxy_kwargs = {"proxy": self.api.proxy_url} if self.api.proxy_url else {}
         with httpx.stream(
             "GET",
             self.url,
             headers=headers,
             params=parameters,
             verify=self.api.verify_ssl,
-            proxy=self.api.proxy_url,
             timeout=httpx.Timeout(connect=10, read=300, write=30, pool=10),
+            **proxy_kwargs,
         ) as response:
             # set the status already
             error_text = ""
