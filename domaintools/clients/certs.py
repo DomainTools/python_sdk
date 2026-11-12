@@ -101,7 +101,7 @@ class CertsAPI(BaseClient):
                 body[k] = v
 
         return self._results(
-            "certificates-search",
+            "certificate-search",
             "/v1/certificates/search",
             items_path=("hits",),
             response_path=(),
@@ -186,7 +186,7 @@ class CertsAPI(BaseClient):
                 body[k] = v
 
         return self._results(
-            "certificates-events",
+            "certificate-events",
             url,
             items_path=items_path,
             response_path=(),

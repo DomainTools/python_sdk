@@ -76,7 +76,7 @@ class TestCertificatesSearch:
         """certificates_search calls _results with the search URL and items_path=('hits',)."""
         client.certificates_search(self.VALID_QUERY)
         client._results.assert_called_once_with(
-            "certificates-search",
+            "certificate-search",
             "/v1/certificates/search",
             items_path=("hits",),
             response_path=(),
@@ -166,7 +166,7 @@ class TestCertificatesEvents:
         """hostname and ip route to the correct sub-endpoint URL with events items_path."""
         client.certificates_events(**{field: "v"})
         client._results.assert_called_once_with(
-            "certificates-events",
+            "certificate-events",
             f"/v1/certificates/events/{field}",
             items_path=("events",),
             response_path=(),
@@ -177,7 +177,7 @@ class TestCertificatesEvents:
         """sha256 routes to /sha256 with active_events items_path (not events)."""
         client.certificates_events(sha256="v")
         client._results.assert_called_once_with(
-            "certificates-events",
+            "certificate-events",
             "/v1/certificates/events/sha256",
             items_path=("active_events",),
             response_path=(),
@@ -188,7 +188,7 @@ class TestCertificatesEvents:
         """ctl=True + sha256 routes to /ctl with ctl_events items_path; no ctl key in body."""
         client.certificates_events(ctl=True, sha256="abc")
         client._results.assert_called_once_with(
-            "certificates-events",
+            "certificate-events",
             "/v1/certificates/events/ctl",
             items_path=("ctl_events",),
             response_path=(),

@@ -1,6 +1,6 @@
 """Transport tests for the JSON POST branch in Results and AsyncResults.
 
-Verifies that certificates-search/certificates-events products use session.post with a JSON
+Verifies that certificate-search/certificate-events products use session.post with a JSON
 body, that transport params stay on the query string, and that non-certs products still use GET.
 """
 
