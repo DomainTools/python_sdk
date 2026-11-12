@@ -3,7 +3,7 @@
 import asyncio
 
 from copy import deepcopy
-from httpx import AsyncClient
+from httpx import AsyncClient, Timeout
 
 from domaintools.base_results import Results
 from domaintools.constants import (
@@ -87,7 +87,7 @@ class AsyncResults(Results):
                 and self.product not in RTTF_PRODUCTS_LIST
             )
             async with AsyncClient(
-                verify=self.api.verify_ssl, proxy=self.api.proxy_url, timeout=None
+                verify=self.api.verify_ssl, proxy=self.api.proxy_url, timeout=Timeout(connect=10, read=60, write=30, pool=10)
             ) as session:
                 attempt = 0
                 while True:

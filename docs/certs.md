@@ -86,7 +86,7 @@ Searches certificates using a CertsQL query. Sends a JSON POST body to `/v1/cert
 | `cursor` | `str` | No | Opaque pagination cursor from a previous response. |
 | `**kwargs` | — | No | Additional body parameters forwarded to the API as native JSON types. |
 
-**`sort` format.** Pass a comma-separated string of `field` or `field:asc|desc` tokens — for example, `"not_before:desc,sha256"`. A list of dicts (`[{"field": "x", "order": "asc"}]`) is forwarded unchanged. Invalid order values raise `ValueError`.
+**`sort` format.** Pass a comma-separated string of `field` or `field:asc|desc` tokens — for example, `"validity_not_before:desc,sha256"`. A list of dicts (`[{"field": "x", "order": "asc"}]`) is forwarded unchanged. Invalid order values raise `ValueError`.
 
 **Raises `ValueError`** if `query_string` is empty, not a string, or does not begin with `# CertsQL-1.0`.
 
@@ -277,7 +277,7 @@ domaintools certificates_search --query-string "# CertsQL-1.0\nfield operator va
 |---|---|
 | `-q`, `--query-string` | CertsQL query string (required) |
 | `--select` | Comma-separated field names to include |
-| `--sort` | Sort fields, e.g. `not_before:desc,sha256` |
+| `--sort` | Sort fields, e.g. `validity_not_before:desc,sha256` |
 | `--limit` | Maximum number of results (1–500) |
 | `--cursor` | Pagination cursor from a previous response |
 

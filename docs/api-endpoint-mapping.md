@@ -46,7 +46,6 @@ For RTTF feeds, the URL switches between `v1/feed/<slug>/` (streaming) and `v1/d
 
 | Method | HTTP | URL | Result class | Client |
 |---|---|---|---|---|
-| `iris(domain\|ip\|email\|...)` | GET | `/v1/iris` | `Results` | `IrisAPI` |
 | `iris_enrich(*domains)` | POST | `/v1/iris-enrich/` | `Results` | `IrisAPI` |
 | `iris_enrich_cli(domains)` | POST | `/v1/iris-enrich/` | `Results` | `IrisAPI` |
 | `iris_investigate(...)` | GET / POST | `/v1/iris-investigate/` | `Results` | `IrisAPI` |

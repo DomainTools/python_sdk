@@ -30,7 +30,6 @@ REVERSE_IP_WHOIS = "reverse_ip_whois"
 # iris
 IRIS_INVESTIGATE = "iris_investigate"
 IRIS_ENRICH = "iris_enrich_cli"
-IRIS = "iris"
 
 # detect
 IRIS_DETECT_MONITORS = "iris_detect_monitors"

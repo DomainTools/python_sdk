@@ -224,10 +224,5 @@ class API:
         return getattr(getattr(self, attr), name)
 
 
-# Generate explicit delegate methods on API at class definition time.
-# Skips 'iris' because api.iris is already the IrisAPI instance (set in __init__
-# as an instance attribute, which shadows the class-level delegate).
 for _method_name, _client_attr in METHOD_REGISTRY.items():
-    if _method_name == "iris":
-        continue
     setattr(API, _method_name, _make_delegate(_client_attr, _method_name))

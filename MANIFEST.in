@@ -1,0 +1,7 @@
+include LICENSE README.md VERSION CHANGELOG.md pyproject.toml
+graft docs
+graft tests
+prune tests/fixtures
+prune tests/e2e
+include examples/csv_conversion.py
+global-exclude __pycache__ *.py[cod] .DS_Store

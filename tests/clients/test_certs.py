@@ -100,11 +100,11 @@ class TestCertificatesSearch:
         assert kwargs["json_body"]["select"] == ["a", "b", "c"]
 
     def test_sort_string_parsed(self, client):
-        """sort='not_before:DESC,sha256' is parsed into list-of-dicts with lowercased order."""
-        client.certificates_search(self.VALID_QUERY, sort="not_before:DESC,sha256")
+        """sort='validity_not_before:DESC,sha256' is parsed into list-of-dicts with lowercased order."""
+        client.certificates_search(self.VALID_QUERY, sort="validity_not_before:DESC,sha256")
         _, kwargs = client._results.call_args
         assert kwargs["json_body"]["sort"] == [
-            {"field": "not_before", "order": "desc"},
+            {"field": "validity_not_before", "order": "desc"},
             {"field": "sha256"},
         ]
 

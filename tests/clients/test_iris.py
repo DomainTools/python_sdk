@@ -1,4 +1,4 @@
-"""Tests for domaintools.clients.iris — auth mode, __call__, and routing."""
+"""Tests for domaintools.clients.iris — auth mode and routing."""
 
 from unittest.mock import MagicMock, patch
 
@@ -26,57 +26,6 @@ class TestIrisAPIAuthMode:
     def test_default_auth_mode(self, auth):
         """IrisAPI constructs with HEADER auth mode by default."""
         assert IrisAPI(auth).auth_mode == AuthMode.HEADER
-
-
-class TestIrisAPICall:
-    """IrisAPI.__call__ is deprecated — emits DeprecationWarning and returns None."""
-
-    def test_call_emits_deprecation_warning(self, client):
-        """__call__ emits a DeprecationWarning mentioning iris_investigate and iris_enrich."""
-        import warnings
-
-        with warnings.catch_warnings(record=True) as caught:
-            warnings.simplefilter("always")
-            result = client(domain="example.com")
-        assert len(caught) == 1
-        assert issubclass(caught[0].category, DeprecationWarning)
-        assert "iris_investigate" in str(caught[0].message)
-        assert "iris_enrich" in str(caught[0].message)
-
-    def test_call_returns_none(self, client):
-        """__call__ always returns None rather than forwarding to an iris method."""
-        import warnings
-
-        with warnings.catch_warnings(record=True):
-            warnings.simplefilter("always")
-            result = client(domain="example.com")
-        assert result is None
-
-    def test_call_does_not_invoke_iris_method(self, client):
-        """__call__ does not delegate to self.iris so callers cannot rely on that path."""
-        import warnings
-
-        client.iris = MagicMock(name="iris")
-        with warnings.catch_warnings(record=True):
-            warnings.simplefilter("always")
-            client(domain="example.com")
-        client.iris.assert_not_called()
-
-
-class TestIrisMethod:
-    """iris() validates at least one search term and routes correctly."""
-
-    def test_no_terms_raises(self, client):
-        """iris() raises ValueError when called with no search terms."""
-        with pytest.raises(ValueError, match="At least one search term"):
-            client.iris()
-
-    def test_with_domain(self, client):
-        """iris() forwards domain and sets items_path to ('results',)."""
-        client.iris(domain="example.com")
-        call_kwargs = client._results.call_args[1]
-        assert call_kwargs["domain"] == "example.com"
-        assert call_kwargs["items_path"] == ("results",)
 
 
 class TestIrisEnrich:

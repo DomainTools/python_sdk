@@ -25,10 +25,10 @@ class CertsAPI(BaseClient):
             )
 
         ``select`` — a comma-separated string or list of field names to include in the
-        response. String form: ``"sha256,not_before"`` is split on ``,`` and stripped.
+        response. String form: ``"sha256,validity_not_before"`` is split on ``,`` and stripped.
 
         ``sort`` — a comma-separated string of ``field`` or ``field:asc|desc`` items, e.g.
-        ``"not_before:desc,sha256"``. A list of dicts (``[{"field": "x", "order": "asc"}]``)
+        ``"validity_not_before:desc,sha256"``. A list of dicts (``[{"field": "x", "order": "asc"}]``)
         is forwarded unchanged. ``order`` must be ``asc`` or ``desc`` (case-insensitive);
         other values raise ``ValueError``.
 

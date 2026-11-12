@@ -151,15 +151,11 @@ class TestAPIFlatDelegation:
 
 
 class TestAPIIrisNamespace:
-    """api.iris is the IrisAPI instance, callable via __call__."""
+    """api.iris is the IrisAPI instance."""
 
     def test_iris_is_iris_api_instance(self):
         api = API("u", "k")
         assert isinstance(api.iris, IrisAPI)
-
-    def test_iris_is_callable(self):
-        api = API("u", "k")
-        assert callable(api.iris)
 
     def test_iris_investigate_accessible_flat(self):
         api = API("u", "k")

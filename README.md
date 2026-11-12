@@ -76,9 +76,6 @@ auth = DTAuth(None, 'my_key')
 feeds = FeedsAPI(auth)
 ```
 
-> **Upgrading from v2?** See [docs/v3-migration.md](docs/v3-migration.md) for a full list of
-> what changed and what stayed the same.
-
 You can get an overview of every endpoint that you can interact with using the builtin help function:
 
 ```python
@@ -94,15 +91,15 @@ help(api.iris_investigate)
 If applicable, native Python looping can be used directly to loop through any results:
 
 ```python
-for result in api.iris_enrich('domaintools.com').response().get('results', {}):
+for result in api.iris_enrich('domaintools.com'):
     print(result['domain'])
 ```
 
 You can also use a context manager to ensure processing on the results only occurs if the request is successfully made:
 
 ```python
-with api.iris_enrich('domaintools.com').response().get('results', {}) as results:
-    print(results)
+with api.iris_enrich('domaintools.com') as results:
+    print(results['results'])
 ```
 
 For API calls where a single item is expected to be returned, you can directly interact with the result:
@@ -302,7 +299,7 @@ for event in events:
 
 Also accessible via the umbrella `API` object as `api.certs.certificates_search(...)` or `api.certificates_search(...)`.
 
-See [docs/certs.md](docs/certs.md) for full parameter reference, CertsQL operator list, pagination, and CLI usage.
+See [docs/certs.md](https://github.com/DomainTools/python_api/blob/main/docs/certs.md) for full parameter reference, CertsQL operator list, pagination, and CLI usage.
 
 Using the API Asynchronously
 ===================
@@ -312,21 +309,20 @@ Using the API Asynchronously
 The DomainTools API automatically supports async usage:
 
 ```python
-
-search_results = await api.iris_enrich('domaintools.com').response().get('results', {})
+search_results = await api.iris_enrich('domaintools.com')
 ```
 
 There is built-in support for async context managers:
 
 ```python
-async with api.iris_enrich('domaintools.com').response().get('results', {}) as search_results:
+async with api.iris_enrich('domaintools.com') as search_results:
     # do things
 ```
 
 And direct async for loops:
 
 ```python
-async for result in api.iris_enrich('domaintools.com').response().get('results', {}):
+async for result in api.iris_enrich('domaintools.com'):
     print(result)
 ```
 

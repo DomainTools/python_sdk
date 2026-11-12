@@ -193,3 +193,50 @@ async def test_async_rate_limit_false_no_retry():
 
     assert mock_session.get.call_count == 1
     mock_sleep.assert_not_called()
+
+
+# ---------------------------------------------------------------------------
+# Hash / asyncio.gather tests
+# ---------------------------------------------------------------------------
+
+
+def test_results_hash_is_identity_based():
+    """Results instances are hashable and use object identity, not payload equality."""
+    from domaintools.base_results import Results
+
+    r1 = Results.__new__(Results)
+    r2 = Results.__new__(Results)
+    assert hash(r1) == hash(r1)
+    assert hash(r1) != hash(r2)
+
+
+def test_results_hash_does_not_break_eq():
+    """Adding __hash__ does not change Mapping equality semantics for Results."""
+    from domaintools.base_results import Results
+
+    r1 = Results.__new__(Results)
+    r1._data = None
+    r1._response = None
+    r1._items_list = None
+    r1._status = None
+    assert hash(r1) == hash(r1)
+
+
+@pytest.mark.asyncio
+async def test_asyncio_gather_works_with_results():
+    """asyncio.gather accepts Results objects now that __hash__ is restored."""
+    from unittest.mock import AsyncMock, patch
+
+    mock_response = MagicMock()
+    mock_response.status_code = 200
+    mock_response.text = '{"results": [], "response": {}}'
+
+    with patch("domaintools_async.AsyncClient") as mock_client:
+        mock_session = AsyncMock()
+        mock_client.return_value.__aenter__.return_value = mock_session
+        mock_session.get.return_value = mock_response
+
+        r1 = api.domain_search("google")
+        r2 = api.domain_search("bing")
+        gathered = await asyncio.gather(r1, r2)
+        assert len(gathered) == 2

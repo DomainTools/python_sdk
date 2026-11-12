@@ -13,55 +13,6 @@ from domaintools.filters import (
 class IrisAPI(BaseClient):
     SPEC_NAMES = ["iris"]
 
-    def __call__(self, *args, **kwargs):
-        import warnings
-
-        warnings.warn(
-            "api.iris() is deprecated. Use api.iris_investigate() or api.iris_enrich() instead.",
-            DeprecationWarning,
-            stacklevel=2,
-        )
-
-    def iris(
-        self,
-        domain=None,
-        ip=None,
-        email=None,
-        nameserver=None,
-        registrar=None,
-        registrant=None,
-        registrant_org=None,
-        **kwargs,
-    ):
-        """Performs a search for the provided search terms ANDed together,
-        returning the pivot engine row data for the resulting domains.
-        """
-        if (
-            not domain
-            and not ip
-            and not email
-            and not nameserver
-            and not registrar
-            and not registrant
-            and not registrant_org
-            and not kwargs
-        ):
-            raise ValueError("At least one search term must be specified")
-
-        return self._results(
-            "iris",
-            "/v1/iris",
-            domain=domain,
-            ip=ip,
-            email=email,
-            nameserver=nameserver,
-            registrar=registrar,
-            registrant=registrant,
-            registrant_org=registrant_org,
-            items_path=("results",),
-            **kwargs,
-        )
-
     def iris_enrich(self, *domains, **kwargs):
         """Returns back enriched data related to the specified domains using our Iris Enrich service
         each domain should be passed in as an un-named argument to the method:

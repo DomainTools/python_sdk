@@ -7,8 +7,7 @@ import time
 import logging
 
 from copy import deepcopy
-from datetime import timezone
-from httpx import Client
+from httpx import Client, Timeout
 
 from domaintools.constants import (
     JSON_BODY_KWARG,
@@ -40,6 +39,10 @@ log = logging.getLogger(__name__)
 
 class Results(MutableMapping, MutableSequence):
     """The base (abstract) DomainTools result definition"""
+
+    # Mapping.__eq__ sets __hash__ = None; restore identity hashing so Results can be used with
+    # asyncio.gather / sets / dict keys. Equality semantics (Mapping.__eq__) are unchanged.
+    __hash__ = object.__hash__
 
     def __init__(
         self,
@@ -94,7 +97,7 @@ class Results(MutableMapping, MutableSequence):
         return body, query_params
 
     def _make_request(self):
-        with Client(verify=self.api.verify_ssl, proxy=self.api.proxy_url, timeout=None) as session:
+        with Client(verify=self.api.verify_ssl, proxy=self.api.proxy_url, timeout=Timeout(connect=10, read=60, write=30, pool=10)) as session:
             session_params_and_headers = self._get_session_params_and_headers()
             headers = session_params_and_headers.get("headers")
             if self.product in JSON_POST_PRODUCTS:

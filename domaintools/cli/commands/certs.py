@@ -40,7 +40,7 @@ def certificates_search(
         None, "--select", help="Comma-separated field names to include in the response."
     ),
     sort: str = typer.Option(
-        None, "--sort", help="Sort fields, e.g. 'not_before:desc,sha256'. Forwarded raw to the SDK."
+        None, "--sort", help="Sort fields, e.g. 'validity_not_before:desc,sha256'. Forwarded raw to the SDK."
     ),
     limit: int = typer.Option(None, "--limit", help="Maximum number of results to return (1-500)."),
     cursor: str = typer.Option(None, "--cursor", help="Opaque pagination cursor from a previous response."),

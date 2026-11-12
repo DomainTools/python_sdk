@@ -236,7 +236,7 @@ class FeedsResults(Results):
             params=parameters,
             verify=self.api.verify_ssl,
             proxy=self.api.proxy_url,
-            timeout=None,
+            timeout=httpx.Timeout(connect=10, read=300, write=30, pool=10),
         ) as response:
             # set the status already
             error_text = ""
