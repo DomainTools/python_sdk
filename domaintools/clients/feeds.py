@@ -8,6 +8,9 @@ from domaintools.utils import validate_feeds_parameters
 class FeedsAPI(BaseClient):
     DEFAULT_AUTH_MODE = AuthMode.HEADER
 
+    def __init__(self, auth, *, rate_limit: bool = False, **kwargs):
+        super().__init__(auth, rate_limit=rate_limit, **kwargs)
+
     def nod(self, **kwargs) -> FeedsResults:
         """Returns back list of the newly observed domains feed."""
         validate_feeds_parameters(kwargs)

@@ -248,6 +248,14 @@ class TestFeedsAuth:
 class TestFeedsRateLimit:
     """FeedsResults respects rate limiting when rate_limit=True."""
 
+    def test_default_rate_limit_is_false(self, auth):
+        """FeedsAPI defaults to rate_limit=False without explicit argument."""
+        assert FeedsAPI(auth).rate_limit is False
+
+    def test_rate_limit_true_override(self, auth):
+        """FeedsAPI accepts explicit rate_limit=True."""
+        assert FeedsAPI(auth, rate_limit=True).rate_limit is True
+
     def test_rate_limit_false_skips_wait(self, auth):
         """No sleep is called when rate_limit=False (default)."""
         from unittest.mock import MagicMock, patch
