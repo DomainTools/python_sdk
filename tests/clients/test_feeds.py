@@ -29,7 +29,7 @@ FEEDS = [
     ("noh", "newly-observed-hosts-feed", "noh", True, False),
     ("domainrdap", "domain-registration-data-access-protocol-feed", "domainrdap", False, False),
     ("domaindiscovery", "real-time-domain-discovery-feed", "domaindiscovery", True, False),
-    ("domain_risk", "real-time-domain-risk", "domainrisk", True, True),
+    ("domainrisk", "real-time-domain-risk", "domainrisk", True, True),
     ("domainhotlist", "real-time-domain-hotlist", "domainhotlist", True, True),
     ("iphotlist", "real-time-ip-hotlist", "iphotlist", True, True),
     ("iprisk", "real-time-ip-risk", "iprisk", True, True),
@@ -221,17 +221,17 @@ class TestFeedsAuth:
     """Auth mode is independent per-client regardless of call order."""
 
     def test_realtime_domain_risk_deprecated_alias(self, auth):
-        """realtime_domain_risk() emits DeprecationWarning and delegates to domain_risk()."""
+        """realtime_domain_risk() emits DeprecationWarning and delegates to domainrisk()."""
         import pytest
         from unittest.mock import MagicMock
 
         client = FeedsAPI(auth)
-        client.domain_risk = MagicMock(return_value="sentinel")
+        client.domainrisk = MagicMock(return_value="sentinel")
 
         with pytest.warns(DeprecationWarning, match="realtime_domain_risk"):
             result = client.realtime_domain_risk(after=-60)
 
-        client.domain_risk.assert_called_once_with(after=-60)
+        client.domainrisk.assert_called_once_with(after=-60)
         assert result == "sentinel"
 
     def test_feeds_client_is_header_regardless_of_domain_call_order(self, auth):

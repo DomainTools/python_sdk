@@ -822,7 +822,7 @@ def test_feeds_endpoint_should_raise_error_if_asked_csv_format_for_download_api(
 
 @vcr.use_cassette
 def test_realtime_domain_risk():
-    results = feeds_api.domain_risk(after="-60", top=5)
+    results = feeds_api.domainrisk(after="-60", top=5)
     for response in results.response():
         assert results.status == 200
 

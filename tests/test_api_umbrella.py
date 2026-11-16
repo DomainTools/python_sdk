@@ -342,7 +342,7 @@ class TestFlatCallParityWithV2:
         "noh",
         "parsed_domain_rdap",
         "parsed_whois",
-        "domain_risk",
+        "domainrisk",
         "realtime_domain_risk",
         "registrant_monitor",
         "reputation",
