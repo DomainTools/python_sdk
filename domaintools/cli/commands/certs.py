@@ -10,6 +10,13 @@ from domaintools.cli.utils import (
 from domaintools.cli import constants as c
 
 
+def _validate_certs_format(value: str) -> str:
+    VALID = ("list", "json", "xml", "html", "table")
+    if value not in VALID:
+        raise typer.BadParameter(f"{value} is not in available formats: {VALID}")
+    return value
+
+
 def _coerce_bool_args(d: dict) -> dict:
     """Convert 'true'/'false' string values (case-insensitive) to Python bool."""
     result = {}
@@ -62,8 +69,8 @@ def certificates_search(
         "json",
         "-f",
         "--format",
-        help="Output format in {'list', 'json', 'xml', 'html'}",
-        callback=DTCLICommand.validate_format_input,
+        help="Output format in {'list', 'json', 'xml', 'html', 'table'}",
+        callback=_validate_certs_format,
     ),
     out_file: typer.FileTextWrite = typer.Option(
         sys.stdout, "-o", "--out-file", help="Output file (defaults to stdout)"

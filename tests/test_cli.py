@@ -134,6 +134,78 @@ class TestCertsSearchCLI:
             assert call_kwargs["always_sign_api_key"] is False
             assert call_kwargs["header_authentication"] is False
 
+    def test_format_table_accepted(self):
+        """--format table is a valid format for certificates_search and does not raise BadParameter."""
+        with patch("domaintools.cli.api.API") as mock_api:
+            mock_results = MagicMock()
+            mock_results.data.return_value = {"hits": [], "total": {"value": 0, "relation": "eq"}}
+            mock_results.__iter__ = MagicMock(return_value=iter([]))
+            mock_api.return_value.certificates_search.return_value = mock_results
+
+            result = runner.invoke(
+                dt_cli,
+                ["certificates_search", "-u", "x", "-k", "y", "-q", "# CertsQL-1.0\nfoo", "--format", "table"],
+            )
+
+            assert result.exit_code == 0, result.output
+            assert "Invalid value" not in result.output
+
+    def test_format_table_renders_all_columns(self):
+        """--format table renders all 5 column headers when all fields are present in hits."""
+        hit = {
+            "sha256": "abc123def456" * 5,
+            "subject_common_name": "example.com",
+            "issuer_organization": "Example CA",
+            "validity_not_after": "2027-01-01T00:00:00Z",
+            "is_self_signed": False,
+        }
+        with patch("domaintools.cli.api.API") as mock_api:
+            mock_results = MagicMock()
+            mock_results.data.return_value = {"hits": [hit], "total": {"value": 1, "relation": "eq"}}
+            mock_results.__iter__ = MagicMock(return_value=iter([hit]))
+            mock_api.return_value.certificates_search.return_value = mock_results
+
+            result = runner.invoke(
+                dt_cli,
+                ["certificates_search", "-u", "x", "-k", "y", "-q", "# CertsQL-1.0\nfoo", "--format", "table"],
+            )
+
+            assert result.exit_code == 0, result.output
+            for col in ("SHA-256", "Subject CN", "Issuer Org / CN", "Expires", "Self-Signed"):
+                assert col in result.output, f"Expected column {col!r} in table output"
+
+    def test_format_table_adaptive_columns(self):
+        """--format table omits columns whose fields are absent from the hit (--select behaviour)."""
+        hit = {
+            "sha256": "abc123def456" * 5,
+            "validity_not_after": "2027-01-01T00:00:00Z",
+        }
+        with patch("domaintools.cli.api.API") as mock_api:
+            mock_results = MagicMock()
+            mock_results.data.return_value = {"hits": [hit], "total": {"value": 1, "relation": "eq"}}
+            mock_results.__iter__ = MagicMock(return_value=iter([hit]))
+            mock_api.return_value.certificates_search.return_value = mock_results
+
+            result = runner.invoke(
+                dt_cli,
+                ["certificates_search", "-u", "x", "-k", "y", "-q", "# CertsQL-1.0\nfoo", "--format", "table"],
+            )
+
+            assert result.exit_code == 0, result.output
+            assert "SHA-256" in result.output
+            assert "Expires" in result.output
+            for col in ("Subject CN", "Issuer Org / CN", "Self-Signed"):
+                assert col not in result.output, f"Column {col!r} should be absent when field is missing"
+
+    def test_format_invalid_still_rejected(self):
+        """An unrecognised format value still raises BadParameter for certificates_search."""
+        result = runner.invoke(
+            dt_cli,
+            ["certificates_search", "-u", "x", "-k", "y", "-q", "# CertsQL-1.0\nfoo", "--format", "csv"],
+        )
+        assert result.exit_code != 0
+        assert "Invalid value" in result.output
+
 
 class TestCertsEventsCLI:
     def test_help_contains_primary_input_flags(self):
