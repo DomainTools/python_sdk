@@ -197,14 +197,34 @@ class TestCertsSearchCLI:
             for col in ("Subject CN", "Issuer Org / CN", "Self-Signed"):
                 assert col not in result.output, f"Column {col!r} should be absent when field is missing"
 
+    def test_format_list_renders_individual_hits(self):
+        """--format list outputs each hit as a separate JSON block, not the full envelope."""
+        hit = {"sha256": "abc123", "subject_common_name": "example.com"}
+        with patch("domaintools.cli.api.API") as mock_api:
+            mock_results = MagicMock()
+            mock_results.data.return_value = {"hits": [hit], "total": {"value": 1, "relation": "eq"}}
+            mock_results.__iter__ = MagicMock(return_value=iter([hit]))
+            mock_results.as_list.return_value = '{\n    "sha256": "abc123",\n    "subject_common_name": "example.com"\n}'
+            mock_api.return_value.certificates_search.return_value = mock_results
+
+            result = runner.invoke(
+                dt_cli,
+                ["certificates_search", "-u", "x", "-k", "y", "-q", "# CertsQL-1.0\nfoo", "--format", "list"],
+            )
+
+            assert result.exit_code == 0, result.output
+            mock_results.as_list.assert_called_once()
+            assert '"sha256"' in result.output
+
     def test_format_invalid_still_rejected(self):
         """An unrecognised format value still raises BadParameter for certificates_search."""
-        result = runner.invoke(
-            dt_cli,
-            ["certificates_search", "-u", "x", "-k", "y", "-q", "# CertsQL-1.0\nfoo", "--format", "csv"],
-        )
-        assert result.exit_code != 0
-        assert "Invalid value" in result.output
+        for fmt in ("csv", "xml", "html"):
+            result = runner.invoke(
+                dt_cli,
+                ["certificates_search", "-u", "x", "-k", "y", "-q", "# CertsQL-1.0\nfoo", "--format", fmt],
+            )
+            assert result.exit_code != 0, f"Expected non-zero exit for --format {fmt}"
+            assert "Invalid value" in result.output
 
 
 class TestCertsEventsCLI:

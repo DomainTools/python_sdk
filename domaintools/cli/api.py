@@ -282,7 +282,7 @@ class DTCLICommand:
                 params = params | kwargs
 
                 response = dt_api_func(**params)
-                if not isinstance(response, FeedsResults) and response_format != "table":
+                if not isinstance(response, FeedsResults) and response_format not in ("json", "xml", "html", "list", "table"):
                     response_format = "json"
                 progress.update(
                     task_id,

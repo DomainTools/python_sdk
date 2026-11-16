@@ -10,8 +10,15 @@ from domaintools.cli.utils import (
 from domaintools.cli import constants as c
 
 
-def _validate_certs_format(value: str) -> str:
-    VALID = ("list", "json", "xml", "html", "table")
+def _validate_certs_search_format(value: str) -> str:
+    VALID = ("json", "list", "table")
+    if value not in VALID:
+        raise typer.BadParameter(f"{value} is not in available formats: {VALID}")
+    return value
+
+
+def _validate_certs_events_format(value: str) -> str:
+    VALID = ("json", "list")
     if value not in VALID:
         raise typer.BadParameter(f"{value} is not in available formats: {VALID}")
     return value
@@ -69,8 +76,8 @@ def certificates_search(
         "json",
         "-f",
         "--format",
-        help="Output format in {'list', 'json', 'xml', 'html', 'table'}",
-        callback=_validate_certs_format,
+        help="Output format in {'json', 'list', 'table'}",
+        callback=_validate_certs_search_format,
     ),
     out_file: typer.FileTextWrite = typer.Option(
         sys.stdout, "-o", "--out-file", help="Output file (defaults to stdout)"
@@ -127,8 +134,8 @@ def certificates_events(
         "json",
         "-f",
         "--format",
-        help="Output format in {'list', 'json', 'xml', 'html'}",
-        callback=DTCLICommand.validate_format_input,
+        help="Output format in {'json', 'list'}",
+        callback=_validate_certs_events_format,
     ),
     out_file: typer.FileTextWrite = typer.Option(
         sys.stdout, "-o", "--out-file", help="Output file (defaults to stdout)"
