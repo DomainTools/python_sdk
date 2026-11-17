@@ -1,3 +1,5 @@
+from urllib.parse import quote
+
 from domaintools.clients.base import BaseClient
 
 
@@ -43,7 +45,7 @@ class IpsAPI(BaseClient):
 
     def host_domains(self, ip=None, limit=None, **kwargs):
         """Pass in an IP address."""
-        return self._results("reverse-ip", "/v1/{0}/host-domains".format(ip), limit=limit, **kwargs)
+        return self._results("reverse-ip", "/v1/{}/host-domains".format(quote(str(ip), safe="")), limit=limit, **kwargs)
 
     def reverse_ip_whois(
         self,

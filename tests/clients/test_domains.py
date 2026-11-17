@@ -250,6 +250,67 @@ class TestDomainsPagination:
         )
 
 
+class TestDomainsURLEncoding:
+    """Path segments are percent-encoded so special chars cannot alter the URL structure."""
+
+    def test_whois_traversal_encoded(self, client):
+        """whois() encodes path traversal sequences so they cannot escape the domain segment."""
+        client.whois("../admin")
+        args = client._results.call_args[0]
+        assert args[1] == "/v1/..%2Fadmin/whois"
+
+    def test_domain_profile_traversal_encoded(self, client):
+        client.domain_profile("../admin")
+        args = client._results.call_args[0]
+        assert args[1] == "/v1/..%2Fadmin"
+
+    def test_whois_history_traversal_encoded(self, client):
+        client.whois_history("../../secret")
+        args = client._results.call_args[0]
+        assert args[1] == "/v1/..%2F..%2Fsecret/whois/history"
+
+    def test_hosting_history_traversal_encoded(self, client):
+        client.hosting_history("../evil")
+        args = client._results.call_args[0]
+        assert args[1] == "/v1/..%2Fevil/hosting-history"
+
+    def test_parsed_whois_traversal_encoded(self, client):
+        from domaintools.results import ParsedWhois
+
+        client.parsed_whois("../evil")
+        args = client._results.call_args[0]
+        assert args[1] == "/v1/..%2Fevil/whois/parsed"
+
+    def test_parsed_domain_rdap_traversal_encoded(self, client):
+        from domaintools.results import ParsedDomainRdap
+
+        client.parsed_domain_rdap("../evil")
+        args = client._results.call_args[0]
+        assert args[1] == "/v1/..%2Fevil/rdap/parsed/"
+
+    def test_reverse_ip_traversal_encoded(self, client):
+        client.reverse_ip(domain="../evil")
+        args = client._results.call_args[0]
+        assert args[1] == "/v1/..%2Fevil/reverse-ip"
+
+    def test_reverse_name_server_traversal_encoded(self, client):
+        client.reverse_name_server("../evil")
+        args = client._results.call_args[0]
+        assert args[1] == "/v1/..%2Fevil/name-server-domains"
+
+    def test_query_string_chars_encoded(self, client):
+        """? and # in a domain name are encoded so they cannot inject query params or fragments."""
+        client.whois("example.com?foo=bar")
+        args = client._results.call_args[0]
+        assert args[1] == "/v1/example.com%3Ffoo%3Dbar/whois"
+
+    def test_normal_domain_unchanged(self, client):
+        """Standard domain names pass through quote() without modification."""
+        client.whois("example.com")
+        args = client._results.call_args[0]
+        assert args[1] == "/v1/example.com/whois"
+
+
 class TestParsedResultsRouting:
     """Section D.1 routing tests for parsed WHOIS / RDAP."""
 
