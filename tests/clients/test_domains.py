@@ -250,65 +250,68 @@ class TestDomainsPagination:
         )
 
 
-class TestDomainsURLEncoding:
-    """Path segments are percent-encoded so special chars cannot alter the URL structure."""
+class TestDomainsInputValidation:
+    """Bad domain inputs are rejected with ValueError before any URL is built."""
 
-    def test_whois_traversal_encoded(self, client):
-        """whois() encodes path traversal sequences so they cannot escape the domain segment."""
-        client.whois("../admin")
-        args = client._results.call_args[0]
-        assert args[1] == "/v1/..%2Fadmin/whois"
+    def test_whois_rejects_traversal(self, client):
+        with pytest.raises(ValueError, match="path separator"):
+            client.whois("../admin")
 
-    def test_domain_profile_traversal_encoded(self, client):
-        client.domain_profile("../admin")
-        args = client._results.call_args[0]
-        assert args[1] == "/v1/..%2Fadmin"
+    def test_whois_rejects_url_scheme(self, client):
+        with pytest.raises(ValueError, match="URL"):
+            client.whois("https://example.com")
 
-    def test_whois_history_traversal_encoded(self, client):
-        client.whois_history("../../secret")
-        args = client._results.call_args[0]
-        assert args[1] == "/v1/..%2F..%2Fsecret/whois/history"
+    def test_whois_rejects_query_string(self, client):
+        with pytest.raises(ValueError, match="URL structural"):
+            client.whois("example.com?foo=bar")
 
-    def test_hosting_history_traversal_encoded(self, client):
-        client.hosting_history("../evil")
-        args = client._results.call_args[0]
-        assert args[1] == "/v1/..%2Fevil/hosting-history"
+    def test_whois_rejects_fragment(self, client):
+        with pytest.raises(ValueError, match="URL structural"):
+            client.whois("example.com#section")
 
-    def test_parsed_whois_traversal_encoded(self, client):
-        from domaintools.results import ParsedWhois
+    def test_whois_rejects_userinfo(self, client):
+        with pytest.raises(ValueError, match="URL structural"):
+            client.whois("user@example.com")
 
-        client.parsed_whois("../evil")
-        args = client._results.call_args[0]
-        assert args[1] == "/v1/..%2Fevil/whois/parsed"
+    def test_domain_profile_rejects_traversal(self, client):
+        with pytest.raises(ValueError, match="path separator"):
+            client.domain_profile("../admin")
 
-    def test_parsed_domain_rdap_traversal_encoded(self, client):
-        from domaintools.results import ParsedDomainRdap
+    def test_whois_history_rejects_traversal(self, client):
+        with pytest.raises(ValueError, match="path separator"):
+            client.whois_history("../../secret")
 
-        client.parsed_domain_rdap("../evil")
-        args = client._results.call_args[0]
-        assert args[1] == "/v1/..%2Fevil/rdap/parsed/"
+    def test_hosting_history_rejects_traversal(self, client):
+        with pytest.raises(ValueError, match="path separator"):
+            client.hosting_history("../evil")
 
-    def test_reverse_ip_traversal_encoded(self, client):
-        client.reverse_ip(domain="../evil")
-        args = client._results.call_args[0]
-        assert args[1] == "/v1/..%2Fevil/reverse-ip"
+    def test_parsed_whois_rejects_traversal(self, client):
+        with pytest.raises(ValueError, match="path separator"):
+            client.parsed_whois("../evil")
 
-    def test_reverse_name_server_traversal_encoded(self, client):
-        client.reverse_name_server("../evil")
-        args = client._results.call_args[0]
-        assert args[1] == "/v1/..%2Fevil/name-server-domains"
+    def test_parsed_domain_rdap_rejects_traversal(self, client):
+        with pytest.raises(ValueError, match="path separator"):
+            client.parsed_domain_rdap("../evil")
 
-    def test_query_string_chars_encoded(self, client):
-        """? and # in a domain name are encoded so they cannot inject query params or fragments."""
-        client.whois("example.com?foo=bar")
-        args = client._results.call_args[0]
-        assert args[1] == "/v1/example.com%3Ffoo%3Dbar/whois"
+    def test_reverse_ip_rejects_traversal(self, client):
+        with pytest.raises(ValueError, match="path separator"):
+            client.reverse_ip(domain="../evil")
 
-    def test_normal_domain_unchanged(self, client):
-        """Standard domain names pass through quote() without modification."""
+    def test_reverse_name_server_rejects_traversal(self, client):
+        with pytest.raises(ValueError, match="path separator"):
+            client.reverse_name_server("../evil")
+
+    def test_normal_domain_accepted(self, client):
+        """Standard domain names pass through validation and are encoded correctly."""
         client.whois("example.com")
         args = client._results.call_args[0]
         assert args[1] == "/v1/example.com/whois"
+
+    def test_ip_address_accepted(self, client):
+        """Bare IP addresses are valid inputs and pass through unchanged."""
+        client.whois("1.2.3.4")
+        args = client._results.call_args[0]
+        assert args[1] == "/v1/1.2.3.4/whois"
 
 
 class TestParsedResultsRouting:

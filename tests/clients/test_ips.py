@@ -54,23 +54,23 @@ class TestIpsAPIRouting:
         assert call_kwargs["items_path"] == ("records",)
 
 
-class TestIpsURLEncoding:
-    """Path segments are percent-encoded so special chars cannot alter the URL structure."""
+class TestIpsInputValidation:
+    """Bad IP/domain inputs are rejected with ValueError before any URL is built."""
 
-    def test_host_domains_traversal_encoded(self, client):
-        """host_domains() encodes path traversal sequences in the IP segment."""
-        client.host_domains(ip="../admin")
-        args = client._results.call_args[0]
-        assert args[1] == "/v1/..%2Fadmin/host-domains"
+    def test_host_domains_rejects_traversal(self, client):
+        with pytest.raises(ValueError, match="path separator"):
+            client.host_domains(ip="../admin")
 
-    def test_host_domains_query_string_chars_encoded(self, client):
-        """host_domains() encodes ? so it cannot inject query params."""
-        client.host_domains(ip="1.2.3.4?foo=bar")
-        args = client._results.call_args[0]
-        assert args[1] == "/v1/1.2.3.4%3Ffoo%3Dbar/host-domains"
+    def test_host_domains_rejects_url_scheme(self, client):
+        with pytest.raises(ValueError, match="URL"):
+            client.host_domains(ip="https://1.2.3.4")
 
-    def test_host_domains_normal_ip_unchanged(self, client):
-        """Standard IP addresses pass through quote() without modification."""
+    def test_host_domains_rejects_query_string(self, client):
+        with pytest.raises(ValueError, match="URL structural"):
+            client.host_domains(ip="1.2.3.4?foo=bar")
+
+    def test_host_domains_normal_ip_accepted(self, client):
+        """Standard IP addresses pass through validation unchanged."""
         client.host_domains(ip="1.2.3.4")
         args = client._results.call_args[0]
         assert args[1] == "/v1/1.2.3.4/host-domains"

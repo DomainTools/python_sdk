@@ -147,3 +147,51 @@ def test_validate_feeds_parameters_should_raise_error_if_asked_csv_format_for_do
         utils.validate_feeds_parameters(test_feeds_params)
 
     assert str(excinfo.value) == "csv format is not available in download API."
+
+
+class TestValidateDomainOrIp:
+    """validate_domain_or_ip rejects URL-structured inputs and accepts bare domains/IPs."""
+
+    def test_accepts_fqdn(self):
+        assert utils.validate_domain_or_ip("example.com") == "example.com"
+
+    def test_accepts_subdomain(self):
+        assert utils.validate_domain_or_ip("sub.example.com") == "sub.example.com"
+
+    def test_accepts_ipv4(self):
+        assert utils.validate_domain_or_ip("1.2.3.4") == "1.2.3.4"
+
+    def test_accepts_ipv6(self):
+        assert utils.validate_domain_or_ip("::1") == "::1"
+
+    def test_rejects_url_scheme(self):
+        with pytest.raises(ValueError, match="URL"):
+            utils.validate_domain_or_ip("https://example.com")
+
+    def test_rejects_path_traversal(self):
+        with pytest.raises(ValueError, match="path separator"):
+            utils.validate_domain_or_ip("../admin")
+
+    def test_rejects_embedded_path(self):
+        with pytest.raises(ValueError, match="path separator"):
+            utils.validate_domain_or_ip("example.com/path")
+
+    def test_rejects_query_string(self):
+        with pytest.raises(ValueError, match="URL structural"):
+            utils.validate_domain_or_ip("example.com?foo=bar")
+
+    def test_rejects_fragment(self):
+        with pytest.raises(ValueError, match="URL structural"):
+            utils.validate_domain_or_ip("example.com#section")
+
+    def test_rejects_userinfo(self):
+        with pytest.raises(ValueError, match="URL structural"):
+            utils.validate_domain_or_ip("user@example.com")
+
+    def test_rejects_empty_string(self):
+        with pytest.raises(ValueError, match="must not be empty"):
+            utils.validate_domain_or_ip("")
+
+    def test_rejects_full_url_with_path_and_query(self):
+        with pytest.raises(ValueError, match="URL"):
+            utils.validate_domain_or_ip("https://example.com/../../v1/account?x=1")
