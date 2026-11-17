@@ -22,6 +22,7 @@ from domaintools.exceptions import (
     NotAcceptableException,
     NotAuthorizedException,
     NotFoundException,
+    RateLimitWaitTooLongError,
     ServiceException,
     ServiceUnavailableException,
     IncompleteResponseException,
@@ -98,7 +99,11 @@ class Results(MutableMapping, MutableSequence):
 
     def _make_request(self):
         proxy_kwargs = {"proxy": self.api.proxy_url} if self.api.proxy_url else {}
-        with Client(verify=self.api.verify_ssl, timeout=Timeout(connect=10, read=60, write=30, pool=10), **proxy_kwargs) as session:
+        _raw_timeout = getattr(self.api, "_http_timeout", None)
+        _timeout = _raw_timeout if _raw_timeout is not None else Timeout(connect=10, read=60, write=30, pool=10)
+        if not isinstance(_timeout, Timeout):
+            _timeout = Timeout(_timeout)
+        with Client(verify=self.api.verify_ssl, timeout=_timeout, **proxy_kwargs) as session:
             session_params_and_headers = self._get_session_params_and_headers()
             headers = session_params_and_headers.get("headers")
             if self.product in JSON_POST_PRODUCTS:
@@ -157,7 +162,16 @@ class Results(MutableMapping, MutableSequence):
         while True:
             wait_for = self._wait_time()
             if wait_for > 0:
-                log.info("Sleeping for [%s] prior to requesting [%s].", wait_for, self.product)
+                if wait_for > 10:
+                    log.warning("Rate-limit wait for [%s] is %.1fs.", self.product, wait_for)
+                else:
+                    log.info("Rate-limit wait for [%s] is %.1fs.", self.product, wait_for)
+                max_wait = getattr(self.api, "_max_wait", None)
+                if max_wait is not None and wait_for > max_wait:
+                    raise RateLimitWaitTooLongError(
+                        503,
+                        f"Rate-limit wait for {self.product!r} is {wait_for:.1f}s — exceeds max_wait={max_wait}s.",
+                    )
                 time.sleep(wait_for)
             data = self._make_request()
             if not retry_enabled or data.status_code != 503 or attempt >= self.api.max_retries:

@@ -299,7 +299,7 @@ for event in events:
 
 Also accessible via the umbrella `API` object as `api.certs.certificates_search(...)` or `api.certificates_search(...)`.
 
-See [docs/certs.md](https://github.com/DomainTools/python_api/blob/main/docs/certs.md) for full parameter reference, CertsQL operator list, pagination, and CLI usage.
+See [docs/certs.md](docs/certs.md) for full parameter reference, CertsQL operator list, pagination, and CLI usage.
 
 Using the API Asynchronously
 ===================

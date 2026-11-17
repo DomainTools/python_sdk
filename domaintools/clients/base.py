@@ -98,6 +98,8 @@ class BaseClient:
         max_retries: int = 1,
         retry_delay: float = 60.0,
         strict_rate_limit: bool = False,
+        max_wait: Optional[float] = None,
+        timeout=None,
     ):
         if not https:
             raise Exception(
@@ -109,6 +111,8 @@ class BaseClient:
             raise ValueError("rate_limit_headroom must be in the range (0, 1.0]")
         if max_retries < 0:
             raise ValueError("max_retries must be >= 0")
+        if max_wait is not None and max_wait < 0:
+            raise ValueError("max_wait must be >= 0")
 
         self.auth = auth
         self.auth_mode = auth_mode if auth_mode is not None else self.DEFAULT_AUTH_MODE
@@ -118,6 +122,8 @@ class BaseClient:
         self.max_retries = max_retries
         self.retry_delay = retry_delay
         self._strict_rate_limit = strict_rate_limit
+        self._max_wait = max_wait
+        self._http_timeout = timeout
         self._proxy_url = proxy_url
         self.extra_request_params: dict = {}
 

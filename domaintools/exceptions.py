@@ -47,3 +47,7 @@ class UnsupportedFormatOperation(TypeError):
 
 class RateLimitConfigurationError(ServiceException):
     pass
+
+
+class RateLimitWaitTooLongError(ServiceException):
+    pass

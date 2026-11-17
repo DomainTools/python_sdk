@@ -72,6 +72,8 @@ class API:
         retry_delay: float = 60.0,
         strict_rate_limit: bool = False,
         rate_limiter=None,
+        max_wait: Optional[float] = None,
+        timeout=None,
         **default_parameters,
     ):
         self._auth = DTAuth(username, key, key_sign_hash=key_sign_hash)
@@ -99,6 +101,8 @@ class API:
             max_retries=max_retries,
             retry_delay=retry_delay,
             strict_rate_limit=strict_rate_limit,
+            max_wait=max_wait,
+            timeout=timeout,
         )
 
         _rate_limiter = rate_limiter if rate_limiter is not None else RateLimiter()

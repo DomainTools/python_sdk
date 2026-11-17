@@ -44,7 +44,7 @@ vcr = VCR(
     filter_headers=["x-api-key"],
     cassette_library_dir="tests/fixtures/vcr/",
     path_transformer=VCR.ensure_suffix(".yaml"),
-    record_mode="new_episodes",
+    record_mode=os.getenv("VCR_RECORD_MODE", "none"),
 )
 with vcr.use_cassette("init_user_account"):
     api = API(

@@ -12,7 +12,11 @@ from domaintools.constants import (
     OutputFormat,
     HEADER_ACCEPT_KEY_CSV_FORMAT,
 )
-from domaintools.exceptions import ServiceUnavailableException
+import logging
+
+from domaintools.exceptions import RateLimitWaitTooLongError, ServiceUnavailableException
+
+log = logging.getLogger(__name__)
 
 
 class _AIter(object):
@@ -87,13 +91,27 @@ class AsyncResults(Results):
                 and self.product not in RTTF_PRODUCTS_LIST
             )
             proxy_kwargs = {"proxy": self.api.proxy_url} if self.api.proxy_url else {}
+            _raw_timeout = getattr(self.api, "_http_timeout", None)
+            _timeout = _raw_timeout if _raw_timeout is not None else Timeout(connect=10, read=60, write=30, pool=10)
+            if not isinstance(_timeout, Timeout):
+                _timeout = Timeout(_timeout)
             async with AsyncClient(
-                verify=self.api.verify_ssl, timeout=Timeout(connect=10, read=60, write=30, pool=10), **proxy_kwargs
+                verify=self.api.verify_ssl, timeout=_timeout, **proxy_kwargs
             ) as session:
                 attempt = 0
                 while True:
                     wait_time = self._wait_time()
                     if wait_time > 0:
+                        if wait_time > 10:
+                            log.warning("Rate-limit wait for [%s] is %.1fs.", self.product, wait_time)
+                        else:
+                            log.info("Rate-limit wait for [%s] is %.1fs.", self.product, wait_time)
+                        max_wait = getattr(self.api, "_max_wait", None)
+                        if max_wait is not None and wait_time > max_wait:
+                            raise RateLimitWaitTooLongError(
+                                503,
+                                f"Rate-limit wait for {self.product!r} is {wait_time:.1f}s — exceeds max_wait={max_wait}s.",
+                            )
                         await asyncio.sleep(wait_time)
                     response = await self._make_async_request(session)
                     if not retry_enabled or response.status_code != 503 or attempt >= self.api.max_retries:

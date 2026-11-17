@@ -230,13 +230,17 @@ class FeedsResults(Results):
         parameters = session_info.get("parameters")
 
         proxy_kwargs = {"proxy": self.api.proxy_url} if self.api.proxy_url else {}
+        _raw_timeout = getattr(self.api, "_http_timeout", None)
+        _timeout = _raw_timeout if _raw_timeout is not None else httpx.Timeout(connect=10, read=300, write=30, pool=10)
+        if not isinstance(_timeout, httpx.Timeout):
+            _timeout = httpx.Timeout(_timeout)
         with httpx.stream(
             "GET",
             self.url,
             headers=headers,
             params=parameters,
             verify=self.api.verify_ssl,
-            timeout=httpx.Timeout(connect=10, read=300, write=30, pool=10),
+            timeout=_timeout,
             **proxy_kwargs,
         ) as response:
             # set the status already

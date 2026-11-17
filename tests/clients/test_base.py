@@ -367,3 +367,48 @@ class TestRateLimiterMethods:
         rl = RateLimiter()
         rl.limits["p"] = {"interval": timedelta(seconds=1)}
         assert rl.has_limits() is True
+
+
+class TestMaxWait:
+    """max_wait= validation on BaseClient."""
+
+    def test_max_wait_negative_raises(self, auth):
+        with pytest.raises(ValueError, match="max_wait"):
+            BaseClient(auth, max_wait=-1)
+
+    def test_max_wait_zero_accepted(self, auth):
+        c = BaseClient(auth, max_wait=0)
+        assert c._max_wait == 0
+
+    def test_max_wait_stored(self, auth):
+        c = BaseClient(auth, max_wait=60)
+        assert c._max_wait == 60
+
+    def test_max_wait_default_is_none(self, auth):
+        c = BaseClient(auth)
+        assert c._max_wait is None
+
+
+class TestTimeoutParam:
+    """timeout= ctor param is stored and not silently forwarded as a query param."""
+
+    def test_timeout_stored_as_http_timeout(self, auth):
+        """A float timeout is stored on _http_timeout."""
+        c = BaseClient(auth, timeout=5.0)
+        assert c._http_timeout == 5.0
+
+    def test_timeout_default_is_none(self, auth):
+        """Default timeout is None (falls back to hardcoded Timeout in _make_request)."""
+        c = BaseClient(auth)
+        assert c._http_timeout is None
+
+    def test_timeout_does_not_appear_in_default_parameters(self, auth):
+        """timeout= must not bleed into _default_parameters / query params."""
+        c = BaseClient(auth, timeout=10)
+        assert "timeout" not in c._default_parameters
+
+    def test_timeout_httpx_object_stored(self, auth):
+        """An httpx.Timeout object is accepted and stored directly."""
+        t = httpx.Timeout(connect=5, read=30, write=10, pool=5)
+        c = BaseClient(auth, timeout=t)
+        assert c._http_timeout is t

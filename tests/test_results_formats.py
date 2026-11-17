@@ -29,6 +29,8 @@ def _make_mock_api():
     mock_api.extra_request_params = {}
     mock_api.header_authentication = False
     mock_api.limits = {}
+    mock_api._http_timeout = None
+    mock_api._max_wait = None
     return mock_api
 
 
