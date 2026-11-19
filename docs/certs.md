@@ -331,9 +331,3 @@ Extra arguments (domain filter, time window, pagination) are passed through:
 domaintools certificates_events --hostname example.com --start-time 2025-01-01 --end-time 2025-06-30
 domaintools certificates_events --ip 93.184.216.34 --domain example.com --limit 100 --cursor <token>
 ```
-
----
-
-## What is not yet available
-
-`certificates_schema` returns the full field catalog for the Certificate API. It is not included in this release because the endpoint spec is not yet finalized. It will ship when the Certs API reaches general availability.
