@@ -40,7 +40,11 @@ class DTAuth:
         Path is normalized to a leading '/' before signing (v2 parity).
         """
         if self.username is None:
-            raise ValueError("username is required for HMAC authentication")
+            raise ValueError(
+                "username is required for HMAC authentication. "
+                "Provide a username via DTAuth(username, key), or pass "
+                "auth_mode=AuthMode.HEADER to the client constructor to use header authentication instead."
+            )
         sign_path = path if path.startswith("/") else f"/{path}"
         params_copy = dict(params)
         params_copy["api_username"] = self.username

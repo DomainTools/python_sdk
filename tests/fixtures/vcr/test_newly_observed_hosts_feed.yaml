@@ -1053,4 +1053,62 @@ interactions:
     status:
       code: 200
       message: OK
+- request:
+    body: ''
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - identity
+      connection:
+      - keep-alive
+      host:
+      - api.domaintools.com
+      user-agent:
+      - python-httpx/0.28.1
+    method: GET
+    uri: https://api.domaintools.com/v1/feed/noh/?after=-60&app_name=python_wrapper&app_version=3.0.0&top=5
+  response:
+    body:
+      string: '{"timestamp":"2026-11-12T15:16:54Z","domain":"22-33-44-55.wildcard.999euro.it"}
+
+        {"timestamp":"2026-11-12T15:16:54Z","domain":"pmre2ir2ejie6u2ueiwceubchirhk43fojzvyl3wobxcelbciirduitun5vwk3r.5ge4tonjzg43deztpozlw2nsqgfcxowlsnmzg22srkazgou2kgu2wgsrrnvtto4.2skvrfcqktlfygmqlfk43u4rdok5awkvzsnarh2.wlyfa5as.q.rpc.debugly.blog"}
+
+        {"timestamp":"2026-11-12T15:16:54Z","domain":"22-33-44-55.wildcard.adultmoviespost.com"}
+
+        {"timestamp":"2026-11-12T15:16:54Z","domain":"22-33-44-55.wildcard.adventuresguide.com"}
+
+        {"timestamp":"2026-11-12T15:16:54Z","domain":"22-33-44-55.wildcard.adverts.it"}
+
+        '
+    headers:
+      cache-control:
+      - no-store, no-cache, must-revalidate
+      content-length:
+      - '582'
+      content-security-policy:
+      - 'default-src * data: blob: ''unsafe-eval'' ''unsafe-inline'''
+      content-type:
+      - application/x-ndjson
+      date:
+      - Thu, 12 Nov 2026 15:16:54 GMT
+      expires:
+      - Thu, 19 Nov 1981 08:52:00 GMT
+      pragma:
+      - no-cache
+      set-cookie:
+      - dtsession=5rrprsvlidrb8ul6urmgt0gmclb3ubjse59qfjr7u3aoiuoear2luhtn2br7nalb2brdtbqu0bf2biolf0moj0fd4941v0if8rana6n;
+        expires=Sat, 12-Dec-2026 15:16:54 GMT; Max-Age=2592000; path=/; SameSite=Lax;
+        domain=.domaintools.com; secure; HttpOnly
+      - 0566fae076d9b6615cd8f47a9e9500f2=b391326518eab0c8cc32e418619f1d73; path=/;
+        HttpOnly
+      strict-transport-security:
+      - max-age=31536000; includeSubDomains
+      x-request-id:
+      - 3a355489-2069-4713-a22f-3cd07f0cd552
+      x-time:
+      - '64383'
+    status:
+      code: 200
+      message: OK
 version: 1

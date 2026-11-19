@@ -21,15 +21,15 @@ def client(auth):
 
 
 class TestDomainsAPIAuthMode:
-    """DomainsAPI defaults to HMAC auth."""
+    """DomainsAPI defaults to HEADER auth."""
 
     def test_default_auth_mode(self, auth):
-        """DomainsAPI uses HMAC auth mode by default."""
+        """DomainsAPI uses HEADER auth mode by default."""
         c = DomainsAPI(auth)
-        assert c.auth_mode == AuthMode.HMAC
+        assert c.auth_mode == AuthMode.HEADER
 
     def test_auth_mode_override(self, auth):
-        """auth_mode constructor arg overrides the default HMAC mode."""
+        """auth_mode constructor arg overrides the default HEADER mode."""
         c = DomainsAPI(auth, auth_mode=AuthMode.PLAIN_KEY)
         assert c.auth_mode == AuthMode.PLAIN_KEY
 
@@ -248,6 +248,70 @@ class TestDomainsPagination:
             items_path=("components",),
             domain="example.com",
         )
+
+
+class TestDomainsInputValidation:
+    """Bad domain inputs are rejected with ValueError before any URL is built."""
+
+    def test_whois_rejects_traversal(self, client):
+        with pytest.raises(ValueError, match="path separator"):
+            client.whois("../admin")
+
+    def test_whois_rejects_url_scheme(self, client):
+        with pytest.raises(ValueError, match="URL"):
+            client.whois("https://example.com")
+
+    def test_whois_rejects_query_string(self, client):
+        with pytest.raises(ValueError, match="URL structural"):
+            client.whois("example.com?foo=bar")
+
+    def test_whois_rejects_fragment(self, client):
+        with pytest.raises(ValueError, match="URL structural"):
+            client.whois("example.com#section")
+
+    def test_whois_rejects_userinfo(self, client):
+        with pytest.raises(ValueError, match="URL structural"):
+            client.whois("user@example.com")
+
+    def test_domain_profile_rejects_traversal(self, client):
+        with pytest.raises(ValueError, match="path separator"):
+            client.domain_profile("../admin")
+
+    def test_whois_history_rejects_traversal(self, client):
+        with pytest.raises(ValueError, match="path separator"):
+            client.whois_history("../../secret")
+
+    def test_hosting_history_rejects_traversal(self, client):
+        with pytest.raises(ValueError, match="path separator"):
+            client.hosting_history("../evil")
+
+    def test_parsed_whois_rejects_traversal(self, client):
+        with pytest.raises(ValueError, match="path separator"):
+            client.parsed_whois("../evil")
+
+    def test_parsed_domain_rdap_rejects_traversal(self, client):
+        with pytest.raises(ValueError, match="path separator"):
+            client.parsed_domain_rdap("../evil")
+
+    def test_reverse_ip_rejects_traversal(self, client):
+        with pytest.raises(ValueError, match="path separator"):
+            client.reverse_ip(domain="../evil")
+
+    def test_reverse_name_server_rejects_traversal(self, client):
+        with pytest.raises(ValueError, match="path separator"):
+            client.reverse_name_server("../evil")
+
+    def test_normal_domain_accepted(self, client):
+        """Standard domain names pass through validation and are encoded correctly."""
+        client.whois("example.com")
+        args = client._results.call_args[0]
+        assert args[1] == "/v1/example.com/whois"
+
+    def test_ip_address_accepted(self, client):
+        """Bare IP addresses are valid inputs and pass through unchanged."""
+        client.whois("1.2.3.4")
+        args = client._results.call_args[0]
+        assert args[1] == "/v1/1.2.3.4/whois"
 
 
 class TestParsedResultsRouting:

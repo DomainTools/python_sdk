@@ -4,6 +4,7 @@ Additionally, defines any custom result objects that may be used to enable more 
 """
 
 import logging
+import time
 from itertools import zip_longest, chain
 from typing import Generator
 
@@ -218,19 +219,29 @@ class FeedsResults(Results):
         Creates and manages the httpx stream request, yielding data line by line.
         This is the core generator that communicates with the DT frontend API server.
         """
+        wait_for = self._wait_time()
+        if wait_for > 0:
+            log.info("Sleeping for [%s] prior to requesting [%s].", wait_for, self.product)
+            time.sleep(wait_for)
+
         session_info = self._get_session_params_and_headers()
         headers = session_info.get("headers")
         headers["Accept-Encoding"] = "identity"
         parameters = session_info.get("parameters")
 
+        proxy_kwargs = {"proxy": self.api.proxy_url} if self.api.proxy_url else {}
+        _raw_timeout = getattr(self.api, "_http_timeout", None)
+        _timeout = _raw_timeout if _raw_timeout is not None else httpx.Timeout(connect=10, read=300, write=30, pool=10)
+        if not isinstance(_timeout, httpx.Timeout):
+            _timeout = httpx.Timeout(_timeout)
         with httpx.stream(
             "GET",
             self.url,
             headers=headers,
             params=parameters,
             verify=self.api.verify_ssl,
-            proxy=self.api.proxy_url,
-            timeout=None,
+            timeout=_timeout,
+            **proxy_kwargs,
         ) as response:
             # set the status already
             error_text = ""
@@ -259,6 +270,9 @@ class FeedsResults(Results):
                 # but the required data asked is more than the maximum (1 hour of data)
                 break
         self._status = None
+
+    def __iter__(self) -> Generator:
+        yield from self.response()
 
     def __str__(self):
         return f"{self.__class__.__name__} - {self.product}"

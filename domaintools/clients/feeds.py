@@ -8,6 +8,9 @@ from domaintools.utils import validate_feeds_parameters
 class FeedsAPI(BaseClient):
     DEFAULT_AUTH_MODE = AuthMode.HEADER
 
+    def __init__(self, auth, *, rate_limit: bool = False, **kwargs):
+        super().__init__(auth, rate_limit=rate_limit, **kwargs)
+
     def nod(self, **kwargs) -> FeedsResults:
         """Returns back list of the newly observed domains feed."""
         validate_feeds_parameters(kwargs)
@@ -130,7 +133,7 @@ class FeedsAPI(BaseClient):
             **kwargs,
         )
 
-    def realtime_domain_risk(self, **kwargs) -> FeedsResults:
+    def domainrisk(self, **kwargs) -> FeedsResults:
         """Returns back list of the realtime domain risk feed."""
         validate_feeds_parameters(kwargs)
         endpoint = kwargs.pop("endpoint", Endpoint.FEED.value)
@@ -156,6 +159,16 @@ class FeedsAPI(BaseClient):
             cls=FeedsResults,
             **kwargs,
         )
+
+    def realtime_domain_risk(self, **kwargs) -> FeedsResults:
+        """Deprecated. Use domainrisk() instead. Will be removed in the next major version."""
+        import warnings
+        warnings.warn(
+            "realtime_domain_risk() is deprecated; use domainrisk() instead.",
+            DeprecationWarning,
+            stacklevel=2,
+        )
+        return self.domainrisk(**kwargs)
 
     def domainhotlist(self, **kwargs) -> FeedsResults:
         """Returns back list of domain hotlist feed."""

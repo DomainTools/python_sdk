@@ -1,5 +1,6 @@
 """Unit tests for Results format behavior (xml/html raw strings)"""
 
+import httpx
 import pytest
 from unittest.mock import MagicMock, patch
 from collections import OrderedDict
@@ -28,6 +29,8 @@ def _make_mock_api():
     mock_api.extra_request_params = {}
     mock_api.header_authentication = False
     mock_api.limits = {}
+    mock_api._http_timeout = None
+    mock_api._max_wait = None
     return mock_api
 
 
@@ -515,7 +518,7 @@ def test_feeds_sets_identity_encoding_and_api_key_header():
         assert headers["Accept-Encoding"] == "identity"
         assert headers["X-Api-Key"] == "k"
         assert stream.call_args[0] == ("GET", "u")
-        assert stream.call_args[1]["timeout"] is None
+        assert stream.call_args[1]["timeout"] == httpx.Timeout(connect=10, read=300, write=30, pool=10)
 
 
 def test_feeds_csv_sets_accept_and_int_headers_param():

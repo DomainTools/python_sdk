@@ -675,4 +675,62 @@ interactions:
     status:
       code: 200
       message: OK
+- request:
+    body: ''
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - identity
+      connection:
+      - keep-alive
+      host:
+      - api.domaintools.com
+      user-agent:
+      - python-httpx/0.28.1
+    method: GET
+    uri: https://api.domaintools.com/v1/feed/domainhotlist/?after=-60&app_name=python_wrapper&app_version=3.0.0&top=5
+  response:
+    body:
+      string: '{"timestamp":"2026-11-12T15:16:06Z","domain":"accruewelldata.space","phishing_risk":99,"malware_risk":99,"spam_risk":99,"proximity_risk":100,"overall_risk":100,"expires":"2026-11-13T15:12:10Z"}
+
+        {"timestamp":"2026-11-12T15:16:18Z","domain":"copen-ai.vip","phishing_risk":99,"malware_risk":99,"spam_risk":99,"proximity_risk":100,"overall_risk":100,"expires":"2026-11-12T18:53:00Z"}
+
+        {"timestamp":"2026-11-12T15:15:59Z","domain":"yqrlfk4557.top","phishing_risk":99,"malware_risk":99,"spam_risk":99,"proximity_risk":100,"overall_risk":100,"expires":"2026-11-13T04:29:58Z"}
+
+        {"timestamp":"2026-11-12T15:16:07Z","domain":"567825.my","phishing_risk":99,"malware_risk":99,"spam_risk":99,"proximity_risk":100,"overall_risk":100,"expires":"2026-11-13T15:12:10Z"}
+
+        {"timestamp":"2026-11-12T15:16:56Z","domain":"rp1wgyrqtp.top","phishing_risk":99,"malware_risk":99,"spam_risk":99,"proximity_risk":100,"overall_risk":100,"expires":"2026-11-12T19:55:01Z"}
+
+        '
+    headers:
+      cache-control:
+      - no-store, no-cache, must-revalidate
+      content-length:
+      - '939'
+      content-security-policy:
+      - 'default-src * data: blob: ''unsafe-eval'' ''unsafe-inline'''
+      content-type:
+      - application/x-ndjson
+      date:
+      - Thu, 12 Nov 2026 15:16:58 GMT
+      expires:
+      - Thu, 19 Nov 1981 08:52:00 GMT
+      pragma:
+      - no-cache
+      set-cookie:
+      - dtsession=7ttu8qbhhs3vmg9f8kvvb1bpamdjjv526q7ertamlr9s0uklg4661b5gosqgb79hlqtfgkogq41p0s5pra5l5si8nbc8b8udrk25e1p;
+        expires=Sat, 12-Dec-2026 15:16:58 GMT; Max-Age=2592000; path=/; SameSite=Lax;
+        domain=.domaintools.com; secure; HttpOnly
+      - 0566fae076d9b6615cd8f47a9e9500f2=8067ea2b7df2d623c7fde5ce4e27079a; path=/;
+        HttpOnly
+      strict-transport-security:
+      - max-age=31536000; includeSubDomains
+      x-request-id:
+      - 68a5b30e-3466-44dd-a710-e32283d258e3
+      x-time:
+      - '78644'
+    status:
+      code: 200
+      message: OK
 version: 1

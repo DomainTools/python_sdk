@@ -78,4 +78,4 @@ __pycache__
 # Testing folders
 proxyTest/
 mitmproxy-ca.pem
-.claude/plans/
+sample_*

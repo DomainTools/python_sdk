@@ -2,12 +2,12 @@
 
 The Certificate API provides access to DomainTools' certificate transparency data. It exposes two endpoints:
 
-- **`certificates_search`** — search for certificates using a CertsQL query
-- **`certificates_events`** — retrieve certificate discovery events by hostname, IP address, or SHA-256 fingerprint
+- **`certificates_search`**: search for certificates using a CertsQL query
+- **`certificates_events`**: retrieve certificate discovery events by hostname, IP address, or SHA-256 fingerprint
 
 Both methods are available three ways: directly on `CertsAPI`, on the `api.certs` sub-client, and as top-level delegates on the umbrella `API` object.
 
-**Standalone — import `CertsAPI` directly** (no umbrella needed):
+**Standalone import** (no umbrella needed, import `CertsAPI` directly):
 
 ```python
 import os
@@ -84,9 +84,9 @@ Searches certificates using a CertsQL query. Sends a JSON POST body to `/v1/cert
 | `sort` | `str` or `list[dict]` | No | Sort specification. See below. |
 | `limit` | `int` | No | Maximum number of results to return. |
 | `cursor` | `str` | No | Opaque pagination cursor from a previous response. |
-| `**kwargs` | — | No | Additional body parameters forwarded to the API as native JSON types. |
+| `**kwargs` | any | No | Additional body parameters forwarded to the API as native JSON types. |
 
-**`sort` format.** Pass a comma-separated string of `field` or `field:asc|desc` tokens — for example, `"not_before:desc,sha256"`. A list of dicts (`[{"field": "x", "order": "asc"}]`) is forwarded unchanged. Invalid order values raise `ValueError`.
+**`sort` format.** Pass a comma-separated string of `field` or `field:asc|desc` tokens. For example: `"validity_not_before:desc,sha256"`. A list of dicts (`[{"field": "x", "order": "asc"}]`) is forwarded unchanged. Invalid order values raise `ValueError`.
 
 **Raises `ValueError`** if `query_string` is empty, not a string, or does not begin with `# CertsQL-1.0`.
 
@@ -124,7 +124,7 @@ CertsQL is a keyword-based query language. Every query must begin with the `# Ce
 
 **Syntax:** `field operator value`
 
-CertsQL uses named operators — not `=`. The following operators are available:
+CertsQL uses named operators (not `=`). The following operators are available:
 
 | Family | Operators |
 |---|---|
@@ -226,7 +226,7 @@ Exactly one of `sha256`, `hostname`, or `ip` must be provided. `ctl=True` requir
 | `hostname` | `str` | Conditional | Hostname to query events for. |
 | `ip` | `str` | Conditional | IP address to query events for. |
 | `ctl` | `bool` | No | Route to the CTL sub-endpoint. Requires `sha256`. Default `False`. |
-| `**kwargs` | — | No | Additional body parameters (see below). |
+| `**kwargs` | any | No | Additional body parameters (see below). |
 
 ### Optional kwargs per sub-endpoint
 
@@ -237,7 +237,7 @@ Exactly one of `sha256`, `hostname`, or `ip` must be provided. `ctl=True` requir
 | `sha256` | `domain`, `hostname`, `start_time`, `end_time`, `limit`, `cursor` |
 | `ctl` | `limit` only (no time window, no cursor) |
 
-`domain` is an optional filter for the `ip` and `sha256` sub-endpoints — it is not a primary routing input. Pass it via `**kwargs`.
+`domain` is an optional filter for the `ip` and `sha256` sub-endpoints. It is not a primary routing input, so pass it via `**kwargs`.
 
 The server default limit is 500 (range 1–10,000). The default time window for `hostname`, `ip`, and `sha256` sub-endpoints is the last 30 days.
 
@@ -277,17 +277,17 @@ domaintools certificates_search --query-string "# CertsQL-1.0\nfield operator va
 |---|---|
 | `-q`, `--query-string` | CertsQL query string (required) |
 | `--select` | Comma-separated field names to include |
-| `--sort` | Sort fields, e.g. `not_before:desc,sha256` |
+| `--sort` | Sort fields, e.g. `validity_not_before:desc,sha256` |
 | `--limit` | Maximum number of results (1–500) |
 | `--cursor` | Pagination cursor from a previous response |
 
 Shell quoting: the `# CertsQL-1.0` header must be followed by a real newline. Use `$'...'` quoting or pass a literal `\n` (the CLI normalizes a leading `\n` automatically):
 
 ```sh
-# $'...' quoting (recommended — the shell interprets \n as a newline)
+# $'...' quoting is recommended here because the shell interprets \n as a real newline
 domaintools certificates_search --query-string $'# CertsQL-1.0\nsubject_organization equals "Example Corp"'
 
-# Literal \n — the CLI converts this to a real newline before sending
+# Literal \n also works because the CLI converts it to a real newline before sending
 domaintools certificates_search --query-string "# CertsQL-1.0\nsubject_organization equals \"Example Corp\""
 ```
 
@@ -331,9 +331,3 @@ Extra arguments (domain filter, time window, pagination) are passed through:
 domaintools certificates_events --hostname example.com --start-time 2025-01-01 --end-time 2025-06-30
 domaintools certificates_events --ip 93.184.216.34 --domain example.com --limit 100 --cursor <token>
 ```
-
----
-
-## What is not yet available
-
-`certificates_schema` — returns the full field catalog for the Certificate API. It is not included in this release because the endpoint spec is not yet finalized. It will ship when the Certs API reaches general availability.

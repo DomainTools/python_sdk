@@ -192,6 +192,29 @@ def convert_str_to_dateobj(string_date: str, date_format: Optional[str] = "%Y-%m
     return datetime.strptime(string_date, date_format)
 
 
+def validate_domain_or_ip(value: str) -> str:
+    """Reject values that contain URL structural characters.
+
+    Accepts bare FQDNs (example.com) and IP addresses (1.2.3.4, ::1).
+    Raises ValueError for full URLs, path segments, query strings, or fragments.
+    """
+    if not value:
+        raise ValueError("domain/IP must not be empty.")
+    if "://" in value:
+        raise ValueError(
+            f"{value!r} looks like a URL — pass a bare domain or IP address without a scheme."
+        )
+    if "/" in value:
+        raise ValueError(
+            f"{value!r} contains a path separator — pass a bare domain or IP address."
+        )
+    if "?" in value or "#" in value or "@" in value:
+        raise ValueError(
+            f"{value!r} contains URL structural characters — pass a bare domain or IP address."
+        )
+    return value
+
+
 def validate_feeds_parameters(params):
     endpoint = params.get("endpoint")
 

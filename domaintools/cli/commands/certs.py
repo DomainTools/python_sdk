@@ -10,6 +10,20 @@ from domaintools.cli.utils import (
 from domaintools.cli import constants as c
 
 
+def _validate_certs_search_format(value: str) -> str:
+    VALID = ("json", "list", "table")
+    if value not in VALID:
+        raise typer.BadParameter(f"{value} is not in available formats: {VALID}")
+    return value
+
+
+def _validate_certs_events_format(value: str) -> str:
+    VALID = ("json", "list")
+    if value not in VALID:
+        raise typer.BadParameter(f"{value} is not in available formats: {VALID}")
+    return value
+
+
 def _coerce_bool_args(d: dict) -> dict:
     """Convert 'true'/'false' string values (case-insensitive) to Python bool."""
     result = {}
@@ -40,7 +54,7 @@ def certificates_search(
         None, "--select", help="Comma-separated field names to include in the response."
     ),
     sort: str = typer.Option(
-        None, "--sort", help="Sort fields, e.g. 'not_before:desc,sha256'. Forwarded raw to the SDK."
+        None, "--sort", help="Sort fields, e.g. 'validity_not_before:desc,sha256'. Forwarded raw to the SDK."
     ),
     limit: int = typer.Option(None, "--limit", help="Maximum number of results to return (1-500)."),
     cursor: str = typer.Option(None, "--cursor", help="Opaque pagination cursor from a previous response."),
@@ -62,8 +76,8 @@ def certificates_search(
         "json",
         "-f",
         "--format",
-        help="Output format in {'list', 'json', 'xml', 'html'}",
-        callback=DTCLICommand.validate_format_input,
+        help="Output format in {'json', 'list', 'table'}",
+        callback=_validate_certs_search_format,
     ),
     out_file: typer.FileTextWrite = typer.Option(
         sys.stdout, "-o", "--out-file", help="Output file (defaults to stdout)"
@@ -120,8 +134,8 @@ def certificates_events(
         "json",
         "-f",
         "--format",
-        help="Output format in {'list', 'json', 'xml', 'html'}",
-        callback=DTCLICommand.validate_format_input,
+        help="Output format in {'json', 'list'}",
+        callback=_validate_certs_events_format,
     ),
     out_file: typer.FileTextWrite = typer.Option(
         sys.stdout, "-o", "--out-file", help="Output file (defaults to stdout)"

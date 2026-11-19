@@ -1,10 +1,10 @@
-from domaintools.auth.dt_auth import AuthMode
+from urllib.parse import quote
+
 from domaintools.clients.base import BaseClient
+from domaintools.utils import validate_domain_or_ip
 
 
 class IpsAPI(BaseClient):
-    DEFAULT_AUTH_MODE = AuthMode.HMAC
-
     def ip_monitor(self, query, days_back=0, page=1, **kwargs):
         """Pass in the IP Address you wish to query ( i.e. 199.30.228.112 )."""
         return self._results(
@@ -46,7 +46,7 @@ class IpsAPI(BaseClient):
 
     def host_domains(self, ip=None, limit=None, **kwargs):
         """Pass in an IP address."""
-        return self._results("reverse-ip", "/v1/{0}/host-domains".format(ip), limit=limit, **kwargs)
+        return self._results("reverse-ip", "/v1/{}/host-domains".format(quote(validate_domain_or_ip(str(ip)), safe="")), limit=limit, **kwargs)
 
     def reverse_ip_whois(
         self,

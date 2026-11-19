@@ -357,4 +357,61 @@ interactions:
     status:
       code: 200
       message: OK
+- request:
+    body: ''
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - gzip, deflate
+      connection:
+      - keep-alive
+      host:
+      - api.domaintools.com
+      user-agent:
+      - python-httpx/0.28.1
+    method: GET
+    uri: https://api.domaintools.com/v1/domain-history?app_name=python_wrapper&app_version=3.0.0&domain=chat.com&include_fields=registrar
+  response:
+    body:
+      string: !!binary |
+        H4sIAAAAAAAAA82UX0vDMBTFv0rJc1OStFm3vO1PEWHdZEYERUZss624NiPJFBn97qaTIaiMOUX6
+        mOSc5HfPvWQHtDQbVRkJ2A7kqhRFBRjIVsIGmSqBDzK1rSxgPd8pl4WxWthCVXOjtjpzJrAR2sh8
+        /rJShWnkK1EtpQHsfgdsUUpjRblxMoJIB2IESY+jHsMxo/TOyReFXOfu+HC3dnuPcqH0nudj1y2e
+        xXrbPJgK/ZSqqrBK+95llQWgrn0gFlbqo57y3XOw1P4XQApRBBHhuMtCyjD+PeBP+D7XdAQQdRgh
+        /59gekqCoesyRyFDiFHSxgRDiLocEbZnbGOCBBLKiaPrMdrKGXSAESeYkQ6L2jeDEcQY4oijuGkx
+        PbfFF2ok8vy1+QV9bzwe/l2CYTODJG5mMIpZeC7gJOEev5kkM284nV0F3mjQ926TQdq/5snsOhhO
+        0xOQv6myfqjrNwl4aDIXBgAA
+    headers:
+      access-control-allow-origin:
+      - '*'
+      cache-control:
+      - no-store, no-cache, must-revalidate
+      content-encoding:
+      - gzip
+      content-security-policy:
+      - 'default-src * data: blob: ''unsafe-eval'' ''unsafe-inline'''
+      content-type:
+      - application/json;charset=utf-8
+      date:
+      - Thu, 12 Nov 2026 15:16:13 GMT
+      expires:
+      - Thu, 19 Nov 1981 08:52:00 GMT
+      pragma:
+      - no-cache
+      set-cookie:
+      - dtsession=esvt5mvv93bgp1noecd1qusvb3ts92pf1fnfhpcv2cnut80oudu7p4gb9crh2dv2ot1fgolg9lr68lbbhbuom134iv1iuttpemiirf4;
+        expires=Sat, 12-Dec-2026 15:16:13 GMT; Max-Age=2592000; path=/; SameSite=Lax;
+        domain=.domaintools.com; secure; HttpOnly
+      strict-transport-security:
+      - max-age=31536000; includeSubDomains
+      transfer-encoding:
+      - chunked
+      vary:
+      - Accept-Encoding
+      x-time:
+      - '369761'
+    status:
+      code: 200
+      message: OK
 version: 1

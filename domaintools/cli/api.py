@@ -6,26 +6,29 @@ import _io
 
 from datetime import datetime
 from typing import Optional, Dict, Tuple
+import io
 from rich.progress import Progress, SpinnerColumn, TextColumn
+from rich.console import Console
+from rich.table import Table
 
 from domaintools.api import API
 from domaintools.constants import Endpoint, RTTF_PRODUCTS_LIST, OutputFormat
 from domaintools.results import FeedsResults
 from domaintools.cli.utils import get_file_extension
 from domaintools.exceptions import ServiceException
-from domaintools._version import current as version
+from importlib.metadata import version as _pkg_version
+
+_sdk_version = _pkg_version("domaintools_api")
 
 
 class DTCLICommand:
     API_SUCCESS_STATUS = 200
-    APP_PARTNER_NAME = f"python_wrapper_cli_{version}"
+    APP_PARTNER_NAME = f"python_wrapper_cli_{_sdk_version}"
 
     @staticmethod
     def print_api_version(value: bool):
         if value:
-            from domaintools._version import current as version
-
-            print("DomainTools CLI API Client {0}".format(version))
+            print("DomainTools CLI API Client {0}".format(_sdk_version))
             raise typer.Exit()
 
     @staticmethod
@@ -112,11 +115,62 @@ class DTCLICommand:
         return argument_dict
 
     @classmethod
+    def _render_cert_table(cls, response) -> str:
+        import shutil
+        from rich import box as rich_box
+
+        data = response.data()
+        hits = data.get("hits", [])
+        total = data.get("total", {})
+        count = total.get("value", len(hits))
+        relation = total.get("relation", "eq")
+        count_label = f"{count} (exact)" if relation == "eq" else f"at least {count}"
+
+        terminal_width = shutil.get_terminal_size(fallback=(160, 24)).columns
+        buf = io.StringIO()
+        console = Console(file=buf, highlight=False, width=terminal_width)
+
+        console.print(f"\nTotal matching records: [bold]{count_label}[/bold]")
+        console.print(f"Displaying hits 1 to {len(hits)}:\n")
+
+        # Detect available fields from first hit so --select queries only show
+        # columns that actually have data.
+        first = hits[0] if hits else {}
+        COLUMN_SPEC = [
+            # (header, field_keys, add_column_kwargs, extractor)
+            ("SHA-256",         ("sha256",),                               {"width": 20, "no_wrap": True},                              lambda h: (h.get("sha256") or "")[:16] + "..."),
+            ("Subject CN",      ("subject_common_name",),                  {"max_width": 55, "no_wrap": True, "overflow": "ellipsis"},   lambda h: h.get("subject_common_name") or ""),
+            ("Issuer Org / CN", ("issuer_organization", "issuer_common_name"), {"max_width": 28, "no_wrap": True, "overflow": "ellipsis"}, lambda h: h.get("issuer_organization") or h.get("issuer_common_name") or ""),
+            ("Expires",         ("validity_not_after",),                   {"width": 22, "no_wrap": True},                              lambda h: h.get("validity_not_after") or ""),
+            ("Self-Signed",     ("is_self_signed",),                       {"no_wrap": True},                                           lambda h: str(h.get("is_self_signed", "")).lower()),
+        ]
+        active = [(hdr, kw, fn) for hdr, keys, kw, fn in COLUMN_SPEC if any(k in first for k in keys)]
+
+        table = Table(
+            show_header=True,
+            header_style="bold",
+            box=rich_box.SIMPLE_HEAD,
+            pad_edge=False,
+            show_edge=False,
+        )
+        table.add_column("#", style="dim", width=4, no_wrap=True)
+        for hdr, kw, _ in active:
+            table.add_column(hdr, **kw)
+
+        for i, hit in enumerate(hits, 1):
+            table.add_row(str(i), *(fn(hit) for _, _, fn in active))
+
+        console.print(table)
+        return buf.getvalue()
+
+    @classmethod
     def _get_formatted_output(cls, cmd_name: str, response, out_format: str = "json"):
         if cmd_name in ("available_api_calls",):
             return "\n".join(response)
         if isinstance(response, FeedsResults):
             pass  # do nothing — streaming output handled in run()
+        elif cmd_name == "certificates_search" and out_format == "table":
+            return cls._render_cert_table(response)
         elif out_format not in ("json", "xml", "html", "list"):
             out_format = "json"  # download endpoint returns standard JSON
         return str(getattr(response, out_format) if out_format != "list" else response.as_list())
@@ -228,7 +282,7 @@ class DTCLICommand:
                 params = params | kwargs
 
                 response = dt_api_func(**params)
-                if not isinstance(response, FeedsResults):
+                if not isinstance(response, FeedsResults) and response_format not in ("json", "xml", "html", "list", "table"):
                     response_format = "json"
                 progress.update(
                     task_id,

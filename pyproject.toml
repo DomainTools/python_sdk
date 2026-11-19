@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools"]
+requires = ["setuptools>=61"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -14,14 +14,14 @@ requires-python = ">= 3.9"
 authors = [{ name = "DomainTools", email = "integrations@domaintools.com" }]
 description = "DomainTools Official Python API"
 readme = "README.md"
-license = { file = "LICENSE" }
+license = "MIT"
+license-files = ["LICENSE"]
 keywords = ["Python", "Python3"]
 classifiers = [
     "Development Status :: 5 - Production/Stable",
     "Intended Audience :: Developers",
     "Natural Language :: English",
     "Environment :: Console",
-    "License :: OSI Approved :: MIT License",
     "Programming Language :: Python",
     "Programming Language :: Python :: 3.9",
     "Programming Language :: Python :: 3.10",
@@ -31,7 +31,7 @@ classifiers = [
     "Topic :: Software Development :: Libraries",
     "Topic :: Utilities",
 ]
-dynamic = ["version"]
+version = "3.0.0"
 
 [project.urls]
 Homepage = "https://github.com/domaintools/python_api"
@@ -48,6 +48,7 @@ packages = [
     "domaintools",
     "domaintools.auth",
     "domaintools.clients",
+    "domaintools.specs",
     "domaintools.cli",
     "domaintools.cli.commands",
     "domaintools_async",
@@ -57,8 +58,6 @@ include-package-data = true
 [tool.setuptools.package-data]
 domaintools = ["specs/*.yaml"]
 
-[tool.setuptools.dynamic]
-version = { "file" = "VERSION" }
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

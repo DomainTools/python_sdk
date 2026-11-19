@@ -31,11 +31,11 @@ ESCALATION_METHODS = LIST_METHODS[1:]  # watched + ignored only
 
 
 class TestDetectAPIAuthMode:
-    """DetectAPI defaults to HMAC."""
+    """DetectAPI defaults to HEADER."""
 
     def test_default_auth_mode(self, auth):
-        """DetectAPI initializes with HMAC auth mode."""
-        assert DetectAPI(auth).auth_mode == AuthMode.HMAC
+        """DetectAPI initializes with HEADER auth mode."""
+        assert DetectAPI(auth).auth_mode == AuthMode.HEADER
 
 
 class TestIrisDetectMonitors:

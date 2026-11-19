@@ -41,10 +41,10 @@ class TestCertsAPIAuthMode:
 
 
 class TestCertsAPIPublicSurface:
-    """CertsAPI exposes exactly the two public endpoint methods."""
+    """CertsAPI exposes exactly the public endpoint methods."""
 
     def test_public_method_set(self, auth):
-        """Public method set is exactly {'certificates_search', 'certificates_events'}."""
+        """Public method set is exactly the three certificates_* endpoint methods."""
         import inspect
 
         c = CertsAPI(auth)
@@ -64,7 +64,7 @@ class TestCertsAPIPublicSurface:
                 "extra_request_params",
             )
         }
-        assert public_methods == {"certificates_search", "certificates_events"}
+        assert public_methods == {"certificates_search", "certificates_events", "certificates_search_schema"}
 
 
 class TestCertificatesSearch:
@@ -76,7 +76,7 @@ class TestCertificatesSearch:
         """certificates_search calls _results with the search URL and items_path=('hits',)."""
         client.certificates_search(self.VALID_QUERY)
         client._results.assert_called_once_with(
-            "certificates-search",
+            "certificate-search",
             "/v1/certificates/search",
             items_path=("hits",),
             response_path=(),
@@ -100,11 +100,11 @@ class TestCertificatesSearch:
         assert kwargs["json_body"]["select"] == ["a", "b", "c"]
 
     def test_sort_string_parsed(self, client):
-        """sort='not_before:DESC,sha256' is parsed into list-of-dicts with lowercased order."""
-        client.certificates_search(self.VALID_QUERY, sort="not_before:DESC,sha256")
+        """sort='validity_not_before:DESC,sha256' is parsed into list-of-dicts with lowercased order."""
+        client.certificates_search(self.VALID_QUERY, sort="validity_not_before:DESC,sha256")
         _, kwargs = client._results.call_args
         assert kwargs["json_body"]["sort"] == [
-            {"field": "not_before", "order": "desc"},
+            {"field": "validity_not_before", "order": "desc"},
             {"field": "sha256"},
         ]
 
@@ -166,7 +166,7 @@ class TestCertificatesEvents:
         """hostname and ip route to the correct sub-endpoint URL with events items_path."""
         client.certificates_events(**{field: "v"})
         client._results.assert_called_once_with(
-            "certificates-events",
+            "certificate-events",
             f"/v1/certificates/events/{field}",
             items_path=("events",),
             response_path=(),
@@ -177,7 +177,7 @@ class TestCertificatesEvents:
         """sha256 routes to /sha256 with active_events items_path (not events)."""
         client.certificates_events(sha256="v")
         client._results.assert_called_once_with(
-            "certificates-events",
+            "certificate-events",
             "/v1/certificates/events/sha256",
             items_path=("active_events",),
             response_path=(),
@@ -188,7 +188,7 @@ class TestCertificatesEvents:
         """ctl=True + sha256 routes to /ctl with ctl_events items_path; no ctl key in body."""
         client.certificates_events(ctl=True, sha256="abc")
         client._results.assert_called_once_with(
-            "certificates-events",
+            "certificate-events",
             "/v1/certificates/events/ctl",
             items_path=("ctl_events",),
             response_path=(),
@@ -216,20 +216,42 @@ class TestCertificatesEvents:
             client.certificates_events()
 
     @pytest.mark.parametrize(
-        "kwargs",
+        "kwargs,expected_url",
         [
-            {"sha256": "s", "hostname": "h"},
-            {"sha256": "s", "ip": "1"},
-            {"hostname": "h", "ip": "1"},
-            {"sha256": "s", "hostname": "h", "ip": "1"},
+            ({"ip": "1.2.3.4", "hostname": "foo.com"}, "/v1/certificates/events/ip"),
+            ({"ip": "1.2.3.4", "sha256": "abc"}, "/v1/certificates/events/ip"),
+            ({"sha256": "abc", "hostname": "foo.com"}, "/v1/certificates/events/sha256"),
+            ({"sha256": "abc", "hostname": "foo.com", "ip": "1.2.3.4"}, "/v1/certificates/events/ip"),
         ],
     )
-    def test_multiple_primary_inputs_raises(self, client, kwargs):
-        """More than one primary input raises ValueError listing all provided names."""
-        with pytest.raises(ValueError) as exc_info:
-            client.certificates_events(**kwargs)
-        for key in kwargs:
-            assert key in str(exc_info.value)
+    def test_multiple_inputs_routes_by_priority(self, client, kwargs, expected_url):
+        """Multiple primary inputs route by priority (ip > sha256 > hostname); no error is raised."""
+        client.certificates_events(**kwargs)
+        _, call_kwargs = client._results.call_args
+        assert call_kwargs["json_body"] is not None
+        positional_args = client._results.call_args[0]
+        assert positional_args[1] == expected_url
+
+    def test_events_ip_with_hostname_filter(self, client):
+        """ip+hostname routes to /events/ip; body contains both ip and hostname."""
+        client.certificates_events(ip="1.2.3.4", hostname="foo.com")
+        _, call_kwargs = client._results.call_args
+        assert client._results.call_args[0][1] == "/v1/certificates/events/ip"
+        assert call_kwargs["json_body"] == {"ip": "1.2.3.4", "hostname": "foo.com"}
+
+    def test_events_ip_with_sha256_filter(self, client):
+        """ip+sha256 routes to /events/ip; body contains both ip and sha256."""
+        client.certificates_events(ip="1.2.3.4", sha256="abc")
+        _, call_kwargs = client._results.call_args
+        assert client._results.call_args[0][1] == "/v1/certificates/events/ip"
+        assert call_kwargs["json_body"] == {"ip": "1.2.3.4", "sha256": "abc"}
+
+    def test_events_sha256_with_hostname_filter(self, client):
+        """sha256+hostname routes to /events/sha256; body contains both sha256 and hostname."""
+        client.certificates_events(sha256="abc", hostname="foo.com")
+        _, call_kwargs = client._results.call_args
+        assert client._results.call_args[0][1] == "/v1/certificates/events/sha256"
+        assert call_kwargs["json_body"] == {"sha256": "abc", "hostname": "foo.com"}
 
     def test_optional_kwargs_in_body(self, client):
         """Optional kwargs appear in the body; None values are omitted."""

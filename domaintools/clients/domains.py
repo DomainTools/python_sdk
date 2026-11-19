@@ -1,6 +1,8 @@
-from domaintools.auth.dt_auth import AuthMode
+from urllib.parse import quote
+
 from domaintools.clients.base import BaseClient
 from domaintools.results import GroupedIterable, ParsedDomainRdap, ParsedWhois, Reputation
+from domaintools.utils import validate_domain_or_ip
 
 
 def delimited(items, character="|"):
@@ -8,8 +10,6 @@ def delimited(items, character="|"):
 
 
 class DomainsAPI(BaseClient):
-    DEFAULT_AUTH_MODE = AuthMode.HMAC
-
     def brand_monitor(self, query, exclude=None, domain_status=None, days_back=None, **kwargs):
         """Pass in one or more terms as a list or separated by the pipe character ( | )"""
         if exclude is None:
@@ -27,7 +27,7 @@ class DomainsAPI(BaseClient):
 
     def domain_profile(self, query, **kwargs):
         """Returns a profile for the specified domain name"""
-        return self._results("domain-profile", "/v1/{0}".format(query))
+        return self._results("domain-profile", "/v1/{}".format(quote(validate_domain_or_ip(str(query)), safe="")))
 
     def domain_history(
         self,
@@ -97,7 +97,7 @@ class DomainsAPI(BaseClient):
         """Returns the hosting history from the given domain name"""
         return self._results(
             "hosting-history",
-            "/v1/{0}/hosting-history".format(query),
+            "/v1/{}/hosting-history".format(quote(validate_domain_or_ip(str(query)), safe="")),
             cls=GroupedIterable,
             **kwargs,
         )
@@ -118,7 +118,7 @@ class DomainsAPI(BaseClient):
         """Pass in a domain name"""
         return self._results(
             "parsed-whois",
-            "/v1/{0}/whois/parsed".format(query),
+            "/v1/{}/whois/parsed".format(quote(validate_domain_or_ip(str(query)), safe="")),
             cls=ParsedWhois,
             **kwargs,
         )
@@ -127,7 +127,7 @@ class DomainsAPI(BaseClient):
         """Pass in a domain name to see the most recent Domain-RDAP registration record"""
         return self._results(
             "parsed-domain-rdap",
-            "/v1/{0}/rdap/parsed/".format(query),
+            "/v1/{}/rdap/parsed/".format(quote(validate_domain_or_ip(str(query)), safe="")),
             cls=ParsedDomainRdap,
             **kwargs,
         )
@@ -160,13 +160,13 @@ class DomainsAPI(BaseClient):
 
     def reverse_ip(self, domain=None, limit=None, **kwargs):
         """Pass in a domain name."""
-        return self._results("reverse-ip", "/v1/{0}/reverse-ip".format(domain), limit=limit, **kwargs)
+        return self._results("reverse-ip", "/v1/{}/reverse-ip".format(quote(validate_domain_or_ip(str(domain)), safe="")), limit=limit, **kwargs)
 
     def reverse_name_server(self, query, limit=None, **kwargs):
         """Pass in a domain name or a name server."""
         return self._results(
             "reverse-name-server",
-            "/v1/{0}/name-server-domains".format(query),
+            "/v1/{}/name-server-domains".format(quote(validate_domain_or_ip(str(query)), safe="")),
             items_path=("primary_domains",),
             limit=limit,
             **kwargs,
@@ -188,13 +188,13 @@ class DomainsAPI(BaseClient):
 
     def whois(self, query, **kwargs):
         """Pass in a domain name or an IP address to perform a whois lookup."""
-        return self._results("whois", "/v1/{0}/whois".format(query), **kwargs)
+        return self._results("whois", "/v1/{}/whois".format(quote(validate_domain_or_ip(str(query)), safe="")), **kwargs)
 
     def whois_history(self, query, mode=None, sort=None, offset=None, limit=None, **kwargs):
         """Pass in a domain name."""
         return self._results(
             "whois-history",
-            "/v1/{0}/whois/history".format(query),
+            "/v1/{}/whois/history".format(quote(validate_domain_or_ip(str(query)), safe="")),
             mode=mode,
             sort=sort,
             offset=offset,

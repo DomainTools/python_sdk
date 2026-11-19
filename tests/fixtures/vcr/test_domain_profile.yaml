@@ -1198,4 +1198,65 @@ interactions:
     status:
       code: 200
       message: OK
+- request:
+    body: ''
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - gzip, deflate
+      connection:
+      - keep-alive
+      host:
+      - api.domaintools.com
+      user-agent:
+      - python-httpx/0.28.1
+    method: GET
+    uri: https://api.domaintools.com/v1/google.com?app_name=python_wrapper&app_version=3.0.0
+  response:
+    body:
+      string: !!binary |
+        H4sIAAAAAAAAA7WVUW/aMBDHvwryw16ahMQhpUGqpgpYVWmMinWVKkCRm3jEWmJnttlWIb77zkko
+        MAJ9GH0zd/j//9l3vqyQpKoQXFHUW8F6wZSWhGvzi5McomgyHNz0H4aD1qfxpHU/uXu86T8hCyUi
+        J4wr1Av8yyDwO10LFVIky1hHS5nBvlTrQvVm7Vlb0l9UKvo7FUw51T4tRKacWOSz9keSZdP59cbm
+        AmwuapsPXHAKObS2kKISVAwXKyKSJMAN5sjrYAcHnuMFruN5IYAJnVIZbfHCt8lYcYilKJFxCng/
+        rxdCLDJqwgZkc0maCW5wYkmJpolhCcOu7Ya2FwAG/VMwYIQwdvFVGe5AeFkk9b+x64Um7BrojSgc
+        EI2I/DESnGkhW3c8diCtNNFLZdSmKM4Y5XpAM6rpvRQpe2ZG0KoTD1A+9Z3KhtS30nsvUd1qg1iV
+        aBSrUgdic7gb0zJRlTesq9eqoS9fPed2PL79PHT64xF6syS8oVN2SvKP3Nras8LntcInrPzzWvkn
+        rDrntdqTW88tlEIHCvmyOwjK9waboH2UjkDYTAZkutssocTuKY7K7hBjk5m1U6E04wu7tm54bTsd
+        VbJsfTXLYXQRHjEevYCeqsjeF2d39mxpPBz6jUAYvzdQOVSrksVCJrC86uJL67Bo2HU92w1s1//P
+        Syodt0RH5mQ5sYUBU8BFm2pT4tNnBdMjgllCqlNUX6MoFkm9STOd1cvXxwDrnJod0/nxwxz53uxR
+        rv8Caa4oBgEHAAA=
+    headers:
+      access-control-allow-origin:
+      - '*'
+      cache-control:
+      - no-store, no-cache, must-revalidate
+      content-encoding:
+      - gzip
+      content-security-policy:
+      - 'default-src * data: blob: ''unsafe-eval'' ''unsafe-inline'''
+      content-type:
+      - application/json;charset=utf-8
+      date:
+      - Thu, 12 Nov 2026 15:16:12 GMT
+      expires:
+      - Thu, 19 Nov 1981 08:52:00 GMT
+      pragma:
+      - no-cache
+      set-cookie:
+      - dtsession=gpol6cnsh7ps62qsejpi05m1gbspsu15p12qut9196ealfnvfud6erpvgp3ekaju12hh0q5sqnr9gaocqs6fmf40lufrbd3n3cisbkt;
+        expires=Sat, 12-Dec-2026 15:16:12 GMT; Max-Age=2592000; path=/; SameSite=Lax;
+        domain=.domaintools.com; secure; HttpOnly
+      strict-transport-security:
+      - max-age=31536000; includeSubDomains
+      transfer-encoding:
+      - chunked
+      vary:
+      - Accept-Encoding
+      x-time:
+      - '105242'
+    status:
+      code: 200
+      message: OK
 version: 1

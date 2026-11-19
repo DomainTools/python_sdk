@@ -5,7 +5,7 @@
 All v2 flat method calls are unchanged. No rewrites required.
 
 ```python
-# v2 — still works in v3
+# v2: still works in v3
 api = API('my_user', 'my_key')
 api.iris_investigate(domain='example.com')
 api.nod(after='-60')
@@ -54,7 +54,7 @@ HEADER-authenticated endpoints (RTTF feeds) and do not have a username. Attempti
 or PLAIN_KEY authentication without a username raises a `ValueError`.
 
 ```python
-# Feeds-only — no username needed
+# Feeds-only setup, no username needed
 auth  = DTAuth(None, 'my_key')
 feeds = FeedsAPI(auth)
 for line in feeds.nod(after='-60').response():
@@ -63,21 +63,18 @@ for line in feeds.nod(after='-60').response():
 
 ---
 
----
-
 ## Breaking changes
 
-### `api.iris()` emits a deprecation warning
+### `api.iris()` has been removed
 
-Calling `api.iris()` emits a `DeprecationWarning` and returns nothing. Migrate to the
-preferred replacements.
+`api.iris()`, `api.iris.iris()`, and the `domaintools iris` CLI command no longer exist.
+Use `iris_investigate` or `iris_enrich` instead.
 
 ```python
-# DeprecationWarning: api.iris() is deprecated.
-# Use api.iris_investigate() or api.iris_enrich() instead.
+# Replace this
 api.iris(domain='example.com')
 
-# preferred replacements
+# With one of these
 api.iris_investigate(domain='example.com')
 api.iris_enrich('example.com')
 ```

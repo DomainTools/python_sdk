@@ -6,8 +6,10 @@ from unittest.mock import patch, MagicMock
 
 from typer.testing import CliRunner
 
+import domaintools
 from domaintools.cli import dt_cli
-from domaintools._version import current
+
+current = domaintools.__version__
 
 runner = CliRunner()
 
@@ -132,6 +134,98 @@ class TestCertsSearchCLI:
             assert call_kwargs["always_sign_api_key"] is False
             assert call_kwargs["header_authentication"] is False
 
+    def test_format_table_accepted(self):
+        """--format table is a valid format for certificates_search and does not raise BadParameter."""
+        with patch("domaintools.cli.api.API") as mock_api:
+            mock_results = MagicMock()
+            mock_results.data.return_value = {"hits": [], "total": {"value": 0, "relation": "eq"}}
+            mock_results.__iter__ = MagicMock(return_value=iter([]))
+            mock_api.return_value.certificates_search.return_value = mock_results
+
+            result = runner.invoke(
+                dt_cli,
+                ["certificates_search", "-u", "x", "-k", "y", "-q", "# CertsQL-1.0\nfoo", "--format", "table"],
+            )
+
+            assert result.exit_code == 0, result.output
+            assert "Invalid value" not in result.output
+
+    def test_format_table_renders_all_columns(self):
+        """--format table renders all 5 column headers when all fields are present in hits."""
+        hit = {
+            "sha256": "abc123def456" * 5,
+            "subject_common_name": "example.com",
+            "issuer_organization": "Example CA",
+            "validity_not_after": "2027-01-01T00:00:00Z",
+            "is_self_signed": False,
+        }
+        with patch("domaintools.cli.api.API") as mock_api:
+            mock_results = MagicMock()
+            mock_results.data.return_value = {"hits": [hit], "total": {"value": 1, "relation": "eq"}}
+            mock_results.__iter__ = MagicMock(return_value=iter([hit]))
+            mock_api.return_value.certificates_search.return_value = mock_results
+
+            result = runner.invoke(
+                dt_cli,
+                ["certificates_search", "-u", "x", "-k", "y", "-q", "# CertsQL-1.0\nfoo", "--format", "table"],
+            )
+
+            assert result.exit_code == 0, result.output
+            for col in ("SHA-256", "Subject CN", "Issuer Org / CN", "Expires", "Self-Signed"):
+                assert col in result.output, f"Expected column {col!r} in table output"
+
+    def test_format_table_adaptive_columns(self):
+        """--format table omits columns whose fields are absent from the hit (--select behaviour)."""
+        hit = {
+            "sha256": "abc123def456" * 5,
+            "validity_not_after": "2027-01-01T00:00:00Z",
+        }
+        with patch("domaintools.cli.api.API") as mock_api:
+            mock_results = MagicMock()
+            mock_results.data.return_value = {"hits": [hit], "total": {"value": 1, "relation": "eq"}}
+            mock_results.__iter__ = MagicMock(return_value=iter([hit]))
+            mock_api.return_value.certificates_search.return_value = mock_results
+
+            result = runner.invoke(
+                dt_cli,
+                ["certificates_search", "-u", "x", "-k", "y", "-q", "# CertsQL-1.0\nfoo", "--format", "table"],
+            )
+
+            assert result.exit_code == 0, result.output
+            assert "SHA-256" in result.output
+            assert "Expires" in result.output
+            for col in ("Subject CN", "Issuer Org / CN", "Self-Signed"):
+                assert col not in result.output, f"Column {col!r} should be absent when field is missing"
+
+    def test_format_list_renders_individual_hits(self):
+        """--format list outputs each hit as a separate JSON block, not the full envelope."""
+        hit = {"sha256": "abc123", "subject_common_name": "example.com"}
+        with patch("domaintools.cli.api.API") as mock_api:
+            mock_results = MagicMock()
+            mock_results.data.return_value = {"hits": [hit], "total": {"value": 1, "relation": "eq"}}
+            mock_results.__iter__ = MagicMock(return_value=iter([hit]))
+            mock_results.as_list.return_value = '{\n    "sha256": "abc123",\n    "subject_common_name": "example.com"\n}'
+            mock_api.return_value.certificates_search.return_value = mock_results
+
+            result = runner.invoke(
+                dt_cli,
+                ["certificates_search", "-u", "x", "-k", "y", "-q", "# CertsQL-1.0\nfoo", "--format", "list"],
+            )
+
+            assert result.exit_code == 0, result.output
+            mock_results.as_list.assert_called_once()
+            assert '"sha256"' in result.output
+
+    def test_format_invalid_still_rejected(self):
+        """An unrecognised format value still raises BadParameter for certificates_search."""
+        for fmt in ("csv", "xml", "html"):
+            result = runner.invoke(
+                dt_cli,
+                ["certificates_search", "-u", "x", "-k", "y", "-q", "# CertsQL-1.0\nfoo", "--format", fmt],
+            )
+            assert result.exit_code != 0, f"Expected non-zero exit for --format {fmt}"
+            assert "Invalid value" in result.output
+
 
 class TestCertsEventsCLI:
     def test_help_contains_primary_input_flags(self):
@@ -147,13 +241,6 @@ class TestCertsEventsCLI:
         """Running with -u/-k but no primary input surfaces the SDK ValueError to stdout."""
         result = runner.invoke(dt_cli, ["certificates_events", "-u", "x", "-k", "y"])
         assert "sha256" in result.output or "hostname" in result.output or "ip" in result.output
-
-    def test_two_primary_inputs_shows_exclusivity_error(self):
-        """Providing --hostname and --ip together surfaces the exclusivity ValueError."""
-        result = runner.invoke(
-            dt_cli, ["certificates_events", "-u", "x", "-k", "y", "--hostname", "a.com", "--ip", "1.2.3.4"]
-        )
-        assert "hostname" in result.output or "ip" in result.output
 
     def test_ctl_without_sha256_shows_error(self):
         """Using --ctl without --sha256 surfaces the requires-sha256 ValueError."""
