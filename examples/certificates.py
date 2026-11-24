@@ -17,7 +17,7 @@ client = CertsAPI(auth, rate_limit=False)
 
 # --- Certificate search ---
 # query_string must begin with '# CertsQL-1.0' on its own line.
-# CertsQL uses keyword operators (equals, contains, between, ...) — not '='.
+# CertsQL uses keyword operators (equals, contains, between, ...), not '='.
 query = "# CertsQL-1.0\nsubject_organization equals \"Example Corp\""
 results = client.certificates_search(query, limit=10)
 
@@ -64,21 +64,21 @@ for entry in ctl:
 
 # --- New operators (IDEV-2732) ---
 
-# 'within' — certificates expiring in the next 30 days
+# 'within': certificates expiring in the next 30 days
 print("\n=== Expiring within 30 days ===")
 expiring_query = '# CertsQL-1.0\nvalidity_not_after within "the next 30 days"'
 expiring = client.certificates_search(expiring_query, limit=5)
 for cert in expiring:
     print(cert.get("sha256"), cert.get("validity_not_after"))
 
-# 'contains_ip' — IP range subfield with new operator
+# 'contains_ip': IP range subfield with new operator
 print("\n=== IP range contains_ip ===")
 ip_query = '# CertsQL-1.0\nname_constraints.permitted_ip_ranges contains_ip "10.1.2.3"\nAND\nis_self_signed does_not_equal true'
 ip_results = client.certificates_search(ip_query, limit=5)
 for cert in ip_results:
     print(cert.get("sha256"))
 
-# Part field dot notation — email domain
+# Part field dot notation: email domain
 print("\n=== Email domain part field ===")
 email_query = '# CertsQL-1.0\nsubject_email_address.domain equals "example.com"'
 email_results = client.certificates_search(email_query, limit=5)

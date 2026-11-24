@@ -411,10 +411,10 @@ Shell quoting: the `# CertsQL-1.0` header must be followed by a real newline. Us
 # $'...' quoting (shell interprets \n as a real newline directly)
 domaintools certificates_search --query-string $'# CertsQL-1.0\nsubject_organization equals "Example Corp"'
 
-# Literal \n also works — CLI converts all occurrences before sending
+# Literal \n also works; CLI converts all occurrences before sending
 domaintools certificates_search --query-string "# CertsQL-1.0\nsubject_organization equals \"Example Corp\""
 
-# Multi-line query with AND — all literal \n are converted
+# Multi-line query with AND; all literal \n are converted
 domaintools certificates_search --query-string "# CertsQL-1.0\nsubject_organization equals \"Example Corp\"\nAND\nvalidity_not_after within \"the next 30 days\""
 ```
 

@@ -24,10 +24,10 @@ class CertsAPI(BaseClient):
                 '# CertsQL-1.0\nsha256 equals "abc123..."'
             )
 
-        ``select`` — a comma-separated string or list of field names to include in the
+        ``select``: a comma-separated string or list of field names to include in the
         response. String form: ``"sha256,validity_not_before"`` is split on ``,`` and stripped.
 
-        ``sort`` — a comma-separated string of ``field`` or ``field:asc|desc`` items, e.g.
+        ``sort``: a comma-separated string of ``field`` or ``field:asc|desc`` items, e.g.
         ``"validity_not_before:desc,sha256"``. A list of dicts (``[{"field": "x", "order": "asc"}]``)
         is forwarded unchanged. ``order`` must be ``asc`` or ``desc`` (case-insensitive);
         other values raise ``ValueError``. The server validates sort fields and raises
@@ -41,12 +41,12 @@ class CertsAPI(BaseClient):
 
         **Response fields** (all accessible via ``results["key"]`` or ``results.data()["key"]``):
 
-        - ``results["hits"]`` — list of matching certificate records (same as ``list(results)``).
-        - ``results["total"]["value"]`` — match count as an integer.
-        - ``results["total"]["relation"]`` — ``"eq"`` when the count is exact;
+        - ``results["hits"]``:list of matching certificate records (same as ``list(results)``).
+        - ``results["total"]["value"]``:match count as an integer.
+        - ``results["total"]["relation"]``:``"eq"`` when the count is exact;
           ``"gte"`` when there are at least 10,000 matches (server stops counting at 10,000).
           Always check ``relation`` before treating the count as exact.
-        - ``results["cursor"]`` — opaque continuation token, or ``None`` on the last page.
+        - ``results["cursor"]``:opaque continuation token, or ``None`` on the last page.
 
         Pagination is manual. Pass ``results["cursor"]`` back as ``cursor=`` with the same
         query and sort to retrieve the next page. Continue until ``cursor`` is ``None``.
@@ -149,7 +149,7 @@ class CertsAPI(BaseClient):
         - ctl sub-endpoint: ``limit`` only (no time window, no cursor)
 
         ``domain`` is an optional filter for the ``ip`` and ``sha256`` sub-endpoints,
-        not a primary input — pass it via ``**kwargs``.
+        not a primary input:pass it via ``**kwargs``.
 
         :param sha256: SHA-256 certificate fingerprint.
         :param hostname: Hostname to look up.
