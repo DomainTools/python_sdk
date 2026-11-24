@@ -138,11 +138,36 @@ class DTCLICommand:
         first = hits[0] if hits else {}
         COLUMN_SPEC = [
             # (header, field_keys, add_column_kwargs, extractor)
-            ("SHA-256",         ("sha256",),                               {"width": 20, "no_wrap": True},                              lambda h: (h.get("sha256") or "")[:16] + "..."),
-            ("Subject CN",      ("subject_common_name",),                  {"max_width": 55, "no_wrap": True, "overflow": "ellipsis"},   lambda h: h.get("subject_common_name") or ""),
-            ("Issuer Org / CN", ("issuer_organization", "issuer_common_name"), {"max_width": 28, "no_wrap": True, "overflow": "ellipsis"}, lambda h: h.get("issuer_organization") or h.get("issuer_common_name") or ""),
-            ("Expires",         ("validity_not_after",),                   {"width": 22, "no_wrap": True},                              lambda h: h.get("validity_not_after") or ""),
-            ("Self-Signed",     ("is_self_signed",),                       {"no_wrap": True},                                           lambda h: str(h.get("is_self_signed", "")).lower()),
+            (
+                "SHA-256",
+                ("sha256",),
+                {"width": 20, "no_wrap": True},
+                lambda h: (h.get("sha256") or "")[:16] + "...",
+            ),
+            (
+                "Subject CN",
+                ("subject_common_name",),
+                {"max_width": 55, "no_wrap": True, "overflow": "ellipsis"},
+                lambda h: h.get("subject_common_name") or "",
+            ),
+            (
+                "Issuer Org / CN",
+                ("issuer_organization", "issuer_common_name"),
+                {"max_width": 28, "no_wrap": True, "overflow": "ellipsis"},
+                lambda h: h.get("issuer_organization") or h.get("issuer_common_name") or "",
+            ),
+            (
+                "Expires",
+                ("validity_not_after",),
+                {"width": 22, "no_wrap": True},
+                lambda h: h.get("validity_not_after") or "",
+            ),
+            (
+                "Self-Signed",
+                ("is_self_signed",),
+                {"no_wrap": True},
+                lambda h: str(h.get("is_self_signed", "")).lower(),
+            ),
         ]
         active = [(hdr, kw, fn) for hdr, keys, kw, fn in COLUMN_SPEC if any(k in first for k in keys)]
 
@@ -282,7 +307,13 @@ class DTCLICommand:
                 params = params | kwargs
 
                 response = dt_api_func(**params)
-                if not isinstance(response, FeedsResults) and response_format not in ("json", "xml", "html", "list", "table"):
+                if not isinstance(response, FeedsResults) and response_format not in (
+                    "json",
+                    "xml",
+                    "html",
+                    "list",
+                    "table",
+                ):
                     response_format = "json"
                 progress.update(
                     task_id,
@@ -310,7 +341,10 @@ class DTCLICommand:
                 _reason = getattr(e, "reason", {})
                 # check data type first as some of the reasons is just plain text
                 if isinstance(_reason, dict):
-                    _reason = _reason.get("error", {}).get("message") or "Unknown Error occured."
+                    error = _reason.get("error", {})
+                    _reason = (
+                        error.get("message") if isinstance(error, dict) else error
+                    ) or "Unknown Error occured."
 
                 reason = typer.style(_reason, bg=typer.colors.RED)
 

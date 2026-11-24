@@ -124,6 +124,13 @@ CertsQL is a keyword-based query language. Every query must begin with the `# Ce
 
 **Syntax:** `field operator value`
 
+> **Breaking changes (IDEV-2732):** The Certificates API has been updated. Existing queries may need changes:
+> - **Sort validation is now enforced.** Sorting on an unsupported field raises `BadRequestException` (code `invalid_sort_field`). See the [Sorting](#sorting) section for the list of sortable fields.
+> - **`ip_range` subfields lose equality operators.** `name_constraints.permitted_ip_ranges` and `name_constraints.excluded_ip_ranges` no longer accept `equals`, `does_not_equal`, `in`, or `not_in`. Use `contains_ip` or `overlaps_range` instead.
+> - **At least one non-negated predicate is required.** A query composed entirely of negated predicates is rejected with code `expansive_query`. Add a positive predicate (for example `exists true`) alongside any negated one.
+> - **One predicate per line is required.** Two predicates on the same line are rejected with code `ored_inner_clause`. Previously they were silently OR'd.
+> - **DN exact matching.** `issuer_dn`, `subject_dn`, and `san_directory` now require exact RFC 4514 format (attribute types canonicalized to lowercase short names, attributes in canonical order). Result sets for these fields may shrink or change.
+
 CertsQL uses named operators (not `=`). The following operators are available:
 
 | Family | Operators |
@@ -135,12 +142,73 @@ CertsQL uses named operators (not `=`). The following operators are available:
 | Text substring | `contains`, `does_not_contain` (3–63 chars after normalization) |
 | Comparison | `greater_than`, `greater_than_or_equal`, `less_than`, `less_than_or_equal` |
 | Range (inclusive) | `between` (JSON array `[min, max]`) |
+| Relative date | `within` |
+| OID arc prefix | `arc_begins_with` |
+| IP range | `contains_ip`, `overlaps_range` |
+| Array element | `matches_element`, `does_not_match_element` |
+
+**New operators (IDEV-2732):**
+
+| Family | Operator | Fields | Operand | Example |
+|---|---|---|---|---|
+| Relative date | `within` | `validity_not_before`, `validity_not_after`, `signed_certificate_timestamp.timestamp` | `"the last N UNIT"` or `"the next N UNIT"` (units: `seconds`/`minutes`/`hours`/`days`/`weeks`/`months`/`years`, case-insensitive, singular or plural) | `validity_not_after within "the next 30 days"` |
+| OID arc | `arc_begins_with` | `extension_oids`, `certificate_policy.policy_oid` | Dotted-decimal OID prefix without leading zeros | `certificate_policy.policy_oid arc_begins_with "2.23.140"` |
+| IP range | `contains_ip` | `name_constraints.permitted_ip_ranges`, `name_constraints.excluded_ip_ranges` | One IP address (IPv4 or IPv6), without a prefix length | `name_constraints.permitted_ip_ranges contains_ip "10.1.2.3"` |
+| IP range | `overlaps_range` | Same | One range in CIDR notation | `name_constraints.permitted_ip_ranges overlaps_range "10.0.0.0/8"` |
+| Array element | `matches_element` | Multi-value fields: `san_dns`, `san_ip_v4`, `san_ip_v6`, `san_uri`, `san_upn`, `san_permanent_identifier`, `san_smtp_utf8_mailbox`, `san_xmpp_jid`, `subject_email_address`; nested-object arrays: `certificate_policy`, `signed_certificate_timestamp` | A block of AND-joined inner predicates | See examples below |
+| Array element | `does_not_match_element` | Same | Same | Negated; pair with a non-negated predicate |
+
+`matches_element` with a simple array field (use `value` as the inner field name):
+
+```
+# CertsQL-1.0
+san_dns matches_element (
+value begins_with "www."
+AND
+value ends_with ".example.com"
+)
+```
+
+`matches_element` with a nested-object array (use subfield names):
+
+```
+# CertsQL-1.0
+certificate_policy matches_element (
+policy_oid equals "2.23.140.1.2.1"
+AND
+cps_uris ends_with "/cps.pdf"
+)
+```
 
 Notes:
 - Boolean fields do not accept `in` / `not_in`.
 - Hash and keyword fields do not accept text operators.
-- Nested-object fields accept only `exists` / `does_not_exist`; query subfields using dotted names (e.g. `basic_constraints.is_ca`).
+- Nested-object fields accept only `exists` / `does_not_exist` (and `matches_element` / `does_not_match_element` for `certificate_policy` and `signed_certificate_timestamp`); query subfields using dotted names (e.g. `basic_constraints.is_ca`).
 - `*` is a literal character, not a wildcard.
+- `AND` is case-insensitive (`and`, `AND`, `And` all accepted). Enum values are normalized to lowercase; always pass lowercase enum strings.
+
+### New fields (IDEV-2732)
+
+**`ja4x`**: keyword type (byte-for-byte match, no normalization). Value is three 12-character hexadecimal hashes joined by underscores (e.g. `"000000000000_000000000000_000000000000"`). Accepts `equals`, `does_not_equal`, `in`, `not_in`, `exists`, `does_not_exist`.
+
+**Part fields**: use dot notation (`field_name.part`) and accept only `equals` and `does_not_equal`:
+
+| Part | Fields | Operand |
+|---|---|---|
+| `local_part` | `subject_email_address`, `san_upn`, `san_smtp_utf8_mailbox`, `name_constraints.permitted_email`, `name_constraints.excluded_email` | Local part only, without `@`; NFC-normalized, case-insensitive |
+| `domain` | Same email fields | Domain name; lowercase IDNA A-label, no trailing dot |
+| `scheme` | `san_uri` only | Bare scheme (e.g. `https` or `ldap`), without colon or path; lowercased |
+| `host` | `san_uri`, `certificate_policy.cps_uris`, `name_constraints.permitted_uri`, `name_constraints.excluded_uri` | Bare hostname; lowercase IDNA A-label, no trailing dot |
+
+Example: `subject_email_address.domain equals "example.com"`
+
+### Sorting
+
+Pass a sort specification via the `sort` parameter. Sortable fields:
+
+`sha256`, `validity_not_before`, `validity_not_after`, `validity_duration_days`, `public_key_bits`, `issuer_common_name`, `subject_common_name`, `issuer_organization`, `subject_organization`, `issuer_locality`, `subject_locality`, `issuer_state_or_province`, `subject_state_or_province`
+
+Sorting on any other field raises `BadRequestException` (code `invalid_sort_field`; the error message lists the sortable fields). Use `certificates_search_schema()` for the authoritative list.
 
 ### Example queries
 
@@ -179,6 +247,47 @@ Find certificates whose subject CN ends with a specific suffix:
 subject_common_name ends_with ".example.com"
 ```
 
+Find certificates expiring within the next 30 days:
+
+```
+# CertsQL-1.0
+validity_not_after within "the next 30 days"
+```
+
+Find certificates whose SAN DNS names all begin with `www.` and end with `.example.com`:
+
+```
+# CertsQL-1.0
+san_dns matches_element (
+value begins_with "www."
+AND
+value ends_with ".example.com"
+)
+```
+
+Find certificates whose subject email address domain is `example.com`:
+
+```
+# CertsQL-1.0
+subject_email_address.domain equals "example.com"
+```
+
+Find certificates by JA4X fingerprint:
+
+```
+# CertsQL-1.0
+ja4x equals "000000000000_000000000000_000000000000"
+```
+
+Find IP ranges that contain a specific IP (negation paired with a positive predicate):
+
+```
+# CertsQL-1.0
+name_constraints.permitted_ip_ranges contains_ip "10.1.2.3"
+AND
+is_self_signed does_not_equal true
+```
+
 ### Query limits
 
 | Limit | Maximum |
@@ -188,6 +297,21 @@ subject_common_name ends_with ".example.com"
 | Predicate lines across the query | 1,024 |
 | `query_string` size | 65,536 bytes |
 | Values in one `in` or `not_in` array | 1,000 |
+
+---
+
+## `certificates_search_schema`
+
+```python
+api.certs.certificates_search_schema()
+```
+
+Returns the field schema for the certificates search endpoint. Routes to `GET /v1/certificates/search/schema`. Use this to discover the current list of sortable fields and supported operators without hard-coding them.
+
+```python
+schema = api.certs.certificates_search_schema()
+print(schema.data())
+```
 
 ---
 
@@ -281,14 +405,17 @@ domaintools certificates_search --query-string "# CertsQL-1.0\nfield operator va
 | `--limit` | Maximum number of results (1–500) |
 | `--cursor` | Pagination cursor from a previous response |
 
-Shell quoting: the `# CertsQL-1.0` header must be followed by a real newline. Use `$'...'` quoting or pass a literal `\n` (the CLI normalizes a leading `\n` automatically):
+Shell quoting: the `# CertsQL-1.0` header must be followed by a real newline. Use `$'...'` quoting or pass literal `\n` sequences (the CLI converts all literal `\n` occurrences to real newlines when the query starts with the header and contains no real newlines):
 
 ```sh
-# $'...' quoting is recommended here because the shell interprets \n as a real newline
+# $'...' quoting (shell interprets \n as a real newline directly)
 domaintools certificates_search --query-string $'# CertsQL-1.0\nsubject_organization equals "Example Corp"'
 
-# Literal \n also works because the CLI converts it to a real newline before sending
+# Literal \n also works — CLI converts all occurrences before sending
 domaintools certificates_search --query-string "# CertsQL-1.0\nsubject_organization equals \"Example Corp\""
+
+# Multi-line query with AND — all literal \n are converted
+domaintools certificates_search --query-string "# CertsQL-1.0\nsubject_organization equals \"Example Corp\"\nAND\nvalidity_not_after within \"the next 30 days\""
 ```
 
 Extra arguments are passed through to the SDK as kwargs:

@@ -4,6 +4,8 @@ import pytest
 import os
 from unittest.mock import patch, MagicMock
 
+from domaintools.exceptions import BadRequestException
+
 from typer.testing import CliRunner
 
 import domaintools
@@ -144,7 +146,17 @@ class TestCertsSearchCLI:
 
             result = runner.invoke(
                 dt_cli,
-                ["certificates_search", "-u", "x", "-k", "y", "-q", "# CertsQL-1.0\nfoo", "--format", "table"],
+                [
+                    "certificates_search",
+                    "-u",
+                    "x",
+                    "-k",
+                    "y",
+                    "-q",
+                    "# CertsQL-1.0\nfoo",
+                    "--format",
+                    "table",
+                ],
             )
 
             assert result.exit_code == 0, result.output
@@ -167,7 +179,17 @@ class TestCertsSearchCLI:
 
             result = runner.invoke(
                 dt_cli,
-                ["certificates_search", "-u", "x", "-k", "y", "-q", "# CertsQL-1.0\nfoo", "--format", "table"],
+                [
+                    "certificates_search",
+                    "-u",
+                    "x",
+                    "-k",
+                    "y",
+                    "-q",
+                    "# CertsQL-1.0\nfoo",
+                    "--format",
+                    "table",
+                ],
             )
 
             assert result.exit_code == 0, result.output
@@ -188,7 +210,17 @@ class TestCertsSearchCLI:
 
             result = runner.invoke(
                 dt_cli,
-                ["certificates_search", "-u", "x", "-k", "y", "-q", "# CertsQL-1.0\nfoo", "--format", "table"],
+                [
+                    "certificates_search",
+                    "-u",
+                    "x",
+                    "-k",
+                    "y",
+                    "-q",
+                    "# CertsQL-1.0\nfoo",
+                    "--format",
+                    "table",
+                ],
             )
 
             assert result.exit_code == 0, result.output
@@ -204,7 +236,9 @@ class TestCertsSearchCLI:
             mock_results = MagicMock()
             mock_results.data.return_value = {"hits": [hit], "total": {"value": 1, "relation": "eq"}}
             mock_results.__iter__ = MagicMock(return_value=iter([hit]))
-            mock_results.as_list.return_value = '{\n    "sha256": "abc123",\n    "subject_common_name": "example.com"\n}'
+            mock_results.as_list.return_value = (
+                '{\n    "sha256": "abc123",\n    "subject_common_name": "example.com"\n}'
+            )
             mock_api.return_value.certificates_search.return_value = mock_results
 
             result = runner.invoke(
@@ -337,3 +371,94 @@ class TestCertsEventsCLI:
             call_kwargs = mock_api.call_args[1]
             assert call_kwargs["always_sign_api_key"] is False
             assert call_kwargs["header_authentication"] is False
+
+
+class TestCertsSearchNewlineNormalization:
+    def test_multiline_literal_backslash_n_all_converted(self):
+        """All literal backslash-n sequences are replaced with real newlines when the header uses literal backslash-n and no real newline is present."""
+        with patch("domaintools.cli.api.API") as mock_api:
+            mock_results = MagicMock()
+            mock_results.data.return_value = {"hits": []}
+            mock_results.__iter__ = MagicMock(return_value=iter([]))
+            mock_api.return_value.certificates_search.return_value = mock_results
+
+            runner.invoke(
+                dt_cli,
+                [
+                    "certificates_search",
+                    "-u",
+                    "x",
+                    "-k",
+                    "y",
+                    "-q",
+                    "# CertsQL-1.0\\na equals 1\\nAND\\nb equals 2",
+                ],
+            )
+
+            mock_api.return_value.certificates_search.assert_called_once_with(
+                query_string="# CertsQL-1.0\na equals 1\nAND\nb equals 2",
+                select=None,
+                sort=None,
+                limit=None,
+                cursor=None,
+            )
+
+    def test_real_newline_present_string_forwarded_unchanged(self):
+        """A query string that already contains a real newline is forwarded unchanged even if it also has literal backslash-n sequences."""
+        with patch("domaintools.cli.api.API") as mock_api:
+            mock_results = MagicMock()
+            mock_results.data.return_value = {"hits": []}
+            mock_results.__iter__ = MagicMock(return_value=iter([]))
+            mock_api.return_value.certificates_search.return_value = mock_results
+
+            original = "# CertsQL-1.0\na equals 1\\nAND\\nb equals 2"
+            runner.invoke(
+                dt_cli,
+                ["certificates_search", "-u", "x", "-k", "y", "-q", original],
+            )
+
+            mock_api.return_value.certificates_search.assert_called_once_with(
+                query_string=original,
+                select=None,
+                sort=None,
+                limit=None,
+                cursor=None,
+            )
+
+    def test_no_header_literal_string_forwarded_unchanged(self):
+        """A query string starting with the header followed by a real newline (not literal backslash-n) is forwarded unchanged."""
+        with patch("domaintools.cli.api.API") as mock_api:
+            mock_results = MagicMock()
+            mock_results.data.return_value = {"hits": []}
+            mock_results.__iter__ = MagicMock(return_value=iter([]))
+            mock_api.return_value.certificates_search.return_value = mock_results
+
+            original = "# CertsQL-1.0\na equals 1"
+            runner.invoke(
+                dt_cli,
+                ["certificates_search", "-u", "x", "-k", "y", "-q", original],
+            )
+
+            mock_api.return_value.certificates_search.assert_called_once_with(
+                query_string=original,
+                select=None,
+                sort=None,
+                limit=None,
+                cursor=None,
+            )
+
+
+class TestCertsEventsErrorRendering:
+    def test_plain_string_error_message_displayed(self):
+        """A BadRequestException with a plain string under 'error' shows the message text in CLI output."""
+        with patch("domaintools.cli.api.API") as mock_api:
+            mock_api.return_value.certificates_events.side_effect = BadRequestException(
+                400, {"error": "time window must not exceed 366 days"}
+            )
+
+            result = runner.invoke(
+                dt_cli,
+                ["certificates_events", "-u", "x", "-k", "y", "--hostname", "example.com"],
+            )
+
+            assert "time window must not exceed 366 days" in result.output

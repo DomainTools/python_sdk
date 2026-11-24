@@ -91,7 +91,7 @@ def certificates_search(
     # Replace a leading literal backslash-n (from shell quoting) with a real newline,
     # but only when the string starts with the header and has no real newline yet.
     if query_string.startswith("# CertsQL-1.0\\n") and "\n" not in query_string:
-        query_string = query_string.replace("# CertsQL-1.0\\n", "# CertsQL-1.0\n", 1)
+        query_string = query_string.replace("\\n", "\n")
 
     ctx.params["query_string"] = query_string
 

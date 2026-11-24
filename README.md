@@ -299,7 +299,7 @@ for event in events:
 
 Also accessible via the umbrella `API` object as `api.certs.certificates_search(...)` or `api.certificates_search(...)`.
 
-See [docs/certs.md](docs/certs.md) for full parameter reference, CertsQL operator list, pagination, and CLI usage.
+See [docs/certs.md](docs/certs.md) for full parameter reference, the complete CertsQL operator list (including `within`, `arc_begins_with`, `contains_ip`, `overlaps_range`, `matches_element`, and part-field dot notation), server-side breaking changes, pagination, and CLI usage.
 
 Using the API Asynchronously
 ===================
