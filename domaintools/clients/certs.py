@@ -21,25 +21,32 @@ class CertsAPI(BaseClient):
         ``query_string`` must begin with the ``# CertsQL-1.0`` header line::
 
             results = api.certs.certificates_search(
-                "# CertsQL-1.0\\nsha256=abc123"
+                '# CertsQL-1.0\nsha256 equals "abc123..."'
             )
 
-        ``select`` — a comma-separated string or list of field names to include in the
+        ``select``: a comma-separated string or list of field names to include in the
         response. String form: ``"sha256,validity_not_before"`` is split on ``,`` and stripped.
 
-        ``sort`` — a comma-separated string of ``field`` or ``field:asc|desc`` items, e.g.
+        ``sort``: a comma-separated string of ``field`` or ``field:asc|desc`` items, e.g.
         ``"validity_not_before:desc,sha256"``. A list of dicts (``[{"field": "x", "order": "asc"}]``)
         is forwarded unchanged. ``order`` must be ``asc`` or ``desc`` (case-insensitive);
-        other values raise ``ValueError``.
+        other values raise ``ValueError``. The server validates sort fields and raises
+        ``BadRequestException`` (code ``invalid_sort_field``) for unsupported fields. Sortable
+        fields: ``sha256``, ``validity_not_before``, ``validity_not_after``,
+        ``validity_duration_days``, ``public_key_bits``, ``issuer_common_name``,
+        ``subject_common_name``, ``issuer_organization``, ``subject_organization``,
+        ``issuer_locality``, ``subject_locality``, ``issuer_state_or_province``,
+        ``subject_state_or_province``. Use ``certificates_search_schema()`` for the
+        authoritative list.
 
         **Response fields** (all accessible via ``results["key"]`` or ``results.data()["key"]``):
 
-        - ``results["hits"]`` — list of matching certificate records (same as ``list(results)``).
-        - ``results["total"]["value"]`` — match count as an integer.
-        - ``results["total"]["relation"]`` — ``"eq"`` when the count is exact;
+        - ``results["hits"]``:list of matching certificate records (same as ``list(results)``).
+        - ``results["total"]["value"]``:match count as an integer.
+        - ``results["total"]["relation"]``:``"eq"`` when the count is exact;
           ``"gte"`` when there are at least 10,000 matches (server stops counting at 10,000).
           Always check ``relation`` before treating the count as exact.
-        - ``results["cursor"]`` — opaque continuation token, or ``None`` on the last page.
+        - ``results["cursor"]``:opaque continuation token, or ``None`` on the last page.
 
         Pagination is manual. Pass ``results["cursor"]`` back as ``cursor=`` with the same
         query and sort to retrieve the next page. Continue until ``cursor`` is ``None``.
@@ -56,6 +63,8 @@ class CertsAPI(BaseClient):
         :param kwargs: Additional body parameters forwarded as native JSON types.
         :raises ValueError: If ``query_string`` is missing, empty, or lacks the required header.
         :raises ValueError: If ``sort`` contains an invalid order value.
+        :raises BadRequestException: If the server rejects the CertsQL query (e.g. invalid sort field,
+            unsupported operator, negation-only query, or multiple predicates on one line).
         """
         if not isinstance(query_string, str) or not query_string.strip():
             raise ValueError("A CertsQL query string must be provided")
@@ -140,7 +149,7 @@ class CertsAPI(BaseClient):
         - ctl sub-endpoint: ``limit`` only (no time window, no cursor)
 
         ``domain`` is an optional filter for the ``ip`` and ``sha256`` sub-endpoints,
-        not a primary input — pass it via ``**kwargs``.
+        not a primary input:pass it via ``**kwargs``.
 
         :param sha256: SHA-256 certificate fingerprint.
         :param hostname: Hostname to look up.
@@ -203,4 +212,3 @@ class CertsAPI(BaseClient):
             "/v1/certificates/search/schema",
             response_path=(),
         )
-
