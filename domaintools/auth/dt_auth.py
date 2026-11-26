@@ -12,7 +12,6 @@ _HASH_MAP = {"sha1": sha1, "sha256": sha256}
 class AuthMode(Enum):
     HMAC = "hmac"
     HEADER = "header"
-    PLAIN_KEY = "plain_key"
 
 
 class DTAuth:
@@ -68,10 +67,5 @@ class DTAuth:
             params_copy = self.sign(path, params_copy)
         elif mode == AuthMode.HEADER:
             headers["X-Api-Key"] = self.key
-        elif mode == AuthMode.PLAIN_KEY:
-            if self.username is None:
-                raise ValueError("username is required for PLAIN_KEY authentication")
-            params_copy["api_username"] = self.username
-            params_copy["api_key"] = self.key
 
         return params_copy, headers

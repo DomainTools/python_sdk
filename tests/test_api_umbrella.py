@@ -65,14 +65,9 @@ class TestAPIAuthModeResolution:
         assert api.domains.auth_mode == AuthMode.HEADER
         assert api.feeds.auth_mode == AuthMode.HEADER
 
-    def test_false_false_plain_key_for_all(self):
-        api = API("u", "k", always_sign_api_key=False, header_authentication=False)
-        assert api.domains.auth_mode == AuthMode.PLAIN_KEY
-        assert api.ips.auth_mode == AuthMode.PLAIN_KEY
-        assert api.iris.auth_mode == AuthMode.PLAIN_KEY
-        assert api.detect.auth_mode == AuthMode.PLAIN_KEY
-        assert api.accounts.auth_mode == AuthMode.PLAIN_KEY
-        assert api.feeds.auth_mode == AuthMode.PLAIN_KEY
+    def test_false_false_raises(self):
+        with pytest.raises(ValueError, match="no longer supported"):
+            API("u", "k", always_sign_api_key=False, header_authentication=False)
 
     def test_sign_true_hmac_for_all(self):
         api = API("u", "k", always_sign_api_key=True)
@@ -89,20 +84,18 @@ class TestAPIAuthModeResolution:
         assert api.domains.auth_mode == AuthMode.HMAC
         assert api.feeds.auth_mode == AuthMode.HMAC
 
-    def test_sign_false_header_none_plain_key_standard_header_feeds(self):
-        api = API("u", "k", always_sign_api_key=False)
-        assert api.domains.auth_mode == AuthMode.PLAIN_KEY
-        assert api.feeds.auth_mode == AuthMode.HEADER
+    def test_sign_false_header_none_raises(self):
+        with pytest.raises(ValueError, match="no longer supported"):
+            API("u", "k", always_sign_api_key=False)
 
     def test_sign_false_header_true_header_for_all(self):
         api = API("u", "k", always_sign_api_key=False, header_authentication=True)
         assert api.domains.auth_mode == AuthMode.HEADER
         assert api.feeds.auth_mode == AuthMode.HEADER
 
-    def test_sign_none_header_false_hmac_standard_plain_key_feeds(self):
-        api = API("u", "k", header_authentication=False)
-        assert api.domains.auth_mode == AuthMode.HMAC
-        assert api.feeds.auth_mode == AuthMode.PLAIN_KEY
+    def test_sign_none_header_false_raises(self):
+        with pytest.raises(ValueError, match="no longer supported"):
+            API("u", "k", header_authentication=False)
 
     def test_sign_true_and_header_true_raises(self):
         with pytest.raises(ValueError):
@@ -187,8 +180,9 @@ class TestAPICompatProperties:
         api = API("u", "k")
         assert api.header_authentication is True
 
-        api2 = API("u", "k", header_authentication=False)
-        assert api2.header_authentication is False
+    def test_header_authentication_false_raises(self):
+        with pytest.raises(ValueError, match="no longer supported"):
+            API("u", "k", header_authentication=False)
 
 
 class TestMethodRegistry:
@@ -278,14 +272,12 @@ class TestCertsAuthPinning:
         [
             {},
             {"always_sign_api_key": True},
-            {"always_sign_api_key": False},
-            {"always_sign_api_key": False, "header_authentication": False},
-            {"header_authentication": False},
+            {"always_sign_api_key": False, "header_authentication": True},
             {"header_authentication": True},
         ],
     )
     def test_certs_auth_is_always_header(self, kwargs):
-        """api.certs.auth_mode == HEADER for all umbrella auth constructor combinations."""
+        """api.certs.auth_mode == HEADER for all valid umbrella auth constructor combinations."""
         api = API("u", "k", **kwargs)
         assert api.certs.auth_mode == AuthMode.HEADER
 
@@ -293,12 +285,6 @@ class TestCertsAuthPinning:
         """Setting api.always_sign_api_key = True does not change certs to HMAC."""
         api = API("u", "k")
         api.always_sign_api_key = True
-        assert api.certs.auth_mode == AuthMode.HEADER
-
-    def test_certs_auth_pinned_after_header_authentication_setter(self):
-        """Setting api.header_authentication = False does not change certs from HEADER."""
-        api = API("u", "k")
-        api.header_authentication = False
         assert api.certs.auth_mode == AuthMode.HEADER
 
     def test_verify_ssl_propagates_to_certs(self):

@@ -796,7 +796,6 @@ def test_feeds_endpoint_should_non_header_auth_be_the_default():
         mock_client.return_value.__enter__.return_value = mock_session
         mock_session.get.return_value = mock_response
 
-        feeds_api.always_sign_api_key = False
         feeds_api.header_authentication = True
         results = feeds_api.domaindiscovery(endpoint="download")
 
@@ -978,30 +977,9 @@ def test_rttf_api_key_not_leaked_full_flow():
     assert session_info["headers"].get("X-Api-Key") == "secret_key"
 
 
-def test_standard_api_key_remains_in_query_params_without_header_auth():
-    """Standard (non-RTTF) endpoints keep api_key in query params when header_authentication is off."""
-    from domaintools.base_results import Results
-
-    mock_api = MagicMock()
-    mock_api.key = "secret_key"
-    mock_api.header_authentication = False
-
-    result = Results(
-        mock_api,
-        "whois",
-        "https://api.domaintools.com",
-        api_key="secret_key",
-        api_username="testuser",
-    )
-    session_info = result._get_session_params_and_headers()
-
-    assert "api_key" in session_info["parameters"]
-    assert "X-Api-Key" not in session_info["headers"]
-
 
 def test_feeds_download_endpoint_does_not_require_time_params():
     """endpoint='download' must not raise when no sessionID/after/before are given."""
-    feeds_api.always_sign_api_key = False
     feeds_api.header_authentication = True
     result = feeds_api.nod(endpoint="download")
     assert result is not None

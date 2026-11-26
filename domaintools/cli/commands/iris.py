@@ -62,11 +62,6 @@ def iris_investigate(
         "--no-verify-ssl",
         help="Skip verification of SSL certificate when making HTTPs API calls",
     ),
-    no_header_authentication: bool = typer.Option(
-        False,
-        "--no-header-auth",
-        help="Don't use header authentication",
-    ),
 ):
 
     extra_args = ctx.args.copy()
@@ -120,11 +115,6 @@ def iris_enrich(
         False,
         "--no-verify-ssl",
         help="Skip verification of SSL certificate when making HTTPs API calls",
-    ),
-    no_header_authentication: bool = typer.Option(
-        False,
-        "--no-header-auth",
-        help="Don't use header authentication",
     ),
 ):
     DTCLICommand.run(name=c.IRIS_ENRICH, params=ctx.params)

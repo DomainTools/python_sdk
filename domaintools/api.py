@@ -193,19 +193,29 @@ class API:
 
         Both None → (None, None): each client falls back to its DEFAULT_AUTH_MODE.
         Both True → ValueError: mutually exclusive options.
+        Any combination that would have produced PLAIN_KEY → ValueError: no longer supported.
 
         Examples:
-            API(user, key)                                              → (None, None)
-            API(user, key, always_sign_api_key=True)                   → (HMAC,      HMAC)
-            API(user, key, header_authentication=True)                 → (HEADER,    HEADER)
-            API(user, key, always_sign_api_key=False)                  → (PLAIN_KEY, HEADER)
+            API(user, key)                                              → (None,   None)
+            API(user, key, always_sign_api_key=True)                   → (HMAC,   HMAC)
+            API(user, key, header_authentication=True)                 → (HEADER, HEADER)
             API(user, key, always_sign_api_key=False,
-                           header_authentication=False)                → (PLAIN_KEY, PLAIN_KEY)
+                           header_authentication=True)                 → (HEADER, HEADER)
         """
         if always_sign_api_key is True and header_authentication is True:
             raise ValueError(
                 "Passing both always_sign_api_key=True and header_authentication=True is not supported. "
                 "Choose one auth method: HMAC (always_sign_api_key=True) or HEADER (header_authentication=True)."
+            )
+        if always_sign_api_key is False and header_authentication is not True:
+            raise ValueError(
+                "always_sign_api_key=False is no longer supported. "
+                "Use always_sign_api_key=True for HMAC or header_authentication=True for header authentication."
+            )
+        if header_authentication is False and always_sign_api_key is not True:
+            raise ValueError(
+                "header_authentication=False is no longer supported. "
+                "Use always_sign_api_key=True for HMAC or header_authentication=True for header authentication."
             )
         if always_sign_api_key is None and header_authentication is None:
             return (None, None)
@@ -214,11 +224,8 @@ class API:
         _AUTH_MODE_TABLE = {
             (True, None): (AuthMode.HMAC, AuthMode.HMAC),
             (True, False): (AuthMode.HMAC, AuthMode.HMAC),
-            (False, None): (AuthMode.PLAIN_KEY, AuthMode.HEADER),
-            (False, False): (AuthMode.PLAIN_KEY, AuthMode.PLAIN_KEY),
             (False, True): (AuthMode.HEADER, AuthMode.HEADER),
             (None, True): (AuthMode.HEADER, AuthMode.HEADER),
-            (None, False): (AuthMode.HMAC, AuthMode.PLAIN_KEY),
         }
 
         return _AUTH_MODE_TABLE[(always_sign_api_key, header_authentication)]

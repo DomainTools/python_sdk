@@ -385,14 +385,24 @@ for the DomainTools Python support policy.
 Authentication
 ===================
 
-The wrapper supports two authentication modes, selected automatically based on the product:
+The wrapper supports two authentication modes:
 
-| Product | Default method | Params sent |
+| Mode | How to select | Params sent |
 |---|---|---|
-| Standard API (Iris, Whois, etc.) | HMAC-SHA256 signed | `api_username`, `timestamp`, `signature` as query params |
-| Real-Time Threat Feeds (RTTF) | Header authentication | `X-Api-Key` header |
+| `HEADER` (default) | No kwargs needed | `X-Api-Key` header |
+| `HMAC` | `always_sign_api_key=True` | `api_username`, `timestamp`, `signature` as query params |
 
-RTTF feeds also support HMAC signing as an opt-in via `always_sign_api_key=True` — see the RTTF section below.
+All product clients default to `HEADER`. To use HMAC pass `always_sign_api_key=True` to `API`, or set `auth_mode=AuthMode.HMAC` on a sub-client directly:
+
+```python
+# All clients use HMAC
+api = API(USERNAME, KEY, always_sign_api_key=True)
+
+# Single sub-client uses HMAC
+from domaintools.auth.dt_auth import AuthMode, DTAuth
+from domaintools.clients.iris import IrisAPI
+iris = IrisAPI(DTAuth(USERNAME, KEY), auth_mode=AuthMode.HMAC)
+```
 
 
 Real-Time Threat Feeds
@@ -406,12 +416,7 @@ Custom parameters aside from the common `GET` Request parameters:
     api = API(USERNAME, KEY)
     api.nod(endpoint="feed", **kwargs)
     ```
-- `header_authentication`: by default, all RTTF endpoints (both `feed` and `download`) use API Header Authentication, sending the API key via the `X-Api-Key` header. Set this to `False` to pass the API key as a query parameter instead.
-    ```python
-    api = API(USERNAME, KEY, header_authentication=False)
-    api.nod(**kwargs)
-    ```
-- `always_sign_api_key`: set to `True` to use HMAC-SHA256 signed authentication instead of header auth. When set, `header_authentication` automatically defaults to `False` — both methods do not fire simultaneously. The signing algorithm is identical to the standard API: `HMAC-SHA256(key, username + timestamp + path)`, with `timestamp` and `signature` sent as query parameters.
+- `always_sign_api_key`: set to `True` to use HMAC-SHA256 signed authentication instead of the default header auth. The signing algorithm: `HMAC-SHA256(key, username + timestamp + path)`, with `timestamp` and `signature` sent as query parameters.
     ```python
     api = API(USERNAME, KEY, always_sign_api_key=True)
     api.nod(after="-60")
