@@ -42,8 +42,8 @@ class TestBaseClientConstruction:
         assert c.auth_mode == AuthMode.HEADER
 
     def test_auth_mode_override(self, auth):
-        c = BaseClient(auth, auth_mode=AuthMode.PLAIN_KEY)
-        assert c.auth_mode == AuthMode.PLAIN_KEY
+        c = BaseClient(auth, auth_mode=AuthMode.HMAC)
+        assert c.auth_mode == AuthMode.HMAC
 
     def test_https_false_raises(self, auth):
         with pytest.raises(Exception, match="no longer support http"):

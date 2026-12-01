@@ -30,8 +30,8 @@ class TestDomainsAPIAuthMode:
 
     def test_auth_mode_override(self, auth):
         """auth_mode constructor arg overrides the default HEADER mode."""
-        c = DomainsAPI(auth, auth_mode=AuthMode.PLAIN_KEY)
-        assert c.auth_mode == AuthMode.PLAIN_KEY
+        c = DomainsAPI(auth, auth_mode=AuthMode.HMAC)
+        assert c.auth_mode == AuthMode.HMAC
 
 
 class TestDomainsAPIRouting:

@@ -119,8 +119,8 @@ class TestCertsSearchCLI:
                 cursor=None,
             )
 
-    def test_api_constructed_with_auth_pinning_flags(self):
-        """API is constructed with always_sign_api_key=False and header_authentication=False (CLI defaults)."""
+    def test_api_constructed_without_auth_pinning_flags(self):
+        """CLI no longer passes always_sign_api_key or header_authentication to API."""
         with patch("domaintools.cli.api.API") as mock_api:
             mock_results = MagicMock()
             mock_results.data.return_value = {"hits": []}
@@ -133,8 +133,8 @@ class TestCertsSearchCLI:
             )
 
             call_kwargs = mock_api.call_args[1]
-            assert call_kwargs["always_sign_api_key"] is False
-            assert call_kwargs["header_authentication"] is False
+            assert "always_sign_api_key" not in call_kwargs
+            assert "header_authentication" not in call_kwargs
 
     def test_format_table_accepted(self):
         """--format table is a valid format for certificates_search and does not raise BadParameter."""
@@ -355,8 +355,8 @@ class TestCertsEventsCLI:
             assert call_kwargs["domain"] == "example.com"
             assert call_kwargs["include_subdomains"] is True
 
-    def test_api_constructed_with_auth_pinning_flags(self):
-        """API is constructed with always_sign_api_key=False and header_authentication=False (CLI defaults)."""
+    def test_api_constructed_without_auth_pinning_flags(self):
+        """CLI no longer passes always_sign_api_key or header_authentication to API."""
         with patch("domaintools.cli.api.API") as mock_api:
             mock_results = MagicMock()
             mock_results.data.return_value = {"ctl_events": []}
@@ -369,8 +369,8 @@ class TestCertsEventsCLI:
             )
 
             call_kwargs = mock_api.call_args[1]
-            assert call_kwargs["always_sign_api_key"] is False
-            assert call_kwargs["header_authentication"] is False
+            assert "always_sign_api_key" not in call_kwargs
+            assert "header_authentication" not in call_kwargs
 
 
 class TestCertsSearchNewlineNormalization:
