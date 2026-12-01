@@ -371,7 +371,7 @@ interactions:
       user-agent:
       - python-httpx/0.28.1
     method: GET
-    uri: https://api.domaintools.com/v1/domain-history?app_name=python_wrapper&app_version=3.0.0&domain=chat.com&include_fields=registrar
+    uri: https://api.domaintools.com/v1/domain-history?app_name=Python_SDK_v3&app_version=3.0.0&domain=chat.com&include_fields=registrar
   response:
     body:
       string: !!binary |

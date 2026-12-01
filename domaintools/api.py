@@ -63,7 +63,7 @@ class API:
         always_sign_api_key: Optional[bool] = None,
         header_authentication: Optional[bool] = None,
         key_sign_hash: str = "sha256",
-        app_name: str = "python_wrapper",
+        app_name: str = "Python_SDK_v3",
         app_version: str = _sdk_version,
         api_url: Optional[str] = None,
         api_port: Optional[int] = None,

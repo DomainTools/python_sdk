@@ -2122,7 +2122,7 @@ interactions:
       user-agent:
       - python-httpx/0.28.1
     method: GET
-    uri: https://api.domaintools.com/v1/iris-detect/monitors/?app_name=python_wrapper&app_version=3.0.0&offset=0&order=desc
+    uri: https://api.domaintools.com/v1/iris-detect/monitors/?app_name=Python_SDK_v3&app_version=3.0.0&offset=0&order=desc
   response:
     body:
       string: !!binary |
@@ -2177,7 +2177,7 @@ interactions:
       user-agent:
       - python-httpx/0.28.1
     method: GET
-    uri: https://api.domaintools.com/v1/iris-detect/monitors/?app_name=python_wrapper&app_version=3.0.0&offset=0&order=desc&sort%5B%5D=domain_counts_discovered&sort%5B%5D=term
+    uri: https://api.domaintools.com/v1/iris-detect/monitors/?app_name=Python_SDK_v3&app_version=3.0.0&offset=0&order=desc&sort%5B%5D=domain_counts_discovered&sort%5B%5D=term
   response:
     body:
       string: !!binary |

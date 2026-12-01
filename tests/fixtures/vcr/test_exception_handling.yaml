@@ -4288,7 +4288,7 @@ interactions:
       user-agent:
       - python-httpx/0.28.1
     method: GET
-    uri: https://api.domaintools.com/v1/ss/reverse-ip?app_name=python_wrapper&app_version=3.0.0
+    uri: https://api.domaintools.com/v1/ss/reverse-ip?app_name=Python_SDK_v3&app_version=3.0.0
   response:
     body:
       string: !!binary |
@@ -4340,7 +4340,7 @@ interactions:
       user-agent:
       - python-httpx/0.28.1
     method: GET
-    uri: https://api.domaintools.com/v1/steianrstierstnrsiatiarstnsto.com/whois?app_name=python_wrapper&app_version=3.0.0
+    uri: https://api.domaintools.com/v1/steianrstierstnrsiatiarstnsto.com/whois?app_name=Python_SDK_v3&app_version=3.0.0
   response:
     body:
       string: !!binary |
@@ -4391,7 +4391,7 @@ interactions:
       user-agent:
       - python-httpx/0.28.1
     method: GET
-    uri: https://api.domaintools.com/v1/account?app_name=python_wrapper&app_version=3.0.0
+    uri: https://api.domaintools.com/v1/account?app_name=Python_SDK_v3&app_version=3.0.0
   response:
     body:
       string: !!binary |
@@ -4443,7 +4443,7 @@ interactions:
       user-agent:
       - python-httpx/0.28.1
     method: GET
-    uri: https://api.domaintools.com/v2/domain-search?active_only=false&anchor_left=false&anchor_right=false&app_name=python_wrapper&app_version=3.0.0&deleted_only=false&has_hyphen=true&has_number=true&max_length=25&min_length=2&page=1&query=amazon
+    uri: https://api.domaintools.com/v2/domain-search?active_only=false&anchor_left=false&anchor_right=false&app_name=Python_SDK_v3&app_version=3.0.0&deleted_only=false&has_hyphen=true&has_number=true&max_length=25&min_length=2&page=1&query=amazon
   response:
     body:
       string: !!binary |
@@ -4495,7 +4495,7 @@ interactions:
       user-agent:
       - python-httpx/0.28.1
     method: GET
-    uri: https://api.domaintools.com/v1/ss/reverse-ip?app_name=python_wrapper&app_version=3.0.0
+    uri: https://api.domaintools.com/v1/ss/reverse-ip?app_name=Python_SDK_v3&app_version=3.0.0
   response:
     body:
       string: !!binary |

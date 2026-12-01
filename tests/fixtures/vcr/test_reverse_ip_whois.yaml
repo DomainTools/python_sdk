@@ -2755,7 +2755,7 @@ interactions:
       user-agent:
       - python-httpx/0.28.1
     method: GET
-    uri: https://api.domaintools.com/v1/reverse-ip-whois?app_name=python_wrapper&app_version=3.0.0&include_total_count=false&page=1&query=DomainTools
+    uri: https://api.domaintools.com/v1/reverse-ip-whois?app_name=Python_SDK_v3&app_version=3.0.0&include_total_count=false&page=1&query=DomainTools
   response:
     body:
       string: !!binary |
@@ -2815,7 +2815,7 @@ interactions:
       user-agent:
       - python-httpx/0.28.1
     method: GET
-    uri: https://api.domaintools.com/v1/reverse-ip-whois?app_name=python_wrapper&app_version=3.0.0&include_total_count=false&ip=65.55.53.233&page=1
+    uri: https://api.domaintools.com/v1/reverse-ip-whois?app_name=Python_SDK_v3&app_version=3.0.0&include_total_count=false&ip=65.55.53.233&page=1
   response:
     body:
       string: !!binary |

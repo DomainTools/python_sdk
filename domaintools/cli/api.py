@@ -23,7 +23,7 @@ _sdk_version = _pkg_version("domaintools_api")
 
 class DTCLICommand:
     API_SUCCESS_STATUS = 200
-    APP_PARTNER_NAME = f"python_wrapper_cli_{_sdk_version}"
+    APP_NAME = f"python_sdk_cli_{_sdk_version}"
 
     @staticmethod
     def print_api_version(value: bool):
@@ -297,7 +297,7 @@ class DTCLICommand:
                 dt_api = API(
                     user,
                     key,
-                    app_name=cls.APP_PARTNER_NAME,
+                    app_name=cls.APP_NAME,
                     verify_ssl=verify_ssl,
                     rate_limit=rate_limit,
                 )

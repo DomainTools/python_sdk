@@ -3423,7 +3423,7 @@ interactions:
       user-agent:
       - python-httpx/0.28.1
     method: GET
-    uri: https://api.domaintools.com/v1/feed/domainrdap/?after=-60&app_name=python_wrapper&app_version=3.0.0&sessiondID=integrations-testing&top=5
+    uri: https://api.domaintools.com/v1/feed/domainrdap/?after=-60&app_name=Python_SDK_v3&app_version=3.0.0&sessiondID=integrations-testing&top=5
   response:
     body:
       string: '{"timestamp":"2026-11-12T15:16:56Z","domain":"abusebridge.xyz","raw_record":{"first_request_timestamp":"2026-11-12T15:16:50Z","requests":[{"data":"{\"rdapConformance\":[\"icann_rdap_response_profile_1\",\"icann_rdap_technical_implementation_guide_1\",\"rdap_level_0\"],\"lang\":\"en\",\"objectClassName\":\"domain\",\"handle\":\"D604915296-CNIC\",\"ldhName\":\"abusebridge.xyz\",\"nameservers\":[{\"objectClassName\":\"nameserver\",\"ldhName\":\"ns1.gm111.parklogic.com\",\"handle\":\"H14667833-CNIC\",\"links\":[{\"title\":\"Authoritative

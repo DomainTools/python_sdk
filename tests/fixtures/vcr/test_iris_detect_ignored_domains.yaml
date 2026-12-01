@@ -2262,7 +2262,7 @@ interactions:
       user-agent:
       - python-httpx/0.28.1
     method: GET
-    uri: https://api.domaintools.com/v1/iris-detect/domains/ignored/?app_name=python_wrapper&app_version=3.0.0&include_domain_data=false&offset=0
+    uri: https://api.domaintools.com/v1/iris-detect/domains/ignored/?app_name=Python_SDK_v3&app_version=3.0.0&include_domain_data=false&offset=0
   response:
     body:
       string: !!binary |
@@ -2322,7 +2322,7 @@ interactions:
       user-agent:
       - python-httpx/0.28.1
     method: GET
-    uri: https://api.domaintools.com/v1/iris-detect/domains/ignored/?app_name=python_wrapper&app_version=3.0.0&include_domain_data=false&monitor_id=DKObxJVjYJ&offset=0
+    uri: https://api.domaintools.com/v1/iris-detect/domains/ignored/?app_name=Python_SDK_v3&app_version=3.0.0&include_domain_data=false&monitor_id=DKObxJVjYJ&offset=0
   response:
     body:
       string: !!binary |
