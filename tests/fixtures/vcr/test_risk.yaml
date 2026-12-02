@@ -2133,7 +2133,7 @@ interactions:
       user-agent:
       - python-httpx/0.28.1
     method: GET
-    uri: https://api.domaintools.com/v1/risk?app_name=python_wrapper&app_version=3.0.0&domain=google.com
+    uri: https://api.domaintools.com/v1/risk?app_name=Python_SDK_v3&app_version=3.0.0&domain=google.com
   response:
     body:
       string: !!binary |
@@ -2185,7 +2185,7 @@ interactions:
       user-agent:
       - python-httpx/0.28.1
     method: GET
-    uri: https://api.domaintools.com/v1/risk?app_name=python_wrapper&app_version=3.0.0&domain=hug.rest
+    uri: https://api.domaintools.com/v1/risk?app_name=Python_SDK_v3&app_version=3.0.0&domain=hug.rest
   response:
     body:
       string: !!binary |

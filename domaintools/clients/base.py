@@ -87,7 +87,7 @@ class BaseClient:
         verify_ssl: Union[str, bool] = True,
         rate_limit: bool = True,
         proxy_url: Optional[str] = None,
-        app_name: str = "python_wrapper",
+        app_name: str = "Python_SDK_v3",
         app_version: str = _sdk_version,
         api_url: Optional[str] = None,
         api_port: Optional[int] = None,
@@ -100,6 +100,7 @@ class BaseClient:
         strict_rate_limit: bool = False,
         max_wait: Optional[float] = None,
         timeout=None,
+        **extra_parameters,
     ):
         if not https:
             raise Exception(
@@ -128,6 +129,8 @@ class BaseClient:
         self.extra_request_params: dict = {}
 
         self._default_parameters: dict = {"app_name": app_name, "app_version": app_version}
+        if extra_parameters:
+            self._default_parameters.update(extra_parameters)
         if default_parameters:
             self._default_parameters.update(default_parameters)
 

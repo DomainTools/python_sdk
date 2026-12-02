@@ -135,7 +135,7 @@ interactions:
       user-agent:
       - python-httpx/0.28.1
     method: GET
-    uri: https://api.domaintools.com/v1/feed/iprisk/?after=-60&app_name=python_wrapper&app_version=3.0.0&top=5
+    uri: https://api.domaintools.com/v1/feed/iprisk/?after=-60&app_name=Python_SDK_v3&app_version=3.0.0&top=5
   response:
     body:
       string: '{"timestamp":"2026-11-12T15:16:00Z","ip":"3.163.218.99","pdns_resolutions":2,"bad_pdns_resolutions":0,"total_domains":2,"third_party_threats":0,"all_threats_combined_percent":0,"combined_phishing_percent":0,"combined_malware_percent":0,"combined_spam_percent":0,"asn":16509,"organization":"Amazon.com

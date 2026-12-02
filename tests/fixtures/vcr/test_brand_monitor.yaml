@@ -2668,7 +2668,7 @@ interactions:
       user-agent:
       - python-httpx/0.28.1
     method: GET
-    uri: https://api.domaintools.com/v1/mark-alert?app_name=python_wrapper&app_version=3.0.0&query=google
+    uri: https://api.domaintools.com/v1/mark-alert?app_name=Python_SDK_v3&app_version=3.0.0&query=google
   response:
     body:
       string: !!binary |
