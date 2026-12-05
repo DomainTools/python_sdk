@@ -6,7 +6,26 @@ class ServiceException(Exception):
     def __init__(self, code, reason):
         self.code = code
         self.reason = reason
-        super(ServiceException, self).__init__(str(reason))
+        super(ServiceException, self).__init__(self._extract_message(reason))
+
+    @staticmethod
+    def _extract_message(reason):
+        if isinstance(reason, dict):
+            error = reason.get("error")
+            if isinstance(error, dict):
+                msg = error.get("message")
+                if msg:
+                    return msg
+            elif isinstance(error, str) and error:
+                return error
+            detail = reason.get("detail")
+            if detail:
+                return str(detail)
+        return str(reason)
+
+    @property
+    def message(self):
+        return self._extract_message(self.reason)
 
 
 class BadRequestException(ServiceException):

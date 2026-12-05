@@ -24,6 +24,8 @@ class DTAuth:
         *,
         key_sign_hash: str = "sha256",
     ):
+        if not key:
+            raise ValueError("API key must not be empty.")
         if key_sign_hash not in AVAILABLE_KEY_SIGN_HASHES:
             raise ValueError(
                 "Invalid value '{0}' for 'key_sign_hash'. "
