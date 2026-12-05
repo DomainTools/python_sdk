@@ -326,3 +326,37 @@ class TestCertsRequestBuilding:
         """response_path=() so certs results don't look for a 'response' envelope."""
         r = no_net_client.certificates_search("# CertsQL-1.0\nx")
         assert r.response_path == ()
+
+
+class TestCertsExceptionMessages:
+    """ServiceException extracts a clean message from the new nested error shape."""
+
+    def test_new_object_shape_str(self):
+        """str(e) returns the message string, not the full dict."""
+        from domaintools.exceptions import BadRequestException
+
+        e = BadRequestException(400, {"error": {"code": "invalid_value", "message": "time window must not exceed 366 days"}})
+        assert str(e) == "time window must not exceed 366 days"
+
+    def test_new_object_shape_message_property(self):
+        """e.message returns the same clean message."""
+        from domaintools.exceptions import BadRequestException
+
+        e = BadRequestException(400, {"error": {"code": "invalid_cursor", "message": "cursor is expired"}})
+        assert e.message == "cursor is expired"
+
+    def test_reason_dict_preserved(self):
+        """e.reason still holds the full dict for callers who need the error code."""
+        from domaintools.exceptions import BadRequestException
+
+        reason = {"error": {"code": "invalid_value", "message": "bad input"}}
+        e = BadRequestException(400, reason)
+        assert e.reason == reason
+        assert e.reason["error"]["code"] == "invalid_value"
+
+    def test_plain_string_reason_unchanged(self):
+        """A plain string reason (non-dict) is preserved as-is."""
+        from domaintools.exceptions import BadRequestException
+
+        e = BadRequestException(400, "something went wrong")
+        assert str(e) == "something went wrong"

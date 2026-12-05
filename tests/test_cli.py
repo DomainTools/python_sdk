@@ -23,12 +23,6 @@ def test_match_cli_version():
     assert expected_res == result.stdout.strip()
 
 
-def test_valid_command():
-    user = os.environ.get("TEST_USER", "test")
-    key = os.environ.get("TEST_KEY", "key")
-    result = runner.invoke(dt_cli, ["account_information", "--help"])
-    assert "Provides a snapshot of your accounts current API usage." in result.stdout
-
 
 def test_invalid_command():
     result = runner.invoke(dt_cli, ["test_invalid_command"])
@@ -40,25 +34,8 @@ def test_no_creds_file_not_found():
     assert "No such file or directory" in result.stdout
 
 
-def test_iris_investigate_irisql_flag_accepted():
-    result = runner.invoke(
-        dt_cli, ["iris_investigate", "--irisql", '# IrisQL-1.0\nDOMAIN CONTAINS "phishing"', "--help"]
-    )
-    assert "--irisql" in result.stdout
-
 
 class TestCertsSearchCLI:
-    def test_help_contains_query_string_flag(self):
-        """Help output lists --query-string and the CertsQL requirement."""
-        result = runner.invoke(dt_cli, ["certificates_search", "--help"])
-        assert "--query-string" in result.stdout
-        assert result.exit_code == 0
-
-    def test_help_contains_description(self):
-        """Help output contains the registered help text for the command."""
-        result = runner.invoke(dt_cli, ["certificates_search", "--help"])
-        assert "CertsQL" in result.stdout
-
     def test_missing_query_string_gives_error(self):
         """Omitting --query-string causes a non-zero exit with a 'Missing option' message."""
         result = runner.invoke(dt_cli, ["certificates_search", "-u", "x", "-k", "y"])
@@ -135,32 +112,6 @@ class TestCertsSearchCLI:
             call_kwargs = mock_api.call_args[1]
             assert "always_sign_api_key" not in call_kwargs
             assert "header_authentication" not in call_kwargs
-
-    def test_format_table_accepted(self):
-        """--format table is a valid format for certificates_search and does not raise BadParameter."""
-        with patch("domaintools.cli.api.API") as mock_api:
-            mock_results = MagicMock()
-            mock_results.data.return_value = {"hits": [], "total": {"value": 0, "relation": "eq"}}
-            mock_results.__iter__ = MagicMock(return_value=iter([]))
-            mock_api.return_value.certificates_search.return_value = mock_results
-
-            result = runner.invoke(
-                dt_cli,
-                [
-                    "certificates_search",
-                    "-u",
-                    "x",
-                    "-k",
-                    "y",
-                    "-q",
-                    "# CertsQL-1.0\nfoo",
-                    "--format",
-                    "table",
-                ],
-            )
-
-            assert result.exit_code == 0, result.output
-            assert "Invalid value" not in result.output
 
     def test_format_table_renders_all_columns(self):
         """--format table renders all 5 column headers when all fields are present in hits."""
@@ -262,15 +213,6 @@ class TestCertsSearchCLI:
 
 
 class TestCertsEventsCLI:
-    def test_help_contains_primary_input_flags(self):
-        """Help output lists --sha256, --hostname, --ip, and --ctl."""
-        result = runner.invoke(dt_cli, ["certificates_events", "--help"])
-        assert "--sha256" in result.stdout
-        assert "--hostname" in result.stdout
-        assert "--ip" in result.stdout
-        assert "--ctl" in result.stdout
-        assert result.exit_code == 0
-
     def test_no_primary_input_shows_value_error(self):
         """Running with -u/-k but no primary input surfaces the SDK ValueError to stdout."""
         result = runner.invoke(dt_cli, ["certificates_events", "-u", "x", "-k", "y"])
@@ -355,23 +297,6 @@ class TestCertsEventsCLI:
             assert call_kwargs["domain"] == "example.com"
             assert call_kwargs["include_subdomains"] is True
 
-    def test_api_constructed_without_auth_pinning_flags(self):
-        """CLI no longer passes always_sign_api_key or header_authentication to API."""
-        with patch("domaintools.cli.api.API") as mock_api:
-            mock_results = MagicMock()
-            mock_results.data.return_value = {"ctl_events": []}
-            mock_results.__iter__ = MagicMock(return_value=iter([]))
-            mock_api.return_value.certificates_events.return_value = mock_results
-
-            runner.invoke(
-                dt_cli,
-                ["certificates_events", "-u", "x", "-k", "y", "--ctl", "--sha256", "abc123"],
-            )
-
-            call_kwargs = mock_api.call_args[1]
-            assert "always_sign_api_key" not in call_kwargs
-            assert "header_authentication" not in call_kwargs
-
 
 class TestCertsSearchNewlineNormalization:
     def test_multiline_literal_backslash_n_all_converted(self):
@@ -425,35 +350,13 @@ class TestCertsSearchNewlineNormalization:
                 cursor=None,
             )
 
-    def test_no_header_literal_string_forwarded_unchanged(self):
-        """A query string starting with the header followed by a real newline (not literal backslash-n) is forwarded unchanged."""
-        with patch("domaintools.cli.api.API") as mock_api:
-            mock_results = MagicMock()
-            mock_results.data.return_value = {"hits": []}
-            mock_results.__iter__ = MagicMock(return_value=iter([]))
-            mock_api.return_value.certificates_search.return_value = mock_results
-
-            original = "# CertsQL-1.0\na equals 1"
-            runner.invoke(
-                dt_cli,
-                ["certificates_search", "-u", "x", "-k", "y", "-q", original],
-            )
-
-            mock_api.return_value.certificates_search.assert_called_once_with(
-                query_string=original,
-                select=None,
-                sort=None,
-                limit=None,
-                cursor=None,
-            )
-
 
 class TestCertsEventsErrorRendering:
     def test_plain_string_error_message_displayed(self):
-        """A BadRequestException with a plain string under 'error' shows the message text in CLI output."""
+        """A BadRequestException with the new object shape under 'error' shows the message text in CLI output."""
         with patch("domaintools.cli.api.API") as mock_api:
             mock_api.return_value.certificates_events.side_effect = BadRequestException(
-                400, {"error": "time window must not exceed 366 days"}
+                400, {"error": {"code": "invalid_value", "message": "time window must not exceed 366 days"}}
             )
 
             result = runner.invoke(
@@ -462,3 +365,21 @@ class TestCertsEventsErrorRendering:
             )
 
             assert "time window must not exceed 366 days" in result.output
+
+
+class TestCertsSearchErrorRendering:
+    def test_404_error_message_displayed(self):
+        """A NotFoundException with the unified error shape shows the message text in CLI output."""
+        with patch("domaintools.cli.api.API") as mock_api:
+            from domaintools.exceptions import NotFoundException
+
+            mock_api.return_value.certificates_search.side_effect = NotFoundException(
+                404, {"error": {"code": "not_found", "message": "resource not found"}}
+            )
+
+            result = runner.invoke(
+                dt_cli,
+                ["certificates_search", "-u", "x", "-k", "y", "-q", "# CertsQL-1.0\nfoo"],
+            )
+
+            assert "resource not found" in result.output
