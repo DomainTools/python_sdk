@@ -26,6 +26,7 @@
 - [FIX] Correct Certificates product IDs to `certificate-search` and `certificate-events`.
 - [FIX] CLI `certificates_search` converts every literal `\n` in `--query-string`, not only the first.
 - [FIX] CLI events endpoint errors with a plain-string `error` field now display correctly instead of raising `AttributeError`.
+- [UPDATE] `ServiceException.__str__` now returns a clean human-readable message instead of the raw dict string. `str(e)` extracts `error.message` from the new Certs API error shape `{"error": {"code": "...", "message": "..."}}`, falls back to the plain string under `"error"` or `"detail"`, and for any other shape returns `str(reason)` unchanged. `e.reason` is unaffected and still holds the full raw dict. A new `e.message` property provides the same extraction.
 - [BREAKING] Removed plain key (query param) authentication (`AuthMode.PLAIN_KEY`). Only `HEADER` (`X-Api-Key`) and `HMAC` are now supported. `always_sign_api_key=False` and `header_authentication=False` both raise `ValueError`. CLI flags `--no-sign-api-key` and `--no-header-auth` are removed; the CLI now always uses `HEADER` by default. To use HMAC in code, pass `always_sign_api_key=True` to `API` or `auth_mode=AuthMode.HMAC` to a sub-client directly.
 
 ### 2.10.0
