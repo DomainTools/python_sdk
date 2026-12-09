@@ -38,6 +38,14 @@ def frozen_now():
 class TestConstruction:
     """Construction and eager key_sign_hash validation."""
 
+    def test_empty_key_raises_at_construction(self):
+        with pytest.raises(ValueError, match="API key must not be empty"):
+            DTAuth("user", "")
+
+    def test_none_key_raises_at_construction(self):
+        with pytest.raises(ValueError, match="API key must not be empty"):
+            DTAuth("user", None)
+
     def test_invalid_key_sign_hash_raises_at_construction(self):
         with pytest.raises(ValueError, match="Invalid value 'md5'"):
             DTAuth("user", "key", key_sign_hash="md5")
