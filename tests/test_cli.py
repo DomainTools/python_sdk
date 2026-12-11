@@ -385,6 +385,30 @@ class TestCertsSearchErrorRendering:
             assert "resource not found" in result.output
 
 
+class TestVerifySSL:
+    """DTCLICommand.run() must pass verify_ssl=True by default and False when --no-verify-ssl is given."""
+
+    def _make_mock_api(self, mock_api):
+        mock_results = MagicMock()
+        mock_results.data.return_value = {}
+        mock_api.return_value.domain_profile.return_value = mock_results
+
+    def test_verify_ssl_true_by_default(self):
+        with patch("domaintools.cli.api.API") as mock_api:
+            self._make_mock_api(mock_api)
+            runner.invoke(dt_cli, ["domain_profile", "-u", "x", "-k", "y", "-q", "example.com"])
+            assert mock_api.call_args[1]["verify_ssl"] is True
+
+    def test_verify_ssl_false_when_flag_passed(self):
+        with patch("domaintools.cli.api.API") as mock_api:
+            self._make_mock_api(mock_api)
+            runner.invoke(
+                dt_cli,
+                ["domain_profile", "-u", "x", "-k", "y", "-q", "example.com", "--no-verify-ssl"],
+            )
+            assert mock_api.call_args[1]["verify_ssl"] is False
+
+
 def _make_mock_api(method_name):
     mock_api = MagicMock()
     mock_result = MagicMock()

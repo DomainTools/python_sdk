@@ -1,5 +1,6 @@
 """Tests for domaintools.clients.iris — auth mode and routing."""
 
+from datetime import date, datetime
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -150,9 +151,6 @@ class TestIrisAPISpecsLoaded:
         assert isinstance(c.specs["iris"], dict)
 
 
-from datetime import date, datetime
-
-
 class FakeResults(dict):
     def __init__(self, results, fmt=None):
         super().__init__(results=list(results), results_count=len(results))
@@ -292,10 +290,11 @@ class TestIrisInvestigateValidation:
         call_kwargs = client._results.call_args[1]
         assert call_kwargs["tld"] == 123
 
-    def test_iris_investigate_date_params_currently_rejected_by_spec(self, client):
-        """spec validation currently rejects date objects for create_date before strftime coercion runs."""
-        with pytest.raises(ValueError, match="Expected string, got date"):
-            client.iris_investigate(domains="e.com", create_date=date(2024, 1, 2))
+    def test_iris_investigate_create_date_object_accepted(self, client):
+        """date objects for create_date are coerced before spec validation, so no ValueError is raised."""
+        client._results.return_value = FakeResults([])
+        client.iris_investigate(domains="e.com", create_date=date(2024, 1, 2))
+        assert client._results.call_args[1]["create_date"] == "2024-01-02"
 
 
 class TestIrisInvestigateInputHandling:
@@ -345,6 +344,40 @@ class TestIrisInvestigateInputHandling:
         call_kwargs = client._results.call_args[1]
         assert "domain" not in call_kwargs
         assert call_kwargs["irisql"] == "# IrisQL-1.0\nx"
+
+    @pytest.mark.parametrize(
+        "field,value",
+        [
+            ("data_updated_after", date(2024, 1, 2)),
+            ("data_updated_after", datetime(2024, 1, 2, 15, 30)),
+            ("expiration_date", date(2024, 1, 2)),
+            ("expiration_date", datetime(2024, 1, 2, 15, 30)),
+            ("create_date", date(2024, 1, 2)),
+            ("create_date", datetime(2024, 1, 2, 15, 30)),
+        ],
+    )
+    def test_iris_investigate_date_params_coerced(self, client, field, value):
+        """date and datetime values for date params are coerced to YYYY-MM-DD with no ValueError."""
+        client._results.return_value = FakeResults([])
+        client.iris_investigate(domains="e.com", **{field: value})
+        assert client._results.call_args[1][field] == "2024-01-02"
+
+    def test_iris_investigate_date_param_accepted_by_injected_spec(self, client):
+        """date passes spec validation and int still fails when spec declares a string date property."""
+        props = client.specs["iris"]["components"]["schemas"]["InvestigateRequestParameters"]["properties"]
+        props["data_updated_after"] = {"type": "string", "format": "date"}
+        try:
+            client._results.return_value = FakeResults([])
+            client.iris_investigate(domains="e.com", data_updated_after=date(2024, 1, 2))
+        finally:
+            del props["data_updated_after"]
+
+        with pytest.raises(ValueError, match="Invalid type for 'body.data_updated_after'"):
+            props["data_updated_after"] = {"type": "string", "format": "date"}
+            try:
+                client.iris_investigate(domains="e.com", data_updated_after=20240102)
+            finally:
+                del props["data_updated_after"]
 
 
 class TestIrisInvestigatePagination:

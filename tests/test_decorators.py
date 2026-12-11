@@ -1,4 +1,5 @@
 import pytest
+from datetime import date
 from unittest.mock import Mock, patch
 from domaintools.decorators import api_endpoint
 
@@ -35,6 +36,7 @@ def api_specs():
                                         "properties": {
                                             "name": {"type": "string"},
                                             "age": {"type": "integer"},
+                                            "since": {"type": "string", "format": "date"},
                                         },
                                     }
                                 }
@@ -249,3 +251,17 @@ class TestApiEndpointDecorator:
 
             call_kwargs = mock_validate.call_args[1]
             assert call_kwargs.get("parameters") == {}
+
+    def test_date_object_coerced_for_validation_only(self, mock_client):
+        """date values are coerced to YYYY-MM-DD strings before validation; the method body receives the original."""
+        received = {}
+
+        @api_endpoint(spec_name="v1", path="/users", methods="POST")
+        def create_user(since=None):
+            received["since"] = since
+            return "Success"
+
+        d = date(2024, 3, 15)
+        result = create_user(mock_client, since=d)
+        assert result == "Success"
+        assert received["since"] == d

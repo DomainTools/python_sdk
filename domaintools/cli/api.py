@@ -264,7 +264,7 @@ class DTCLICommand:
                 )  # Using output_format for RTUF endpoints to separate from other endpoints. This will be needed further along the process
             )
             out_file = params.pop("out_file", sys.stdout)
-            verify_ssl = params.pop("no_verify_ssl", False)
+            verify_ssl = not params.pop("no_verify_ssl", False)
             params.pop("no_sign_api_key", None)
             params.pop("no_header_authentication", None)
             source = None

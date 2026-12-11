@@ -201,17 +201,21 @@ def validate_domain_or_ip(value: str) -> str:
     if not value:
         raise ValueError("domain/IP must not be empty.")
     if "://" in value:
-        raise ValueError(
-            f"{value!r} looks like a URL — pass a bare domain or IP address without a scheme."
-        )
+        raise ValueError(f"{value!r} looks like a URL — pass a bare domain or IP address without a scheme.")
     if "/" in value:
-        raise ValueError(
-            f"{value!r} contains a path separator — pass a bare domain or IP address."
-        )
+        raise ValueError(f"{value!r} contains a path separator — pass a bare domain or IP address.")
     if "?" in value or "#" in value or "@" in value:
-        raise ValueError(
-            f"{value!r} contains URL structural characters — pass a bare domain or IP address."
-        )
+        raise ValueError(f"{value!r} contains URL structural characters — pass a bare domain or IP address.")
+    return value
+
+
+def to_date_string(value):
+    """
+    Return value as a YYYY-MM-DD string if it is date-like (date, datetime, or any object with strftime); otherwise return value unchanged.
+    Time components are intentionally truncated — not suitable for date-time fields.
+    """
+    if hasattr(value, "strftime"):
+        return value.strftime("%Y-%m-%d")
     return value
 
 
