@@ -1,11 +1,12 @@
 import json
 import pytest
 
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 
 from tests.responses import iris_investigate_data
 from tests.responses.expected_data import prune_domaintools_expected
 from tests.settings import utils
+from domaintools.utils import to_date_string
 
 
 def test_get_domain_age():
@@ -147,6 +148,31 @@ def test_validate_feeds_parameters_should_raise_error_if_asked_csv_format_for_do
         utils.validate_feeds_parameters(test_feeds_params)
 
     assert str(excinfo.value) == "csv format is not available in download API."
+
+
+class TestToDateString:
+    """to_date_string() coerces date-like objects to YYYY-MM-DD and passes other values through unchanged."""
+
+    def test_date_object_formatted(self):
+        """A date object is returned as a YYYY-MM-DD string."""
+        assert to_date_string(date(2024, 1, 2)) == "2024-01-02"
+
+    def test_datetime_truncated_to_date(self):
+        """A datetime object is truncated to its date part as a YYYY-MM-DD string."""
+        assert to_date_string(datetime(2024, 1, 2, 15, 30)) == "2024-01-02"
+
+    def test_string_passed_through(self):
+        """A string value is returned unchanged."""
+        assert to_date_string("2024-01-02") == "2024-01-02"
+
+    def test_none_passed_through(self):
+        """None is returned unchanged."""
+        assert to_date_string(None) is None
+
+    def test_dict_passed_through(self):
+        """A dict is returned unchanged (no strftime attribute)."""
+        d = {"year": 2024}
+        assert to_date_string(d) is d
 
 
 class TestValidateDomainOrIp:
