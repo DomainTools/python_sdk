@@ -383,3 +383,64 @@ class TestCertsSearchErrorRendering:
             )
 
             assert "resource not found" in result.output
+
+
+def _make_mock_api(method_name):
+    mock_api = MagicMock()
+    mock_result = MagicMock()
+    mock_result.data.return_value = {}
+    mock_result.__iter__ = MagicMock(return_value=iter([]))
+    getattr(mock_api.return_value, method_name).return_value = mock_result
+    return mock_api
+
+
+class TestCLIPaginationFlags:
+    """--all-results, --first-page-only, and --max-pages are forwarded to API methods."""
+
+    def test_detect_new_domains_all_results_true(self):
+        """--all-results forwards all_results=True to iris_detect_new_domains."""
+        mock_api = _make_mock_api("iris_detect_new_domains")
+        with patch("domaintools.cli.api.API", mock_api):
+            runner.invoke(dt_cli, ["iris_detect_new_domains", "-u", "x", "-k", "y", "--all-results"])
+        kw = mock_api.return_value.iris_detect_new_domains.call_args.kwargs
+        assert kw.get("all_results") is True
+
+    def test_detect_new_domains_first_page_only(self):
+        """--first-page-only forwards all_results=False to iris_detect_new_domains."""
+        mock_api = _make_mock_api("iris_detect_new_domains")
+        with patch("domaintools.cli.api.API", mock_api):
+            runner.invoke(dt_cli, ["iris_detect_new_domains", "-u", "x", "-k", "y", "--first-page-only"])
+        kw = mock_api.return_value.iris_detect_new_domains.call_args.kwargs
+        assert kw.get("all_results") is False
+
+    def test_detect_new_domains_max_pages(self):
+        """--max-pages 5 forwards max_pages=5 to iris_detect_new_domains."""
+        mock_api = _make_mock_api("iris_detect_new_domains")
+        with patch("domaintools.cli.api.API", mock_api):
+            runner.invoke(dt_cli, ["iris_detect_new_domains", "-u", "x", "-k", "y", "--all-results", "--max-pages", "5"])
+        kw = mock_api.return_value.iris_detect_new_domains.call_args.kwargs
+        assert kw.get("max_pages") == 5
+
+    def test_detect_monitors_all_results(self):
+        """--all-results forwards all_results=True to iris_detect_monitors."""
+        mock_api = _make_mock_api("iris_detect_monitors")
+        with patch("domaintools.cli.api.API", mock_api):
+            runner.invoke(dt_cli, ["iris_detect_monitors", "-u", "x", "-k", "y", "--all-results"])
+        kw = mock_api.return_value.iris_detect_monitors.call_args.kwargs
+        assert kw.get("all_results") is True
+
+    def test_iris_investigate_all_results(self):
+        """--all-results forwards all_results=True to iris_investigate."""
+        mock_api = _make_mock_api("iris_investigate")
+        with patch("domaintools.cli.api.API", mock_api):
+            runner.invoke(dt_cli, ["iris_investigate", "-u", "x", "-k", "y", "--domains", "example.com", "--all-results"])
+        kw = mock_api.return_value.iris_investigate.call_args.kwargs
+        assert kw.get("all_results") is True
+
+    def test_iris_investigate_max_pages(self):
+        """--max-pages 3 forwards max_pages=3 to iris_investigate."""
+        mock_api = _make_mock_api("iris_investigate")
+        with patch("domaintools.cli.api.API", mock_api):
+            runner.invoke(dt_cli, ["iris_investigate", "-u", "x", "-k", "y", "--domains", "example.com", "--all-results", "--max-pages", "3"])
+        kw = mock_api.return_value.iris_investigate.call_args.kwargs
+        assert kw.get("max_pages") == 3

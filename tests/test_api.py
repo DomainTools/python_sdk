@@ -492,29 +492,50 @@ def test_iris_investigate_risk_score_threshold_with_scoreless_result():
 
 
 def test_iris_investigate_irisql_calls_results_with_irisql():
+    from domaintools.results import CursorPaginatedResults
+
     query = '# IrisQL-1.0\nDOMAIN CONTAINS "phishing"'
+    wire_kwargs = {"items_path": ("results",), "irisql": query}
     with patch.object(api.iris, "_results") as mock_results:
         api.iris_investigate(irisql=query)
         mock_results.assert_called_once_with(
             "iris-investigate",
             "/v1/iris-investigate/",
-            items_path=("results",),
-            irisql=query,
+            cls=CursorPaginatedResults,
+            pagination={
+                "all_results": False,
+                "max_pages": None,
+                "path": "/v1/iris-investigate/",
+                "request_kwargs": wire_kwargs,
+            },
+            **wire_kwargs,
         )
 
 
 def test_iris_investigate_irisql_with_pagination_kwargs():
+    from domaintools.results import CursorPaginatedResults
+
     query = '# IrisQL-1.0\nDOMAIN CONTAINS "phishing"'
+    wire_kwargs = {
+        "items_path": ("results",),
+        "irisql": query,
+        "page_size": 50,
+        "sort_by": "risk_score",
+        "position": 0,
+    }
     with patch.object(api.iris, "_results") as mock_results:
         api.iris_investigate(irisql=query, page_size=50, sort_by="risk_score", position=0)
         mock_results.assert_called_once_with(
             "iris-investigate",
             "/v1/iris-investigate/",
-            items_path=("results",),
-            irisql=query,
-            page_size=50,
-            sort_by="risk_score",
-            position=0,
+            cls=CursorPaginatedResults,
+            pagination={
+                "all_results": False,
+                "max_pages": None,
+                "path": "/v1/iris-investigate/",
+                "request_kwargs": wire_kwargs,
+            },
+            **wire_kwargs,
         )
 
 
@@ -561,31 +582,40 @@ def test_iris_detect_monitors():
     with pytest.raises(ValueError):
         api.iris_detect_monitors(include_counts=True)
 
-    detect_results = api.iris_detect_monitors()
+    detect_results = api.iris_detect_monitors(all_results=False)
     assert detect_results["total_count"] >= 1
 
-    detect_results = api.iris_detect_monitors(sort=["domain_counts_discovered", "term"])
+    detect_results = api.iris_detect_monitors(sort=["domain_counts_discovered", "term"], all_results=False)
     assert len(detect_results["monitors"]) >= 1
 
 
 @vcr.use_cassette
 def test_iris_detect_new_domains():
-    detect_results = api.iris_detect_new_domains(monitor_id="nAwmQg2pqg", sort=["risk_score"], order="desc")
+    detect_results = api.iris_detect_new_domains(
+        monitor_id="nAwmQg2pqg", sort=["risk_score"], order="desc", all_results=False
+    )
     assert detect_results["watchlist_domains"][0]["risk_score"] == 100
 
 
 @vcr.use_cassette
 def test_iris_detect_watched_domains():
-    detect_results = api.iris_detect_watched_domains()
+    detect_results = api.iris_detect_watched_domains(all_results=False)
     assert detect_results["count"] >= 0
 
     detect_results = api.iris_detect_watched_domains(
-        monitor_id="nAwmQg2pqg", sort=["risk_score"], order="desc"
+        monitor_id="nAwmQg2pqg", sort=["risk_score"], order="desc", all_results=False
     )
     assert len(detect_results["watchlist_domains"]) >= 1
 
-    detect_results = api.iris_detect_watched_domains(escalation_types="blocked")
+    detect_results = api.iris_detect_watched_domains(escalation_types="blocked", all_results=False)
     assert detect_results["count"] == 2
+
+
+@vcr.use_cassette
+def test_iris_detect_watched_domains_all_pages():
+    detect_results = api.iris_detect_watched_domains(all_results=True)
+    assert len(detect_results) == 150
+    assert detect_results.pages_fetched == 2
 
 
 @vcr.use_cassette
@@ -612,11 +642,19 @@ def test_iris_detect_escalate_domains():
 
 @vcr.use_cassette
 def test_iris_detect_ignored_domains():
-    detect_results = api.iris_detect_ignored_domains()
+    detect_results = api.iris_detect_ignored_domains(all_results=False)
     assert detect_results["count"] >= 1
 
-    detect_results = api.iris_detect_ignored_domains(monitor_id="DKObxJVjYJ")
+    detect_results = api.iris_detect_ignored_domains(monitor_id="DKObxJVjYJ", all_results=False)
     assert detect_results["count"] >= 1
+
+
+@vcr.use_cassette
+def test_iris_investigate_all_pages():
+    """Two-page iris_investigate fetch merges results and reports pages_fetched == 2."""
+    results = api.iris_investigate(domains="a.com,b.com,c.com,d.com", all_results=True)
+    assert len(results) == 4
+    assert results.pages_fetched == 2
 
 
 @vcr.use_cassette
@@ -975,7 +1013,6 @@ def test_rttf_api_key_not_leaked_full_flow():
 
     assert "api_key" not in session_info["parameters"]
     assert session_info["headers"].get("X-Api-Key") == "secret_key"
-
 
 
 def test_feeds_download_endpoint_does_not_require_time_params():
