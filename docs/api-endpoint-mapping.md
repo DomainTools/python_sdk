@@ -48,18 +48,18 @@ For RTTF feeds, the URL switches between `v1/feed/<slug>/` (streaming) and `v1/d
 |---|---|---|---|---|
 | `iris_enrich(*domains)` | POST | `/v1/iris-enrich/` | `Results` | `IrisAPI` |
 | `iris_enrich_cli(domains)` | POST | `/v1/iris-enrich/` | `Results` | `IrisAPI` |
-| `iris_investigate(...)` | GET / POST | `/v1/iris-investigate/` | `Results` | `IrisAPI` |
+| `iris_investigate(..., all_results=False)` | POST | `/v1/iris-investigate/` | `CursorPaginatedResults` | `IrisAPI` |
 
-> `iris_investigate` uses POST when `irisql` is provided (body = raw IrisQL string, params via query string); otherwise GET.
+> `iris_investigate` always uses POST. With `irisql`, the raw IrisQL string is the POST body and pagination params go in the query string; otherwise form-encoded body. Pass `all_results=True` to auto-paginate across all pages.
 
 ## Iris Detect - DetectAPI (`api.detect`)
 
 | Method | HTTP | URL | Result class | Client |
 |---|---|---|---|---|
-| `iris_detect_monitors()` | GET | `/v1/iris-detect/monitors/` | `Results` | `DetectAPI` |
-| `iris_detect_new_domains()` | GET | `/v1/iris-detect/domains/new/` | `Results` | `DetectAPI` |
-| `iris_detect_watched_domains()` | GET | `/v1/iris-detect/domains/watched/` | `Results` | `DetectAPI` |
-| `iris_detect_ignored_domains()` | GET | `/v1/iris-detect/domains/ignored/` | `Results` | `DetectAPI` |
+| `iris_detect_monitors(all_results=False)` | GET | `/v1/iris-detect/monitors/` | `OffsetPaginatedResults` | `DetectAPI` |
+| `iris_detect_new_domains(all_results=False)` | GET | `/v1/iris-detect/domains/new/` | `OffsetPaginatedResults` | `DetectAPI` |
+| `iris_detect_watched_domains(all_results=False)` | GET | `/v1/iris-detect/domains/watched/` | `OffsetPaginatedResults` | `DetectAPI` |
+| `iris_detect_ignored_domains(all_results=False)` | GET | `/v1/iris-detect/domains/ignored/` | `OffsetPaginatedResults` | `DetectAPI` |
 | `iris_detect_manage_watchlist_domains(ids, state)` | PATCH | `/v1/iris-detect/domains/` | `Results` | `DetectAPI` |
 | `iris_detect_escalate_domains(ids, type)` | POST | `/v1/iris-detect/escalations/` | `Results` | `DetectAPI` |
 
