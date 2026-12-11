@@ -52,13 +52,11 @@ class Results(MutableMapping, MutableSequence):
         url,
         items_path=(),
         response_path=("response",),
-        proxy_url=None,
         **kwargs,
     ):
         self.api = api
         self.product = product
         self.url = url
-        self.proxy_url = proxy_url
         self.items_path = items_path
         self.response_path = response_path
         self.kwargs = kwargs
@@ -353,72 +351,45 @@ class Results(MutableMapping, MutableSequence):
     def __exit__(self, *args):
         return
 
+    def _clone(self, **overrides) -> "Results":
+        """Return a new instance of the same class with kwargs overridden.
+
+        Strips ``format`` from the stored kwargs so the caller can supply the desired format via
+        ``overrides``. Subclasses extend this to carry extra constructor arguments (e.g. pagination
+        config) into format copies.
+        """
+        base_kwargs = {k: v for k, v in self.kwargs.items() if k != "format"}
+        return self.__class__(
+            api=self.api,
+            product=self.product,
+            url=self.url,
+            items_path=self.items_path,
+            response_path=self.response_path,
+            **base_kwargs,
+            **overrides,
+        )
+
     @property
     def json(self):
         if self._data is not None:
             return self
-        kwargs = {k: v for k, v in self.kwargs.items() if k != "format"}
-        return self.__class__(
-            format="json",
-            product=self.product,
-            url=self.url,
-            items_path=self.items_path,
-            response_path=self.response_path,
-            api=self.api,
-            **kwargs,
-        )
+        return self._clone(format="json")
 
     @property
     def jsonl(self):
-        kwargs = {k: v for k, v in self.kwargs.items() if k != "format"}
-        return self.__class__(
-            format="jsonl",
-            product=self.product,
-            url=self.url,
-            items_path=self.items_path,
-            response_path=self.response_path,
-            api=self.api,
-            **kwargs,
-        )
+        return self._clone(format="jsonl")
 
     @property
     def csv(self):
-        kwargs = {k: v for k, v in self.kwargs.items() if k != "format"}
-        return self.__class__(
-            format="csv",
-            product=self.product,
-            url=self.url,
-            items_path=self.items_path,
-            response_path=self.response_path,
-            api=self.api,
-            **kwargs,
-        )
+        return self._clone(format="csv")
 
     @property
     def xml(self):
-        kwargs = {k: v for k, v in self.kwargs.items() if k != "format"}
-        return self.__class__(
-            format="xml",
-            product=self.product,
-            url=self.url,
-            items_path=self.items_path,
-            response_path=self.response_path,
-            api=self.api,
-            **kwargs,
-        )
+        return self._clone(format="xml")
 
     @property
     def html(self):
-        kwargs = {k: v for k, v in self.kwargs.items() if k != "format"}
-        return self.__class__(
-            api=self.api,
-            product=self.product,
-            url=self.url,
-            items_path=self.items_path,
-            response_path=self.response_path,
-            format="html",
-            **kwargs,
-        )
+        return self._clone(format="html")
 
     def as_list(self):
         self._require_structured("as_list")
