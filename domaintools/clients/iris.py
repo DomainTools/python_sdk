@@ -7,6 +7,7 @@ from domaintools.filters import (
     filter_by_field,
     filter_by_riskscore,
 )
+from domaintools.utils import to_date_string
 
 
 @auto_patch_docstrings
@@ -22,9 +23,7 @@ class IrisAPI(BaseClient):
             raise ValueError("One or more domains to enrich must be provided")
 
         domains = ",".join(domains)
-        data_updated_after = kwargs.pop("data_updated_after", None)
-        if hasattr(data_updated_after, "strftime"):
-            data_updated_after = data_updated_after.strftime("%Y-%m-%d")
+        data_updated_after = to_date_string(kwargs.pop("data_updated_after", None))
 
         results = self._results(
             "iris-enrich",
@@ -70,9 +69,7 @@ class IrisAPI(BaseClient):
 
         if isinstance(domains, (list, tuple)):
             domains = ",".join(domains)
-        data_updated_after = kwargs.pop("data_updated_after", None)
-        if hasattr(data_updated_after, "strftime"):
-            data_updated_after = data_updated_after.strftime("%Y-%m-%d")
+        data_updated_after = to_date_string(kwargs.pop("data_updated_after", None))
 
         return self._results(
             "iris-enrich",
@@ -127,12 +124,9 @@ class IrisAPI(BaseClient):
 
         if isinstance(domains, (list, tuple)):
             domains = ",".join(domains)
-        if hasattr(data_updated_after, "strftime"):
-            data_updated_after = data_updated_after.strftime("%Y-%m-%d")
-        if hasattr(expiration_date, "strftime"):
-            expiration_date = expiration_date.strftime("%Y-%m-%d")
-        if hasattr(create_date, "strftime"):
-            create_date = create_date.strftime("%Y-%m-%d")
+        data_updated_after = to_date_string(data_updated_after)
+        expiration_date = to_date_string(expiration_date)
+        create_date = to_date_string(create_date)
         if isinstance(active, bool):
             kwargs["active"] = str(active).lower()
 

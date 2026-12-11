@@ -5,6 +5,7 @@ from typing import List, Union
 
 from domaintools.docstring_patcher import DocstringPatcher
 from domaintools.request_validator import RequestValidator
+from domaintools.utils import to_date_string
 
 
 def api_endpoint(spec_name: str, path: str, methods: Union[str, List[str]]):
@@ -59,7 +60,7 @@ def api_endpoint(spec_name: str, path: str, methods: Union[str, List[str]]):
                 # Otherwise, default to the first method defined in the decorator.
                 current_method = kwargs.get("method", normalized_methods[0])
 
-                filtered_arguments = {k: v for k, v in arguments.items() if v is not None}
+                filtered_arguments = {k: to_date_string(v) for k, v in arguments.items() if v is not None}
 
                 # Run Validation
                 # This will raise a ValueError and stop execution if validation fails.
