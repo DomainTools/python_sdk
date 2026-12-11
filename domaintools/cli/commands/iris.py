@@ -1,4 +1,6 @@
 import sys
+from typing import Optional
+
 import typer
 
 from domaintools.cli.main import dt_cli
@@ -26,7 +28,17 @@ def iris_investigate(
     irisql: str = typer.Option(
         None,
         "--irisql",
-        help="IrisQL query string (must begin with '# IrisQL-1.0'). Mutually exclusive with domain/filter params. Pagination kwargs (--page-size, --sort-by, --position) are still supported.",
+        help="IrisQL query string (must begin with '# IrisQL-1.0'). Mutually exclusive with domain/filter params. Pagination kwargs (--page-size, --sort-by, --position) are still supported. With --all-results, pagination continues from --position.",
+    ),
+    all_results: bool = typer.Option(
+        False,
+        "--all-results/--first-page-only",
+        help="Fetch all pages automatically (default: first page only).",
+    ),
+    max_pages: Optional[int] = typer.Option(
+        None,
+        "--max-pages",
+        help="Maximum number of pages to fetch when --all-results is set.",
     ),
     src_file: str = typer.Option(
         None,
@@ -56,7 +68,9 @@ def iris_investigate(
         help="Output format in {'list', 'json', 'xml', 'html'}",
         callback=DTCLICommand.validate_format_input,
     ),
-    out_file: typer.FileTextWrite = typer.Option(sys.stdout, "-o", "--out-file", help="Output file (defaults to stdout)"),
+    out_file: typer.FileTextWrite = typer.Option(
+        sys.stdout, "-o", "--out-file", help="Output file (defaults to stdout)"
+    ),
     no_verify_ssl: bool = typer.Option(
         False,
         "--no-verify-ssl",
@@ -110,7 +124,9 @@ def iris_enrich(
         help="Output format in {'list', 'json', 'xml', 'html'}",
         callback=DTCLICommand.validate_format_input,
     ),
-    out_file: typer.FileTextWrite = typer.Option(sys.stdout, "-o", "--out-file", help="Output file (defaults to stdout)"),
+    out_file: typer.FileTextWrite = typer.Option(
+        sys.stdout, "-o", "--out-file", help="Output file (defaults to stdout)"
+    ),
     no_verify_ssl: bool = typer.Option(
         False,
         "--no-verify-ssl",
