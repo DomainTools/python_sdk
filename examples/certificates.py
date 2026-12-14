@@ -85,14 +85,8 @@ email_results = client.certificates_search(email_query, limit=5)
 for cert in email_results:
     print(cert.get("sha256"))
 
-# --- Schema lookup (discover sortable fields and operators) ---
-print("\n=== Certificate search schema ===")
-schema = client.certificates_search_schema()
-print(schema.data())
-
 # --- Via the umbrella API (equivalent to the above) ---
 # from domaintools import API
 # api = API(None, os.environ["DT_KEY"])
 # results = api.certificates_search(query, limit=10)
 # events  = api.certificates_events(hostname="example.com")
-# schema  = api.certs.certificates_search_schema()

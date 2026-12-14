@@ -64,7 +64,7 @@ class TestCertsAPIPublicSurface:
                 "extra_request_params",
             )
         }
-        assert public_methods == {"certificates_search", "certificates_events", "certificates_search_schema"}
+        assert public_methods == {"certificates_search", "certificates_events"}
 
 
 class TestCertificatesSearch:

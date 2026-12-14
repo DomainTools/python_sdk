@@ -36,8 +36,7 @@ class CertsAPI(BaseClient):
         ``validity_duration_days``, ``public_key_bits``, ``issuer_common_name``,
         ``subject_common_name``, ``issuer_organization``, ``subject_organization``,
         ``issuer_locality``, ``subject_locality``, ``issuer_state_or_province``,
-        ``subject_state_or_province``. Use ``certificates_search_schema()`` for the
-        authoritative list.
+        ``subject_state_or_province``.
 
         **Response fields** (all accessible via ``results["key"]`` or ``results.data()["key"]``):
 
@@ -202,13 +201,3 @@ class CertsAPI(BaseClient):
             json_body=body,
         )
 
-    def certificates_search_schema(self):
-        """Return the field schema for the certificates search endpoint.
-
-        Routes to ``GET /v1/certificates/search/schema``.
-        """
-        return self._results(
-            "certificates-search-schema",
-            "/v1/certificates/search/schema",
-            response_path=(),
-        )
