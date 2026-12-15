@@ -274,6 +274,31 @@ results = api.iris_investigate(irisql=query, page_size=50, sort_by="risk_score",
 
 When `irisql` is set, any domain or filter parameters passed alongside it are silently ignored. IrisQL uses header-based authentication (`X-Api-Key`) automatically.
 
+Auto-pagination
+===================
+
+`iris_investigate` and the four Iris Detect list methods support auto-pagination. By default they return the first page only (backward-compatible). Pass `all_results=True` to fetch all pages automatically.
+
+```python
+# Stream all items across pages — memory-efficient, one page at a time
+results = api.iris_investigate("example.com", all_results=True)
+for item in results:
+    print(item["domain"])
+
+# Or process page by page (useful for batching)
+for page in results.iter_pages():
+    batch = list(page)
+    print(f"got {len(batch)} items")
+
+# Cap pages fetched
+results = api.iris_detect_new_domains(monitor_id="abc123", all_results=True, max_pages=5)
+print(results.pages_fetched)
+```
+
+> **Note**: Use `for item in results:` or `iter_pages()` for pagination. `.response()` only returns the first page and is not page-aware.
+
+See [docs/pagination.md](docs/pagination.md) for the full reference including async support, memory model, CLI flags, and manual pagination loops.
+
 Certificate API
 ===================
 

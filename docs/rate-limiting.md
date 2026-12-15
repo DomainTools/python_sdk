@@ -105,6 +105,7 @@ Pass `rate_limit_headroom=1.0` to restore the old exact behaviour.
 | `max_retries` | `1` | Retries per request on 503 |
 | `retry_delay` | `60.0` | Seconds before retry when no `Retry-After` header |
 | `strict_rate_limit` | `False` | Raise on account-fetch failure instead of warning |
+| `max_wait` | `None` | Max seconds the SDK will sleep before a request; raises `RateLimitWaitTooLongError` if exceeded |
 
 ### Opt-out examples
 
@@ -120,6 +121,9 @@ api = API(username, key, strict_rate_limit=True)
 
 # Raise immediately on 503 and slow down manually with a longer retry window
 api = API(username, key, max_retries=3, retry_delay=120.0)
+
+# Raise RateLimitWaitTooLongError instead of sleeping more than 30 seconds
+api = API(username, key, max_wait=30.0)
 ```
 
 ---
@@ -147,7 +151,7 @@ No `/v1/account` pre-fetch. No pacing. No 503 retries. Every 503 raises
 
 ## RTTF feeds (opt-in pacing)
 
-RTTF feeds (`nod`, `nad`, `noh`, `domainrdap`, `domaindiscovery`, `domain_risk`,
+RTTF feeds (`nod`, `nad`, `noh`, `domainrdap`, `domaindiscovery`, `domainrisk`,
 `domainhotlist`, `iphotlist`, `iprisk`) are provisioned with per-minute and
 per-hour limits in the `/v1/account` response. Limits vary by account tier. The
 table below shows example values only:
@@ -163,7 +167,7 @@ table below shows example values only:
 | `ip-hotlist-feed-(api)` | 2 | 120 |
 | `ip-risk-feed-(api)` | 2 | 120 |
 
-By default the `API` umbrella constructs `FeedsAPI` with `rate_limit=False` (`api.py:117`),
+By default the `API` umbrella constructs `FeedsAPI` with `rate_limit=False` (`api.py:123`),
 so no pacing is applied when going through `api.feeds`. To opt in, construct `FeedsAPI`
 directly:
 

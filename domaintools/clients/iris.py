@@ -1,5 +1,6 @@
 from domaintools.clients.base import BaseClient
 from domaintools.decorators import api_endpoint, auto_patch_docstrings
+from domaintools.results import CursorPaginatedResults
 from domaintools.filters import (
     DTResultFilter,
     filter_by_date_updated_after,
@@ -96,9 +97,21 @@ class IrisAPI(BaseClient):
         include_domains_with_missing_field=None,
         exclude_domains_with_missing_field=None,
         irisql=None,
+        all_results=False,
+        max_pages=None,
         **kwargs,
     ):
-        """Returns back a list of domains based on the provided filters."""
+        """Return domains matching the provided filters via Iris Investigate.
+
+        Pass all_results=True to fetch all pages automatically (default: first page only).
+        Use max_pages to cap the number of pages fetched.
+
+        Additional kwargs are forwarded to the API: page_size (int, default 500),
+        position (str, cursor to resume from), sort_by (str).
+        """
+        if max_pages is not None and max_pages < 1:
+            raise ValueError(f"max_pages must be >= 1, got {max_pages!r}")
+
         if domains is None and "domain" in kwargs:
             domains = kwargs.pop("domain")
 
@@ -108,12 +121,18 @@ class IrisAPI(BaseClient):
                     "Warning: irisql is set — ignoring 'domains' and other search parameters. "
                     "IrisQL query takes precedence."
                 )
+            wire_kwargs = {"items_path": ("results",), "irisql": irisql, **kwargs}
             return self._results(
                 "iris-investigate",
                 "/v1/iris-investigate/",
-                items_path=("results",),
-                irisql=irisql,
-                **kwargs,
+                cls=CursorPaginatedResults,
+                pagination={
+                    "all_results": all_results,
+                    "max_pages": max_pages,
+                    "path": "/v1/iris-investigate/",
+                    "request_kwargs": wire_kwargs,
+                },
+                **wire_kwargs,
             )
 
         if search_hash:
@@ -130,19 +149,32 @@ class IrisAPI(BaseClient):
         if isinstance(active, bool):
             kwargs["active"] = str(active).lower()
 
+        wire_kwargs = {
+            "domain": domains,
+            "data_updated_after": data_updated_after,
+            "expiration_date": expiration_date,
+            "create_date": create_date,
+            "items_path": ("results",),
+            **kwargs,
+        }
+
         results = self._results(
             "iris-investigate",
             "/v1/iris-investigate/",
-            domain=domains,
-            data_updated_after=data_updated_after,
-            expiration_date=expiration_date,
-            create_date=create_date,
-            items_path=("results",),
-            **kwargs,
+            cls=CursorPaginatedResults,
+            pagination={
+                "all_results": all_results,
+                "max_pages": max_pages,
+                "path": "/v1/iris-investigate/",
+                "request_kwargs": wire_kwargs,
+            },
+            **wire_kwargs,
         )
 
         if results.kwargs.get("format", "json") not in ("json", "jsonl"):
             return results
+
+        results.data()
 
         filtered_results = DTResultFilter(result_set=results).by(
             [

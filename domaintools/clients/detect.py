@@ -1,6 +1,7 @@
 from datetime import datetime
 
 from domaintools.clients.base import BaseClient
+from domaintools.results import OffsetPaginatedResults
 
 
 class DetectAPI(BaseClient):
@@ -12,9 +13,15 @@ class DetectAPI(BaseClient):
         order="desc",
         offset=0,
         limit=None,
+        all_results=False,
+        max_pages=None,
         **kwargs,
     ):
-        """Returns back a list of monitors in Iris Detect based on the provided filters."""
+        """Return monitors in Iris Detect matching the provided filters.
+
+        Pass all_results=True to fetch all pages automatically (default: first page only).
+        Use max_pages to cap the number of pages fetched.
+        """
         if include_counts:
             if not datetime_counts_since:
                 raise ValueError("Need to define datetime_counts_since when include_counts is True")
@@ -26,15 +33,22 @@ class DetectAPI(BaseClient):
             kwargs["datetime_counts_since"] = datetime_counts_since
         if sort:
             kwargs["sort[]"] = sort
+        _path = "/v1/iris-detect/monitors/"
+        _wire_kwargs = dict(
+            order=order, offset=offset, limit=limit, items_path=("monitors",), response_path=(), **kwargs
+        )
         return self._results(
             "iris-detect-monitors",
-            "/v1/iris-detect/monitors/",
-            order=order,
-            offset=offset,
-            limit=limit,
-            items_path=("monitors",),
-            response_path=(),
-            **kwargs,
+            _path,
+            cls=OffsetPaginatedResults,
+            pagination={
+                "all_results": all_results,
+                "max_pages": max_pages,
+                "path": _path,
+                "request_kwargs": _wire_kwargs,
+                "items_key": "monitors",
+            },
+            **_wire_kwargs,
         )
 
     def iris_detect_new_domains(
@@ -52,9 +66,15 @@ class DetectAPI(BaseClient):
         offset=0,
         limit=None,
         preview=None,
+        all_results=False,
+        max_pages=None,
         **kwargs,
     ):
-        """Returns back a list of new domains in Iris Detect based on the provided filters."""
+        """Return new domains in Iris Detect matching the provided filters.
+
+        Pass all_results=True to fetch all pages automatically (default: first page only).
+        Use max_pages to cap the number of pages fetched.
+        """
         if discovered_since:
             if isinstance(discovered_since, datetime):
                 kwargs["discovered_since"] = str(discovered_since.astimezone())
@@ -75,9 +95,8 @@ class DetectAPI(BaseClient):
             kwargs["order"] = order
         if mx_exists is not None:
             kwargs["mx_exists"] = mx_exists
-        return self._results(
-            "iris-detect-new-domains",
-            "/v1/iris-detect/domains/new/",
+        _path = "/v1/iris-detect/domains/new/"
+        _wire_kwargs = dict(
             monitor_id=monitor_id,
             search=search,
             include_domain_data=include_domain_data,
@@ -87,6 +106,19 @@ class DetectAPI(BaseClient):
             items_path=("watchlist_domains",),
             response_path=(),
             **kwargs,
+        )
+        return self._results(
+            "iris-detect-new-domains",
+            _path,
+            cls=OffsetPaginatedResults,
+            pagination={
+                "all_results": all_results,
+                "max_pages": max_pages,
+                "path": _path,
+                "request_kwargs": _wire_kwargs,
+                "items_key": "watchlist_domains",
+            },
+            **_wire_kwargs,
         )
 
     def iris_detect_watched_domains(
@@ -106,9 +138,15 @@ class DetectAPI(BaseClient):
         offset=0,
         limit=None,
         preview=None,
+        all_results=False,
+        max_pages=None,
         **kwargs,
     ):
-        """Returns back a list of watched domains in Iris Detect based on the provided filters."""
+        """Return watched domains in Iris Detect matching the provided filters.
+
+        Pass all_results=True to fetch all pages automatically (default: first page only).
+        Use max_pages to cap the number of pages fetched.
+        """
         if discovered_since:
             if isinstance(discovered_since, datetime):
                 kwargs["discovered_since"] = str(discovered_since.astimezone())
@@ -136,9 +174,8 @@ class DetectAPI(BaseClient):
             kwargs["order"] = order
         if mx_exists is not None:
             kwargs["mx_exists"] = mx_exists
-        return self._results(
-            "iris-detect-watched-domains",
-            "/v1/iris-detect/domains/watched/",
+        _path = "/v1/iris-detect/domains/watched/"
+        _wire_kwargs = dict(
             monitor_id=monitor_id,
             search=search,
             include_domain_data=include_domain_data,
@@ -148,6 +185,19 @@ class DetectAPI(BaseClient):
             items_path=("watchlist_domains",),
             response_path=(),
             **kwargs,
+        )
+        return self._results(
+            "iris-detect-watched-domains",
+            _path,
+            cls=OffsetPaginatedResults,
+            pagination={
+                "all_results": all_results,
+                "max_pages": max_pages,
+                "path": _path,
+                "request_kwargs": _wire_kwargs,
+                "items_key": "watchlist_domains",
+            },
+            **_wire_kwargs,
         )
 
     def iris_detect_manage_watchlist_domains(self, watchlist_domain_ids, state, **kwargs):
@@ -193,9 +243,15 @@ class DetectAPI(BaseClient):
         offset=0,
         limit=None,
         preview=None,
+        all_results=False,
+        max_pages=None,
         **kwargs,
     ):
-        """Returns back a list of ignored domains in Iris Detect based on the provided filters."""
+        """Return ignored domains in Iris Detect matching the provided filters.
+
+        Pass all_results=True to fetch all pages automatically (default: first page only).
+        Use max_pages to cap the number of pages fetched.
+        """
         if discovered_since:
             if isinstance(discovered_since, datetime):
                 kwargs["discovered_since"] = str(discovered_since.astimezone())
@@ -223,9 +279,8 @@ class DetectAPI(BaseClient):
             kwargs["order"] = order
         if mx_exists is not None:
             kwargs["mx_exists"] = mx_exists
-        return self._results(
-            "iris-detect-ignored-domains",
-            "/v1/iris-detect/domains/ignored/",
+        _path = "/v1/iris-detect/domains/ignored/"
+        _wire_kwargs = dict(
             monitor_id=monitor_id,
             search=search,
             include_domain_data=include_domain_data,
@@ -235,4 +290,17 @@ class DetectAPI(BaseClient):
             items_path=("watchlist_domains",),
             response_path=(),
             **kwargs,
+        )
+        return self._results(
+            "iris-detect-ignored-domains",
+            _path,
+            cls=OffsetPaginatedResults,
+            pagination={
+                "all_results": all_results,
+                "max_pages": max_pages,
+                "path": _path,
+                "request_kwargs": _wire_kwargs,
+                "items_key": "watchlist_domains",
+            },
+            **_wire_kwargs,
         )

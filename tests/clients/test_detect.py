@@ -8,6 +8,7 @@ import pytest
 
 from domaintools.auth.dt_auth import AuthMode, DTAuth
 from domaintools.clients.detect import DetectAPI
+from domaintools.results import OffsetPaginatedResults
 
 
 @pytest.fixture
@@ -176,8 +177,8 @@ class TestIrisDetectListParams:
 
     @pytest.mark.parametrize("method,product,path", LIST_METHODS)
     @pytest.mark.parametrize("param", ["discovered_since", "changed_since"])
-    def test_date_since_silently_dropped_pins_d9(self, client, method, product, path, param):
-        """Pins D9. Update when Q5 is decided."""
+    def test_date_since_silently_dropped(self, client, method, product, path, param):
+        """A plain date (not datetime) is silently dropped; the param is not forwarded to the API."""
         getattr(client, method)(**{param: date(2024, 1, 2)})
         call_kwargs = client._results.call_args[1]
         assert param not in call_kwargs
@@ -259,6 +260,90 @@ class TestIrisDetectEscalationParams:
     def test_new_domains_has_no_escalated_since_param(self):
         """iris_detect_new_domains does not accept escalated_since since it is not an escalation endpoint."""
         assert "escalated_since" not in inspect.signature(DetectAPI.iris_detect_new_domains).parameters
+
+
+MONITORS_PATH = "/v1/iris-detect/monitors/"
+WATCHLIST_PATHS = {
+    "iris_detect_new_domains": "/v1/iris-detect/domains/new/",
+    "iris_detect_watched_domains": "/v1/iris-detect/domains/watched/",
+    "iris_detect_ignored_domains": "/v1/iris-detect/domains/ignored/",
+}
+WATCHLIST_ITEMS_KEY = "watchlist_domains"
+
+
+class TestPaginationWiring:
+    """The 4 list methods pass cls=OffsetPaginatedResults and a pagination dict to _results()."""
+
+    def test_monitors_uses_offset_paginated_results(self, client):
+        """iris_detect_monitors passes cls=OffsetPaginatedResults to _results()."""
+        client.iris_detect_monitors()
+        assert client._results.call_args[1]["cls"] is OffsetPaginatedResults
+
+    def test_monitors_pagination_dict_present(self, client):
+        """iris_detect_monitors passes a pagination dict with all required keys."""
+        client.iris_detect_monitors()
+        pagination = client._results.call_args[1]["pagination"]
+        assert "all_results" in pagination
+        assert "max_pages" in pagination
+        assert "path" in pagination
+        assert "request_kwargs" in pagination
+        assert pagination["items_key"] == "monitors"
+
+    def test_monitors_all_results_not_in_wire_kwargs(self, client):
+        """all_results and max_pages are not forwarded as top-level wire kwargs."""
+        client.iris_detect_monitors(all_results=True, max_pages=5)
+        kw = client._results.call_args[1]
+        assert "all_results" not in kw
+        assert "max_pages" not in kw
+        assert kw["pagination"]["all_results"] is True
+        assert kw["pagination"]["max_pages"] == 5
+
+    @pytest.mark.parametrize("method,product,path", LIST_METHODS)
+    def test_list_method_uses_offset_paginated_results(self, client, method, product, path):
+        """Each list method (new/watched/ignored) passes cls=OffsetPaginatedResults to _results()."""
+        getattr(client, method)()
+        assert client._results.call_args[1]["cls"] is OffsetPaginatedResults
+
+    @pytest.mark.parametrize("method,product,path", LIST_METHODS)
+    def test_list_method_pagination_items_key(self, client, method, product, path):
+        """Each list method sets items_key='watchlist_domains' in the pagination dict."""
+        getattr(client, method)()
+        pagination = client._results.call_args[1]["pagination"]
+        assert pagination["items_key"] == "watchlist_domains"
+
+    @pytest.mark.parametrize("method,product,path", LIST_METHODS)
+    def test_list_method_pagination_path_matches_url(self, client, method, product, path):
+        """The pagination dict path matches the URL path passed to _results()."""
+        getattr(client, method)()
+        kw = client._results.call_args[1]
+        pagination = kw["pagination"]
+        assert pagination["path"] == path
+
+    @pytest.mark.parametrize("method,product,path", LIST_METHODS)
+    def test_list_method_all_results_not_in_wire_kwargs(self, client, method, product, path):
+        """all_results and max_pages are only in the pagination dict, not top-level wire kwargs."""
+        getattr(client, method)(all_results=True, max_pages=3)
+        kw = client._results.call_args[1]
+        assert "all_results" not in kw
+        assert "max_pages" not in kw
+        assert kw["pagination"]["all_results"] is True
+        assert kw["pagination"]["max_pages"] == 3
+
+    @pytest.mark.parametrize("method,product,path", LIST_METHODS)
+    def test_list_method_request_kwargs_excludes_pagination_keys(self, client, method, product, path):
+        """request_kwargs in pagination does not contain all_results or max_pages."""
+        getattr(client, method)(all_results=True, max_pages=2)
+        pagination = client._results.call_args[1]["pagination"]
+        rk = pagination["request_kwargs"]
+        assert "all_results" not in rk
+        assert "max_pages" not in rk
+
+    def test_max_pages_zero_raises(self, client):
+        """OffsetPaginatedResults raises ValueError when max_pages=0 is supplied."""
+        from domaintools.results import OffsetPaginatedResults as OPR
+
+        with pytest.raises(ValueError, match="max_pages"):
+            OPR(None, "prod", "http://x", max_pages=0)
 
 
 class TestIrisDetectManageWatchlist:

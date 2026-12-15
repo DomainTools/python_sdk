@@ -1,5 +1,8 @@
 from enum import Enum
 
+DEFAULT_MAX_PAGES = 1000
+DEFAULT_DETECT_PAGE_LIMIT = 100
+
 
 class Endpoint(Enum):
     FEED = "feed"

@@ -7,6 +7,7 @@ import pytest
 
 from domaintools.auth.dt_auth import AuthMode, DTAuth
 from domaintools.clients.iris import IrisAPI
+from domaintools.results import CursorPaginatedResults
 
 
 @pytest.fixture
@@ -154,6 +155,10 @@ class FakeResults(dict):
     def __init__(self, results, fmt=None):
         super().__init__(results=list(results), results_count=len(results))
         self.kwargs = {} if fmt is None else {"format": fmt}
+
+    def data(self):
+        """No-op; FakeResults data is already loaded."""
+        return self
 
 
 SAMPLE = [
@@ -373,3 +378,57 @@ class TestIrisInvestigateInputHandling:
                 client.iris_investigate(domains="e.com", data_updated_after=20240102)
             finally:
                 del props["data_updated_after"]
+
+
+class TestIrisInvestigatePagination:
+    """iris_investigate() uses CursorPaginatedResults and passes pagination config."""
+
+    def test_results_called_with_cursor_paginated_cls(self, client):
+        """iris_investigate() passes cls=CursorPaginatedResults to _results."""
+        client._results.return_value = FakeResults([])
+        client.iris_investigate(domains="e.com")
+        call_kwargs = client._results.call_args[1]
+        assert call_kwargs["cls"] is CursorPaginatedResults
+
+    def test_pagination_dict_present_in_results_call(self, client):
+        """iris_investigate() passes a pagination dict containing all_results and max_pages."""
+        client._results.return_value = FakeResults([])
+        client.iris_investigate(domains="e.com", all_results=True, max_pages=5)
+        call_kwargs = client._results.call_args[1]
+        pagination = call_kwargs["pagination"]
+        assert pagination["all_results"] is True
+        assert pagination["max_pages"] == 5
+        assert pagination["path"] == "/v1/iris-investigate/"
+
+    def test_all_results_not_in_wire_kwargs(self, client):
+        """all_results and max_pages are in pagination dict only, not forwarded to the API."""
+        client._results.return_value = FakeResults([])
+        client.iris_investigate(domains="e.com", all_results=True, max_pages=3)
+        call_kwargs = client._results.call_args[1]
+        assert "all_results" not in call_kwargs
+        assert "max_pages" not in call_kwargs
+        assert "all_results" not in call_kwargs.get("pagination", {}).get("request_kwargs", {})
+        assert "max_pages" not in call_kwargs.get("pagination", {}).get("request_kwargs", {})
+
+    def test_max_pages_zero_raises(self, client):
+        """max_pages=0 raises ValueError before any HTTP call is made."""
+        with pytest.raises(ValueError):
+            client.iris_investigate(domains="e.com", max_pages=0)
+
+    def test_irisql_branch_uses_cursor_paginated_cls(self, client):
+        """The irisql branch also passes cls=CursorPaginatedResults to _results."""
+        client._results.return_value = FakeResults([])
+        client.iris_investigate(irisql="# IrisQL-1.0\nx")
+        call_kwargs = client._results.call_args[1]
+        assert call_kwargs["cls"] is CursorPaginatedResults
+
+    def test_irisql_branch_all_results_not_in_wire_kwargs(self, client):
+        """irisql branch: all_results and max_pages are not forwarded as wire kwargs."""
+        client._results.return_value = FakeResults([])
+        client.iris_investigate(irisql="# IrisQL-1.0\nx", all_results=True, max_pages=2)
+        call_kwargs = client._results.call_args[1]
+        assert "all_results" not in call_kwargs
+        assert "max_pages" not in call_kwargs
+        pagination = call_kwargs["pagination"]
+        assert pagination["all_results"] is True
+        assert pagination["max_pages"] == 2

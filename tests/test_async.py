@@ -60,11 +60,13 @@ async def test_async_irisql_uses_raw_body():
     query = '# IrisQL-1.0\nDOMAIN CONTAINS "phishing"'
     mock_response = MagicMock()
     mock_response.status_code = 200
-    mock_response.json.return_value = {"response": {"results": [], "results_count": 0}}
+    mock_response.json.return_value = {"response": {"results": [], "results_count": 0, "has_more_results": False}}
 
-    with patch("domaintools_async.AsyncClient") as mock_client:
+    # IrisQL returns CursorPaginatedResults whose __awaitable__ uses httpx.AsyncClient directly.
+    with patch("httpx.AsyncClient") as mock_client:
         mock_session = AsyncMock()
-        mock_client.return_value.__aenter__.return_value = mock_session
+        mock_client.return_value.__aenter__ = AsyncMock(return_value=mock_session)
+        mock_client.return_value.__aexit__ = AsyncMock(return_value=False)
         mock_session.post.return_value = mock_response
 
         result = await api.iris_investigate(irisql=query)
@@ -80,11 +82,13 @@ async def test_async_irisql_with_pagination_kwargs():
     query = '# IrisQL-1.0\nDOMAIN CONTAINS "phishing"'
     mock_response = MagicMock()
     mock_response.status_code = 200
-    mock_response.json.return_value = {"response": {"results": [], "results_count": 0}}
+    mock_response.json.return_value = {"response": {"results": [], "results_count": 0, "has_more_results": False}}
 
-    with patch("domaintools_async.AsyncClient") as mock_client:
+    # IrisQL returns CursorPaginatedResults whose __awaitable__ uses httpx.AsyncClient directly.
+    with patch("httpx.AsyncClient") as mock_client:
         mock_session = AsyncMock()
-        mock_client.return_value.__aenter__.return_value = mock_session
+        mock_client.return_value.__aenter__ = AsyncMock(return_value=mock_session)
+        mock_client.return_value.__aexit__ = AsyncMock(return_value=False)
         mock_session.post.return_value = mock_response
 
         result = await api.iris_investigate(irisql=query, page_size=50, sort_by="risk_score")

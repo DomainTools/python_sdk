@@ -1,8 +1,12 @@
 # Changelog
 
 ### 3.0.0
+- [NEW] Auto-pagination for `iris_investigate` and the four Iris Detect list methods (`iris_detect_monitors`, `iris_detect_new_domains`, `iris_detect_watched_domains`, `iris_detect_ignored_domains`). Pass `all_results=True` to fetch all pages automatically; default is first page only (backward-compatible). Use `max_pages` to cap the number of pages fetched. `pages_fetched` attribute reports how many pages were retrieved.
+- [NEW] `iter_pages()` and `aiter_pages()` generators on paginated results for memory-efficient page-by-page access — only one page is held in memory at a time.
+- [NEW] CLI flags `--all-results` / `--first-page-only` and `--max-pages` on the five auto-paginating commands (`iris-investigate`, `iris-detect-monitors`, `iris-detect-new-domains`, `iris-detect-watched-domains`, `iris-detect-ignored-domains`).
+- [NEW] `docs/pagination.md`: full pagination reference covering access patterns, async support, CLI flags, memory model, and manual loop examples.
 - [NEW] Modular client architecture: the monolithic `API` class is backed by dedicated product clients (`DomainsAPI`, `IrisAPI`, `FeedsAPI`, `DetectAPI`, `AccountsAPI`, `IpsAPI`, `CertsAPI`) and a shared `BaseClient`. Clients can be imported and used directly. Namespaced access is supported alongside the existing flat API (`api.iris.iris_investigate()` and `api.iris_investigate()` both work).
-- [NEW] Certs API integration: four new endpoints: `certificates_search`, `certificates_events`, `certificates_search_schema`, `certificates_events_schema`. All use `X-Api-Key` header authentication. Available via `api.certs` or as top-level delegates on `API`.
+- [NEW] Certs API integration: three new endpoints: `certificates_search`, `certificates_events`, `certificates_search_schema`. All use `X-Api-Key` header authentication. Available via `api.certs` or as top-level delegates on `API`.
 - [NEW] Table output format for CLI `certificates_search` with auto-adapting columns when `--select` is used.
 - [NEW] `docs/v3-migration.md`: step-by-step upgrade guide from v2 to v3.
 - [UPDATE] Default auth mode changed to `HEADER` (`X-Api-Key`) for all product clients. Pass `auth_mode=AuthMode.HMAC` to opt back in to signed requests.

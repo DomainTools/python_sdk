@@ -222,10 +222,14 @@ class BaseClient:
                 "interval": timedelta(seconds=max(intervals) / self._rate_limit_headroom)
             }
 
-    def _results(self, product: str, path: str, cls=Results, **kwargs) -> Results:
+    def _results(
+        self, product: str, path: str, cls=Results, pagination: Optional[dict] = None, **kwargs
+    ) -> Results:
         """Return a Results object for the given product and path.
 
         Handles rate-limit pre-fetch, URL building, auth application, and bool normalisation.
+        When ``pagination`` is provided, its contents are passed as extra constructor kwargs
+        (e.g. ``all_results``, ``max_pages``, ``path``, ``request_kwargs``, ``items_key``).
         """
         if (
             product != "account-information"
@@ -261,4 +265,5 @@ class BaseClient:
             }
         )
 
-        return cls(self, product, uri, **params_with_auth)
+        extra = pagination if pagination is not None else {}
+        return cls(self, product, uri, **params_with_auth, **extra)
