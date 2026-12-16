@@ -2,7 +2,7 @@
 ===================
 
 [![PyPI version](https://badge.fury.io/py/domaintools_python_sdk.svg)](http://badge.fury.io/py/domaintools_python_sdk)
-[![CI Status](https://github.com/DomainTools/python_sdk/workflows/Tests/badge.svg)](https://github.com/DomainTools/python_sdk/actions)
+[![CI Status](https://github.com/DomainTools/python_sdk/workflows/DomainTools%20Python%20SDK%20CI%2FCD/badge.svg)](https://github.com/DomainTools/python_sdk/actions)
 [![Coverage Status](https://coveralls.io/repos/github/DomainTools/python_sdk/badge.svg?branch=main)](https://coveralls.io/github/DomainTools/python_sdk?branch=main)
 [![License](https://img.shields.io/github/license/mashape/apistatus.svg)](https://pypi.python.org/pypi/domaintools_python_sdk/)
 
@@ -27,54 +27,55 @@ Ideally, within a virtual environment.
 Using the API
 ===================
 
-To start out create an instance of the API - passing in your credentials
+Create a `DTAuth` credential object and pass it to whichever product client(s) you need:
 
 ```python
+from domaintools import DTAuth, IrisAPI, FeedsAPI, DomainsAPI, DetectAPI, IpsAPI, AccountsAPI
 
-from domaintools import API
+auth = DTAuth(USER_NAME, KEY)
 
-
-api = API(USER_NAME, KEY)
+iris    = IrisAPI(auth)
+feeds   = FeedsAPI(auth)
+domains = DomainsAPI(auth)
+detect  = DetectAPI(auth)
+ips     = IpsAPI(auth)
+accounts = AccountsAPI(auth)
 ```
 
-Every API endpoint is then exposed as a method on the API object, with any parameters that should be passed into that endpoint
-being passed in as method arguments:
+Each client exposes the endpoints for that product family:
 
 ```python
-api.iris_enrich('domaintools.com')
+iris.iris_investigate(domain='domaintools.com')
+iris.iris_enrich('domaintools.com')
+feeds.nod(after='-60')
+domains.domain_profile('domaintools.com')
 ```
 
-Namespaced Access
-===================
-
-In v3, each product family is also accessible as a named client attribute. Use namespaced
-access to scope calls to a specific product or to pass a single client to a helper function:
+Pass `None` as the username if you are only using header-authenticated endpoints (e.g. RTTF feeds):
 
 ```python
-api.iris.iris_investigate(domain='domaintools.com')
-api.feeds.nod(after='-60')
-api.domains.domain_profile('domaintools.com')
-api.detect.iris_detect_monitors()
-api.ips.host_domains('8.8.8.8')
-api.accounts.account_information()
-```
+from domaintools import DTAuth, FeedsAPI
 
-Individual clients can also be constructed directly, sharing a single `DTAuth` object:
-
-```python
-from domaintools.auth.dt_auth import DTAuth
-from domaintools.clients.feeds import FeedsAPI
-
-auth = DTAuth('my_user', 'my_key')
+auth  = DTAuth(None, KEY)
 feeds = FeedsAPI(auth)
 ```
 
-Pass `None` as the username if you are only using header-authenticated endpoints (RTTF feeds):
-
-```python
-auth = DTAuth(None, 'my_key')
-feeds = FeedsAPI(auth)
-```
+> **Legacy:** The umbrella `API` class is still fully supported. It creates all product clients under the hood and proxies every endpoint method, so existing code requires no changes. See [docs/migration.md](docs/migration.md) for a full upgrade guide from `domaintools_api`.
+>
+> ```python
+> from domaintools import API
+>
+> api = API(USER_NAME, KEY)
+> api.iris_enrich('domaintools.com')
+>
+> # Product clients are also accessible as named attributes
+> api.iris.iris_investigate(domain='domaintools.com')
+> api.feeds.nod(after='-60')
+> api.domains.domain_profile('domaintools.com')
+> api.detect.iris_detect_monitors()
+> api.ips.host_domains('8.8.8.8')
+> api.accounts.account_information()
+> ```
 
 You can get an overview of every endpoint that you can interact with using the builtin help function:
 

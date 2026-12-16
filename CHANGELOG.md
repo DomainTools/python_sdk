@@ -13,7 +13,7 @@ Initial release of `domaintools_python_sdk`.
 - [NEW] `domain_history` endpoint.
 - [NEW] Support for Real-Time Threat Feed endpoints: `nod`, `nad`, `noh`, `domainrdap`, `domaindiscovery`, `domainrisk`, `domainhotlist`, `iphotlist`, `iprisk`. Each feed supports `feed` (live streaming) and `download` (S3 batch) modes.
 - [NEW] `docs/pagination.md`: full pagination reference.
-- [NEW] `docs/v3-migration.md`: upgrade guide from the previous `domaintools_api` package.
+- [NEW] `docs/migration.md`: upgrade guide from the previous `domaintools_api` package.
 - [NEW] `UnsupportedFormatOperation` raised on dict/list access for non-JSON (XML/HTML) responses.
 - [UPDATE] Default auth mode is `HEADER` (`X-Api-Key`) for all product clients. Pass `auth_mode=AuthMode.HMAC` to use signed requests.
 - [UPDATE] Rate limiting: `RateLimiter.acquire()` owns pacing; 503 retry loop with `Retry-After` support; graceful degradation on failed `/v1/account` fetch; constructor kwargs `max_retries`, `retry_delay`, `strict_rate_limit`, `rate_limit_headroom`.
