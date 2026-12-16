@@ -1,0 +1,67 @@
+interactions:
+- request:
+    body: ''
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - identity
+      connection:
+      - keep-alive
+      host:
+      - api.domaintools.com
+      user-agent:
+      - python-httpx/0.28.1
+    method: GET
+    uri: https://api.domaintools.com/v1/feed/iphotlist/?after=-60&app_name=Python_SDK&app_version=1.0.0&top=5
+  response:
+    body:
+      string: '{"timestamp":"2026-12-16T08:16:50Z","ip":"2.27.67.253","pdns_resolutions":2,"bad_pdns_resolutions":1,"total_domains":5,"third_party_threats":1,"all_threats_combined_percent":80,"combined_phishing_percent":80,"combined_malware_percent":0,"combined_spam_percent":0,"asn":60404,"organization":"Ace
+        Data Centers Ii Llc","city":"Orem","country":"US","latitude":40.28457,"longitude":-111.67022,"all_threats_combined_count":4,"malicious_phishing":1,"malicious_malware":0,"malicious_spam":0,"compromised_phishing":0,"compromised_malware":0,"compromised_spam":0,"predicted_phishing":3,"predicted_malware":0,"predicted_spam":0,"all_threats_percent":20,"percent_phishing":20,"percent_malware":0,"percent_spam":0,"zerolist_domains":0,"zerolist_ip":false}
+
+        {"timestamp":"2026-12-16T08:16:50Z","ip":"80.190.80.60","pdns_resolutions":1,"bad_pdns_resolutions":1,"total_domains":1,"third_party_threats":1,"all_threats_combined_percent":100,"combined_phishing_percent":100,"combined_malware_percent":0,"combined_spam_percent":0,"asn":51167,"organization":"Contabo
+        GmbH","city":"Portsmouth","country":"GB","latitude":50.84417,"longitude":-1.06821,"all_threats_combined_count":1,"malicious_phishing":1,"malicious_malware":0,"malicious_spam":0,"compromised_phishing":0,"compromised_malware":0,"compromised_spam":0,"predicted_phishing":0,"predicted_malware":0,"predicted_spam":0,"all_threats_percent":100,"percent_phishing":100,"percent_malware":0,"percent_spam":0,"zerolist_domains":0,"zerolist_ip":false}
+
+        {"timestamp":"2026-12-16T08:16:50Z","ip":"57.131.201.173","pdns_resolutions":54,"bad_pdns_resolutions":54,"total_domains":66,"third_party_threats":66,"all_threats_combined_percent":100,"combined_phishing_percent":4,"combined_malware_percent":0,"combined_spam_percent":95,"asn":16276,"organization":"Ovh
+        Sp. Z O. O.","city":"Krzyki","country":"PL","latitude":51.0786,"longitude":17.0532,"all_threats_combined_count":66,"malicious_phishing":3,"malicious_malware":0,"malicious_spam":63,"compromised_phishing":0,"compromised_malware":0,"compromised_spam":0,"predicted_phishing":0,"predicted_malware":0,"predicted_spam":0,"all_threats_percent":100,"percent_phishing":4,"percent_malware":0,"percent_spam":95,"zerolist_domains":0,"zerolist_ip":false}
+
+        {"timestamp":"2026-12-16T08:16:50Z","ip":"149.120.182.18","pdns_resolutions":1999,"bad_pdns_resolutions":1058,"total_domains":3402,"third_party_threats":1735,"all_threats_combined_percent":51,"combined_phishing_percent":49,"combined_malware_percent":2,"combined_spam_percent":0,"asn":398478,"organization":"Cogent
+        Communications Llc","city":"Aberdeen","country":"HK","latitude":22.24831,"longitude":114.1524,"all_threats_combined_count":1752,"malicious_phishing":858,"malicious_malware":15,"malicious_spam":6,"compromised_phishing":797,"compromised_malware":59,"compromised_spam":0,"predicted_phishing":17,"predicted_malware":1,"predicted_spam":0,"all_threats_percent":50,"percent_phishing":48,"percent_malware":2,"percent_spam":0,"zerolist_domains":0,"zerolist_ip":false}
+
+        {"timestamp":"2026-12-16T08:16:50Z","ip":"156.241.65.67","pdns_resolutions":6,"bad_pdns_resolutions":3,"total_domains":7,"third_party_threats":3,"all_threats_combined_percent":71,"combined_phishing_percent":42,"combined_malware_percent":0,"combined_spam_percent":57,"asn":135097,"organization":"Cloudfly
+        Net Inc","city":"Aberdeen","country":"HK","latitude":22.24831,"longitude":114.1524,"all_threats_combined_count":5,"malicious_phishing":1,"malicious_malware":0,"malicious_spam":2,"compromised_phishing":0,"compromised_malware":0,"compromised_spam":0,"predicted_phishing":2,"predicted_malware":0,"predicted_spam":2,"all_threats_percent":42,"percent_phishing":14,"percent_malware":0,"percent_spam":28,"zerolist_domains":0,"zerolist_ip":false}
+
+        '
+    headers:
+      cache-control:
+      - no-store, no-cache, must-revalidate
+      content-security-policy:
+      - 'default-src * data: blob: ''unsafe-eval'' ''unsafe-inline'''
+      content-type:
+      - application/x-ndjson
+      date:
+      - Wed, 16 Dec 2026 08:17:49 GMT
+      expires:
+      - Thu, 19 Nov 1981 08:52:00 GMT
+      pragma:
+      - no-cache
+      set-cookie:
+      - dtsession=p0omkksq7ltg2gavus9l8ctjc2keod952kpahb4j96mj9nea7urh7l3v37v05r8jvkqbj75iurdqelgd6babuvabu3hvk2ln5ti1qes;
+        expires=Fri, 15 Jan 2027 08:17:49 GMT; Max-Age=2592000; path=/; domain=.domaintools.com;
+        secure; HttpOnly; SameSite=Lax
+      - 0566fae076d9b6615cd8f47a9e9500f2=1916f963f729ed24c3219ac4f0243020; path=/;
+        HttpOnly
+      - c110362fe9c86b28e7af855ec0175a86=66dc382e4062817c764f1cfdf07e00d2; path=/;
+        HttpOnly; Secure; SameSite=None
+      strict-transport-security:
+      - max-age=31536000; includeSubDomains
+      transfer-encoding:
+      - chunked
+      x-request-id:
+      - 67e6fcd8-ec30-48d6-a4d3-36d2ede2f421
+      x-time:
+      - '81943'
+    status:
+      code: 200
+      message: OK
+version: 1

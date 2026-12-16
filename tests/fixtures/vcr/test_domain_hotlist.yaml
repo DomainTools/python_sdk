@@ -1,0 +1,62 @@
+interactions:
+- request:
+    body: ''
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - identity
+      connection:
+      - keep-alive
+      host:
+      - api.domaintools.com
+      user-agent:
+      - python-httpx/0.28.1
+    method: GET
+    uri: https://api.domaintools.com/v1/feed/domainhotlist/?after=-60&app_name=Python_SDK&app_version=1.0.0&top=5
+  response:
+    body:
+      string: '{"timestamp":"2026-12-16T08:17:16Z","domain":"apps-nbalive-sohu.com","phishing_risk":99,"malware_risk":99,"spam_risk":99,"proximity_risk":100,"overall_risk":100,"expires":"2026-12-17T08:13:17Z"}
+
+        {"timestamp":"2026-12-16T08:17:09Z","domain":"web-zuqiu-qq.com","phishing_risk":99,"malware_risk":99,"spam_risk":99,"proximity_risk":100,"overall_risk":100,"expires":"2026-12-17T08:13:57Z"}
+
+        {"timestamp":"2026-12-16T08:17:17Z","domain":"cba-zhibotv-youku.com.cn","phishing_risk":99,"malware_risk":99,"spam_risk":99,"proximity_risk":100,"overall_risk":100,"expires":"2026-12-17T08:13:57Z"}
+
+        {"timestamp":"2026-12-16T08:17:11Z","domain":"1xbet-ifw13.top","phishing_risk":99,"malware_risk":99,"spam_risk":99,"proximity_risk":100,"overall_risk":100,"expires":"2026-12-17T08:13:57Z"}
+
+        {"timestamp":"2026-12-16T08:17:16Z","domain":"zh-nba-letv.com","phishing_risk":99,"malware_risk":99,"spam_risk":99,"proximity_risk":100,"overall_risk":100,"expires":"2026-12-17T08:13:17Z"}
+
+        '
+    headers:
+      cache-control:
+      - no-store, no-cache, must-revalidate
+      content-length:
+      - '961'
+      content-security-policy:
+      - 'default-src * data: blob: ''unsafe-eval'' ''unsafe-inline'''
+      content-type:
+      - application/x-ndjson
+      date:
+      - Wed, 16 Dec 2026 08:17:49 GMT
+      expires:
+      - Thu, 19 Nov 1981 08:52:00 GMT
+      pragma:
+      - no-cache
+      set-cookie:
+      - dtsession=fitgt899f1jnkdp9k3nk2cmsnefkrnd1rpvesed0qa3tsu9d7m54uaefgqce1bq9h375rcq9aj4409elgrh7mn88hpunet2rlla7dn7;
+        expires=Fri, 15 Jan 2027 08:17:49 GMT; Max-Age=2592000; path=/; domain=.domaintools.com;
+        secure; HttpOnly; SameSite=Lax
+      - 0566fae076d9b6615cd8f47a9e9500f2=615c9729c0c91cf4f2fb97f1f8caf9d0; path=/;
+        HttpOnly
+      - c110362fe9c86b28e7af855ec0175a86=66dc382e4062817c764f1cfdf07e00d2; path=/;
+        HttpOnly; Secure; SameSite=None
+      strict-transport-security:
+      - max-age=31536000; includeSubDomains
+      x-request-id:
+      - 4eea7817-587a-4c36-9cb9-d82c97cbd28c
+      x-time:
+      - '117133'
+    status:
+      code: 200
+      message: OK
+version: 1

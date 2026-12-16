@@ -1,0 +1,62 @@
+interactions:
+- request:
+    body: ''
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - identity
+      connection:
+      - keep-alive
+      host:
+      - api.domaintools.com
+      user-agent:
+      - python-httpx/0.28.1
+    method: GET
+    uri: https://api.domaintools.com/v1/feed/nod/?after=-60&app_name=Python_SDK&app_version=1.0.0&top=5
+  response:
+    body:
+      string: '{"timestamp":"2026-12-16T08:17:39Z","domain":"dltjdwn682.gov.bh"}
+
+        {"timestamp":"2026-12-16T08:17:39Z","domain":"dallinglegal.com"}
+
+        {"timestamp":"2026-12-16T08:17:39Z","domain":"tharuay.com"}
+
+        {"timestamp":"2026-12-16T08:17:39Z","domain":"xn--z4q4q549dsn0a.cn"}
+
+        {"timestamp":"2026-12-16T08:17:39Z","domain":"mypathofservice.com"}
+
+        '
+    headers:
+      cache-control:
+      - no-store, no-cache, must-revalidate
+      content-length:
+      - '328'
+      content-security-policy:
+      - 'default-src * data: blob: ''unsafe-eval'' ''unsafe-inline'''
+      content-type:
+      - application/x-ndjson
+      date:
+      - Wed, 16 Dec 2026 08:17:42 GMT
+      expires:
+      - Thu, 19 Nov 1981 08:52:00 GMT
+      pragma:
+      - no-cache
+      set-cookie:
+      - dtsession=49cioeuc6j3uo030mic4p5olbrn4en07beerjrmjtdui4e0rak0uklsinmm6q4q87vkl2larm3beu281of2ic92vopviltncdqdq2jg;
+        expires=Fri, 15 Jan 2027 08:17:42 GMT; Max-Age=2592000; path=/; domain=.domaintools.com;
+        secure; HttpOnly; SameSite=Lax
+      - 0566fae076d9b6615cd8f47a9e9500f2=9ae3c3a3046d296b8a05ca038ff6c9ab; path=/;
+        HttpOnly
+      - c110362fe9c86b28e7af855ec0175a86=2c33220c626350e6af33283d4b6db784; path=/;
+        HttpOnly; Secure; SameSite=None
+      strict-transport-security:
+      - max-age=31536000; includeSubDomains
+      x-request-id:
+      - 8323106d-3a16-4828-817a-60b2bbb31db7
+      x-time:
+      - '81800'
+    status:
+      code: 200
+      message: OK
+version: 1

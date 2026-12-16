@@ -1,0 +1,61 @@
+interactions:
+- request:
+    body: '{"app_name": "Python_SDK", "app_version": "1.0.0", "state": "watched",
+      "watchlist_domain_ids": ["gae08rdVWG"]}'
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - gzip, deflate
+      connection:
+      - keep-alive
+      content-length:
+      - '103'
+      content-type:
+      - application/json
+      host:
+      - api.domaintools.com
+      user-agent:
+      - python-httpx/0.28.1
+    method: PATCH
+    uri: https://api.domaintools.com/v1/iris-detect/domains/
+  response:
+    body:
+      string: !!binary |
+        H4sIAAAAAAAAA1WOUYvCMBCE/0tevZRNbXttnu7NPyAKikhMlhiuJtBdFBH/uwkV7lz2ab4ZZh7i
+        Ztiex0B8dOliQiSh9w9BbBiFnik68SVmmiWfkh+RzfiLU2XTpbKx4EA2XXFCd3RztIa6kfAtl7Cu
+        QTe9VkMF0AHALvvt2UT/YW4lDBLaNfS6bTRANfTD2xxc6TUI/eQ221VWDFHwMedP94xCZPST4ZAi
+        LRiJ1c88l1MaqYz8H/mr7KSqpepKpcrf5H3lFgC5XzwPzxcEp2KJHwEAAA==
+    headers:
+      cache-control:
+      - no-store, no-cache, must-revalidate
+      content-encoding:
+      - gzip
+      content-security-policy:
+      - 'default-src * data: blob: ''unsafe-eval'' ''unsafe-inline'''
+      content-type:
+      - application/json
+      date:
+      - Wed, 16 Dec 2026 08:18:14 GMT
+      expires:
+      - Thu, 19 Nov 1981 08:52:00 GMT
+      pragma:
+      - no-cache
+      set-cookie:
+      - dtsession=u92jr18p0e8eifq8oqu5f6kej5a7fte8pqhk2u3ttie05raolmkhvnsbpaqgb2e4qq5phj1n0rfm3db6a0fqg3ibu9jsj3m8ad8foqq;
+        expires=Fri, 15 Jan 2027 08:18:14 GMT; Max-Age=2592000; path=/; domain=.domaintools.com;
+        secure; HttpOnly; SameSite=Lax
+      - c110362fe9c86b28e7af855ec0175a86=2c33220c626350e6af33283d4b6db784; path=/;
+        HttpOnly; Secure; SameSite=None
+      strict-transport-security:
+      - max-age=31536000; includeSubDomains
+      transfer-encoding:
+      - chunked
+      vary:
+      - Accept-Encoding
+      x-time:
+      - '118411'
+    status:
+      code: 200
+      message: OK
+version: 1

@@ -1,0 +1,62 @@
+interactions:
+- request:
+    body: ''
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - identity
+      connection:
+      - keep-alive
+      host:
+      - api.domaintools.com
+      user-agent:
+      - python-httpx/0.28.1
+    method: GET
+    uri: https://api.domaintools.com/v1/feed/noh/?after=-60&app_name=Python_SDK&app_version=1.0.0&top=5
+  response:
+    body:
+      string: '{"timestamp":"2026-12-16T08:17:42Z","domain":"uniquecreationsbyanita.cdn-2.obs.myhuaweicloud.com"}
+
+        {"timestamp":"2026-12-16T08:17:42Z","domain":"padespan.muzsev.com"}
+
+        {"timestamp":"2026-12-16T08:17:42Z","domain":"d1mjupwwpc10v5.obs.myhuaweicloud.com"}
+
+        {"timestamp":"2026-12-16T08:17:42Z","domain":"adf9b78e7c6ad46c8b2aa6f5eee74bb7f-dfw4.rover.na.roblox.net"}
+
+        {"timestamp":"2026-12-16T08:17:42Z","domain":"1797408989092441710-a4d97321c41d1458c56014115.tp.tulgey.io"}
+
+        '
+    headers:
+      cache-control:
+      - no-store, no-cache, must-revalidate
+      content-length:
+      - '466'
+      content-security-policy:
+      - 'default-src * data: blob: ''unsafe-eval'' ''unsafe-inline'''
+      content-type:
+      - application/x-ndjson
+      date:
+      - Wed, 16 Dec 2026 08:17:42 GMT
+      expires:
+      - Thu, 19 Nov 1981 08:52:00 GMT
+      pragma:
+      - no-cache
+      set-cookie:
+      - dtsession=p9dtbchfm3lqu7rlne0rcugb6lv7u43d5g0npm8ea6i117v9tp5deppor14dmpvpg5i0te6od35a1m7i5mei9jmvqm296lscrsi8b8d;
+        expires=Fri, 15 Jan 2027 08:17:42 GMT; Max-Age=2592000; path=/; domain=.domaintools.com;
+        secure; HttpOnly; SameSite=Lax
+      - 0566fae076d9b6615cd8f47a9e9500f2=9ae3c3a3046d296b8a05ca038ff6c9ab; path=/;
+        HttpOnly
+      - c110362fe9c86b28e7af855ec0175a86=2c33220c626350e6af33283d4b6db784; path=/;
+        HttpOnly; Secure; SameSite=None
+      strict-transport-security:
+      - max-age=31536000; includeSubDomains
+      x-request-id:
+      - 34d7e6d7-2552-4a40-b72f-0cfe44139149
+      x-time:
+      - '85335'
+    status:
+      code: 200
+      message: OK
+version: 1

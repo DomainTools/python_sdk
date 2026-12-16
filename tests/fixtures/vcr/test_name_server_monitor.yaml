@@ -1,0 +1,57 @@
+interactions:
+- request:
+    body: ''
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - gzip, deflate
+      connection:
+      - keep-alive
+      host:
+      - api.domaintools.com
+      user-agent:
+      - python-httpx/0.28.1
+    method: GET
+    uri: https://api.domaintools.com/v1/name-server-monitor?app_name=Python_SDK&app_version=1.0.0&days_back=0&page=1&query=google.com
+  response:
+    body:
+      string: !!binary |
+        H4sIAAAAAAAAAyWMQQrDMAwE/7LnpMg+5OCvhBBEKkzAtoKt9hLy9wp6G2bYvdFlXNqGIN0oZz0N
+        KRDRhDebS0SKyxziHBZMaFxlH9K/0j1l1VzkdWj1ZGpcXJLzxdmn4Q/7oZ/mr37JRboNpHV7nh8C
+        O6IgegAAAA==
+    headers:
+      access-control-allow-origin:
+      - '*'
+      cache-control:
+      - no-store, no-cache, must-revalidate
+      content-encoding:
+      - gzip
+      content-security-policy:
+      - 'default-src * data: blob: ''unsafe-eval'' ''unsafe-inline'''
+      content-type:
+      - application/json;charset=utf-8
+      date:
+      - Wed, 16 Dec 2026 08:16:49 GMT
+      expires:
+      - Thu, 19 Nov 1981 08:52:00 GMT
+      pragma:
+      - no-cache
+      set-cookie:
+      - dtsession=fkicqehqd753deanhe59u8q6uqb85jlb6ch1bei27o1inee1cr76freehkd3ktnaruaa092j1vns9ilngac95bgqvpq4i0n2ku6q38q;
+        expires=Fri, 15 Jan 2027 08:16:49 GMT; Max-Age=2592000; path=/; domain=.domaintools.com;
+        secure; HttpOnly; SameSite=Lax
+      - c110362fe9c86b28e7af855ec0175a86=53e934f967a60c01890e87f97e0db681; path=/;
+        HttpOnly; Secure; SameSite=None
+      strict-transport-security:
+      - max-age=31536000; includeSubDomains
+      transfer-encoding:
+      - chunked
+      vary:
+      - Accept-Encoding
+      x-time:
+      - '78943'
+    status:
+      code: 200
+      message: OK
+version: 1

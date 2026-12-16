@@ -1,0 +1,211 @@
+interactions:
+- request:
+    body: ''
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - gzip, deflate
+      connection:
+      - keep-alive
+      host:
+      - api.domaintools.com
+      user-agent:
+      - python-httpx/0.28.1
+    method: GET
+    uri: https://api.domaintools.com/v1/iris-detect/domains/watched/?app_name=Python_SDK&app_version=1.0.0&include_domain_data=false&offset=0
+  response:
+    body:
+      string: !!binary |
+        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
+        IlH7r7q8LKAGDNCWlZqwlL3Vp/8ALgxlHr8aAAA=
+    headers:
+      cache-control:
+      - no-store, no-cache, must-revalidate
+      content-encoding:
+      - gzip
+      content-security-policy:
+      - 'default-src * data: blob: ''unsafe-eval'' ''unsafe-inline'''
+      content-type:
+      - application/json
+      date:
+      - Wed, 16 Dec 2026 08:17:31 GMT
+      expires:
+      - Thu, 19 Nov 1981 08:52:00 GMT
+      pragma:
+      - no-cache
+      set-cookie:
+      - dtsession=7mvkti8077dlvjj4p8vcqgh4vpmlhciirrds470dbhpr4u3ct52j35cqrh9gpjir49152iukcc1rufqrhnp9qjaibjjm951cu3o4d4p;
+        expires=Fri, 15 Jan 2027 08:17:31 GMT; Max-Age=2592000; path=/; domain=.domaintools.com;
+        secure; HttpOnly; SameSite=Lax
+      - c110362fe9c86b28e7af855ec0175a86=2c33220c626350e6af33283d4b6db784; path=/;
+        HttpOnly; Secure; SameSite=None
+      strict-transport-security:
+      - max-age=31536000; includeSubDomains
+      transfer-encoding:
+      - chunked
+      vary:
+      - Accept-Encoding
+      x-time:
+      - '115261'
+    status:
+      code: 200
+      message: OK
+- request:
+    body: ''
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - gzip, deflate
+      connection:
+      - keep-alive
+      host:
+      - api.domaintools.com
+      user-agent:
+      - python-httpx/0.28.1
+    method: GET
+    uri: https://api.domaintools.com/v1/iris-detect/domains/watched/?app_name=Python_SDK&app_version=1.0.0&include_domain_data=false&monitor_id=nAwmQg2pqg&offset=0&order=desc&sort%5B%5D=risk_score
+  response:
+    body:
+      string: !!binary |
+        H4sIAAAAAAAAA82YUXObOBDHv0qG19qMJJAAPV0yyXTmkvSumUzctNNhZJAxNUYOKIlzmXz3W4Ht
+        ENfBwb5e6ieQFmnZ/Xn/Kx6te6GjcZaWOozVVKR5afFvj1aphZYWr2dlbPWsehaGfJ8Sr58olWTS
+        jtQU5oz1LTxoiUind9JYp2Wk7mQh4zCuVyKIsD7y+8S/RIxTxhG1WeAghL6CfTQWebLZ2OMEc0ps
+        VP2McZGWkxDWL8AUI9QcCFeujG6z7IVtCL7OVC5zDdOP1qxQ83Sa6ofFGnpcSKFDGB6lmawsxmk5
+        TvPE4gHrWVOR3QuzowM35UxM4apnybs0lnkEw98WETrIxdREoJAJBLUQuYYbM3ZQygIiYn1/eoLV
+        5qGcwzy4MhJZKWH/LAav63im5vKvwfw6PztP/hQwIstIZEKnapGf5/tQP8xMyIaZiiZVpqqnj4Nh
+        dnwjvOGDia55NRm/DCx2OcTWZTaivhcEX5/tQniIW2muZVLUe37QstT4j/oNtVJZWWX+6Tu8icpT
+        rYowjY1nVn54P/2ckNlNYsGkKMs0yTus2HjkZxSws/S4+n1AiCNkPfVaca1Blf1oXBRqKu1xZkd5
+        J2aDPsKXmHLH5yiwqRe0MItJH1MTWtfhmL0rs0GD2cBfMuvTNmibnAJIswMRx4Usy3ZolyGtwPsx
+        uDhE+dnZp79/wvZ/o2WZMeRC7ehGS42LoUXtSYvHHWxTRt5Ki/cKLSaRe8LCSBdWghUrwS9mZSjc
+        QzI/vvNOfg9WnE6siChSt7kZjiYLOZxmTVbSvJ0W0ke0T5Cpa5hxArWFoldpcSrj4BIF3HiLbOq4
+        m2hx9y8tW2BxG7C49E1i+JKVhjS2slJFc6mF/9yc3nw+ud5FC+kXPD9Tg+GMrGvhKgPBIv+BT5iH
+        dtLC3iZPai7CUozk0puBdzUkH4/m/nSLN8wmvuNg/xco8xaycynjBdFazd5e/mhV0fyq/CFOHZu5
+        tL38IVK9rWe6wc3lz98faJe1E+03iabOkmjzWFekt7R3dTQrDM5PrpOri0/x+eCdat8qWdBSIdPZ
+        dOuqlieAXOqdAHFd6KRt7G0BBAMgmLu+qXibAWHO3oA4XjsgZotnQFZ8tOHR0MMO7X8dzIqP2cnk
+        /upzfnr0Xtq4xkc3bazh0CKbyMJssdZFbVNGt4+8voMuCTKpx4ZN9iontBJxeol8Tl3DSeAHGzhx
+        8d6ckC2cmC1WnGCyBAW/AGXb+a/RHyVCIr+IrwYf360/MgwwE1pzXKQ7MCDicqbiSJS628eCSgwx
+        9DtQKjxOA5sg3P6xALQEYQCVu8FrB6/9S4VZYh0BSOmbTvTe4FRh/zQYXOzSxbhOckS9ydEJW+8b
+        4N/CqvMx4xSihW3XwYx5v/GJfuUxrTwmO3AVqa7SYxDBppxBnBCzPX/bQR4b6QF76r7C03+gPO0F
+        pak7eIdy0tCTH+KcHX1xEX0/PVklAMo0Xv+KA/toBYIRVocqOGZAXlZXajQq4VU46lmZiVz1/ePp
+        X1GxKn29FAAA
+    headers:
+      cache-control:
+      - no-store, no-cache, must-revalidate
+      content-encoding:
+      - gzip
+      content-security-policy:
+      - 'default-src * data: blob: ''unsafe-eval'' ''unsafe-inline'''
+      content-type:
+      - application/json
+      date:
+      - Wed, 16 Dec 2026 08:17:32 GMT
+      expires:
+      - Thu, 19 Nov 1981 08:52:00 GMT
+      pragma:
+      - no-cache
+      set-cookie:
+      - dtsession=auuqlov4iemm7uv7rletinvp617e03hr3acbq00rmjc7cojk59bp5s6tjdoa5k8m1b053ag5h8lldm21a0tla3biqt3ik0dbhlbqi26;
+        expires=Fri, 15 Jan 2027 08:17:32 GMT; Max-Age=2592000; path=/; domain=.domaintools.com;
+        secure; HttpOnly; SameSite=Lax
+      - c110362fe9c86b28e7af855ec0175a86=75d71e25b1436672097e7695e857ddb5; path=/;
+        HttpOnly; Secure; SameSite=None
+      strict-transport-security:
+      - max-age=31536000; includeSubDomains
+      transfer-encoding:
+      - chunked
+      vary:
+      - Accept-Encoding
+      x-time:
+      - '123067'
+    status:
+      code: 200
+      message: OK
+- request:
+    body: ''
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - gzip, deflate
+      connection:
+      - keep-alive
+      host:
+      - api.domaintools.com
+      user-agent:
+      - python-httpx/0.28.1
+    method: GET
+    uri: https://api.domaintools.com/v1/iris-detect/domains/watched/?app_name=Python_SDK&app_version=1.0.0&escalation_types%5B%5D=blocked&include_domain_data=false&offset=0
+  response:
+    body:
+      string: !!binary |
+        H4sIAAAAAAAAA82VW2/bIBTHv8rEaxMLsPGFp61qNWntNHWqlrVVZRGbOCgYEkPbdFW++47tXtJb
+        etOk+QnOOcCfc34+XKEL4YupVs7npa2FMg7xkyvkvPAS8d4rSzRAvRdMacpoMqysrbQMCluDr40+
+        g4VIFF6dyzZaucKey0aWednvRDGNhzgd0vQQx5zFHLMgzkKM8THEF1NhqqeDE04JZzTA3dcGN8rN
+        cti/gVCC8bohv5UyOdP6XmwOWufWSOPBfYXmjV2qWvnL6z38tJHC52CeKC27iKlyU2UqxLN4gGqh
+        L0R7YggTNxc1jAZInqtSmgLMJ9cZ+mRE3WagkRUktRHGw6S1fXKygYyg09UKdlvmcgl+kDIR2kk4
+        X5egus+naoc/Rssjs/+9+ibAIl0htPDKXtfnbp77y3mbsrG2xayrVLd6JxvrnYVIxpdtdturyfJ+
+        YknEIbdRHGCWJll2fBeXwyKOlPGyavozt7x0nnzub+it1a6r/OoUbmKN8rbJVdkqQ+bLRX1Q0fmi
+        QuAUzqnKvGHHtSWPUSDhjeLu28KYY4xWg424iqKwZ6Y1F7NraGu9zqwym6mlQ8yGFLenk5jTLGAM
+        P0tt2AVnhzjjhIG6gIXRE9Rm0cehfQHZaA3ZiL0K2XVK7wG8EdkumzfE/lnsLQ52j95DLPtNlvt2
+        NJ7Th8TeViDjOOI0DLKUxgl+F7GDp5T0XOROTOSNmlHya0y/bi/T+gU1cUDTMCTpP/h/XiC7Vy1K
+        N7dlIZx/WzPurkGAVMajhLMsoJhsbsaYHmLCccij7LlmHH4c6/Ax1yenr+uYyWjPknQvG/18D39R
+        WG2zZLa9Gz+seDTEcdd/4N2CbJEgCkkcJ/9xx7xVzDrF9EHHhHO89ULnXWvsusLdyE4mTsIQ3kTd
+        FqV7H1d/AcHwK1gpCAAA
+    headers:
+      cache-control:
+      - no-store, no-cache, must-revalidate
+      content-encoding:
+      - gzip
+      content-security-policy:
+      - 'default-src * data: blob: ''unsafe-eval'' ''unsafe-inline'''
+      content-type:
+      - application/json
+      date:
+      - Wed, 16 Dec 2026 08:17:33 GMT
+      expires:
+      - Thu, 19 Nov 1981 08:52:00 GMT
+      pragma:
+      - no-cache
+      set-cookie:
+      - dtsession=ki07tq8hb9j308an7it3sdfq3aa4vou7icbbf82o1fr8g93ur8jskakabhi2t1cse1amj95vp3p3di8b0q1aoqocupf7pj59bqrp3n3;
+        expires=Fri, 15 Jan 2027 08:17:33 GMT; Max-Age=2592000; path=/; domain=.domaintools.com;
+        secure; HttpOnly; SameSite=Lax
+      - c110362fe9c86b28e7af855ec0175a86=66dc382e4062817c764f1cfdf07e00d2; path=/;
+        HttpOnly; Secure; SameSite=None
+      strict-transport-security:
+      - max-age=31536000; includeSubDomains
+      transfer-encoding:
+      - chunked
+      vary:
+      - Accept-Encoding
+      x-time:
+      - '104899'
+    status:
+      code: 200
+      message: OK
+version: 1

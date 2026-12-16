@@ -1,0 +1,71 @@
+interactions:
+- request:
+    body: ''
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - gzip, deflate
+      connection:
+      - keep-alive
+      host:
+      - api.domaintools.com
+      user-agent:
+      - python-httpx/0.28.1
+    method: GET
+    uri: https://api.domaintools.com/v1/account?app_name=Python_SDK&app_version=1.0.0
+  response:
+    body:
+      string: !!binary |
+        H4sIAAAAAAAAA92aa4+iMBSG/wufdhObAF7xr2w2pgNHaQZa0hZdM/G/bwGdNJmihelY1U8K5fL4
+        nsvrwY+Ag6gYFRCsPwKcpqymsn1bkU0tgFNcql0BoRJ2HEuilm4kCEnoLpgEBX6DIljTuigm6mhJ
+        9mqx5DWcJkHFWVanUgTrPx8BydRJzqdHhG4ZL9uTqXNUwDclozLfFKQk6uJBFDav866c1fyyp7tO
+        ewChtYTPI+ZqMX4TrNA2dotrgXctm2QZPqqlM7W0vZx6nyxngbpT9RW0zJ+bkzBeNDvgX0U66E2G
+        JXTnPE3OOIQToVj2zbexa3b3sgxBiUN7llhjmYUmlObyliRAOUlzI0Q8FGIxAGKpQSzDlVGRKE4i
+        W0UykJBKBCLFhVqCMlZiQoVZnfkwrukArlDjioxQsyQZxkR2lHHIxiCpSAi+jaTHW5chX5m6lLJn
+        KjFVV0EHLNO8IEI61Ssam01Jj2DRQDhGiWTcM8yyhyYeSEPh4C30Ir3U9YTefGDotTHnMZ30VjSd
+        mpkWy9tM3f0j1XC3pLjShn4u2nR15uaWmiRzaxIBmPe0ohHeIBzZjGJj2iiQpUXe5Kz1SChXJY3x
+        4zOLQqpLHbu/W3PIwGGntOCYSn84uifo9Wu2js2N34w8+E0OVS1d+v/RedHj/5PEwm1y2AMXgEjl
+        isIrBDrk7FpQ3cerrPpYYgsWIt6f/f4R7EkGNPXexl0EVTM8UM2cq08vkCJO88MDR4n5O8IFcOm3
+        8X2HocJKicxfqXLlR7TMeH5z9fSNowW4atXnPxpUoZ4ei9iIMpsuLUj0/EBFM441yhL7M7ixlT/8
+        tOoPUK+Mv8ybyLL4aU7hUBxRNxm/zBnQFpREv3BFfjsC89HjOzL21hax7LXYzll0nkbwDJsd/vx+
+        Zsw48Zqp6mwx8rpgnJOqWYbUMqzCMgUhmrmRZCkr/Gqn1/KoT7yVlV3DBZKkvOQbyohImWq0x9GA
+        WsF0pWhkVLRBtFD0JqKYupJwEKCz8cbAkH123Ctdwh2aR7KeLvFabM3Ed3z/6y8xD9DcdbQnF+1L
+        6cyZbB87PkZb+N6cog/NYX18CM3aQdkLCtZxPblal+C78eDL54jG7oHRJX1c2+Ju+wiaPsuY2Dz3
+        rrroegmYFLgkW5I2f++BPVDZP326i/mLothEs1qthrHceO59F5aFMfmT2ZXM/3s6/QdjPz0HSCgA
+        AA==
+    headers:
+      access-control-allow-origin:
+      - '*'
+      cache-control:
+      - no-store, no-cache, must-revalidate
+      content-encoding:
+      - gzip
+      content-security-policy:
+      - 'default-src * data: blob: ''unsafe-eval'' ''unsafe-inline'''
+      content-type:
+      - application/json;charset=utf-8
+      date:
+      - Wed, 16 Dec 2026 08:16:42 GMT
+      expires:
+      - Thu, 19 Nov 1981 08:52:00 GMT
+      pragma:
+      - no-cache
+      set-cookie:
+      - dtsession=ejaasrp5akgeq4mju4ooqp80cga2iscvskacbv5av2h07cu5mn0hulbeb06gb8v1smsgoqrq9qnt1arpqr09jh1ed8fm71q666qn4lc;
+        expires=Fri, 15 Jan 2027 08:16:41 GMT; Max-Age=2592000; path=/; domain=.domaintools.com;
+        secure; HttpOnly; SameSite=Lax
+      - c110362fe9c86b28e7af855ec0175a86=53e934f967a60c01890e87f97e0db681; path=/;
+        HttpOnly; Secure; SameSite=None
+      strict-transport-security:
+      - max-age=31536000; includeSubDomains
+      transfer-encoding:
+      - chunked
+      vary:
+      - Accept-Encoding
+      x-time:
+      - '319505'
+    status:
+      code: 200
+      message: OK
+version: 1

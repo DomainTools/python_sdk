@@ -1,0 +1,67 @@
+interactions:
+- request:
+    body: ''
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - identity
+      connection:
+      - keep-alive
+      host:
+      - api.domaintools.com
+      user-agent:
+      - python-httpx/0.28.1
+    method: GET
+    uri: https://api.domaintools.com/v1/feed/iprisk/?after=-60&app_name=Python_SDK&app_version=1.0.0&top=5
+  response:
+    body:
+      string: '{"timestamp":"2026-12-16T08:16:51Z","ip":"5.195.197.33","pdns_resolutions":217,"bad_pdns_resolutions":0,"total_domains":414,"third_party_threats":0,"all_threats_combined_percent":0,"combined_phishing_percent":0,"combined_malware_percent":0,"combined_spam_percent":0,"asn":5384,"organization":"Emirates
+        Telecommunications Group Company (etisalat Group) Pjsc","city":"Dubayy","country":"AE","latitude":25.26851,"longitude":55.3107,"all_threats_combined_count":0,"malicious_phishing":0,"malicious_malware":0,"malicious_spam":0,"compromised_phishing":0,"compromised_malware":0,"compromised_spam":0,"predicted_phishing":0,"predicted_malware":0,"predicted_spam":0,"all_threats_percent":0,"percent_phishing":0,"percent_malware":0,"percent_spam":0,"zerolist_domains":0,"zerolist_ip":false}
+
+        {"timestamp":"2026-12-16T08:16:51Z","ip":"20.168.114.11","pdns_resolutions":1,"bad_pdns_resolutions":0,"total_domains":1,"third_party_threats":0,"all_threats_combined_percent":0,"combined_phishing_percent":0,"combined_malware_percent":0,"combined_spam_percent":0,"asn":8075,"organization":"Microsoft
+        Corporation","city":"El Mirage","country":"US","latitude":33.59072,"longitude":-112.3309,"all_threats_combined_count":0,"malicious_phishing":0,"malicious_malware":0,"malicious_spam":0,"compromised_phishing":0,"compromised_malware":0,"compromised_spam":0,"predicted_phishing":0,"predicted_malware":0,"predicted_spam":0,"all_threats_percent":0,"percent_phishing":0,"percent_malware":0,"percent_spam":0,"zerolist_domains":0,"zerolist_ip":false}
+
+        {"timestamp":"2026-12-16T08:16:51Z","ip":"23.231.138.239","pdns_resolutions":5,"bad_pdns_resolutions":0,"total_domains":16,"third_party_threats":0,"all_threats_combined_percent":6,"combined_phishing_percent":0,"combined_malware_percent":0,"combined_spam_percent":6,"asn":132839,"organization":"Federal
+        Online Group LLC","city":"Westlake Village","country":"US","latitude":34.142,"longitude":-118.82,"all_threats_combined_count":1,"malicious_phishing":0,"malicious_malware":0,"malicious_spam":0,"compromised_phishing":0,"compromised_malware":0,"compromised_spam":0,"predicted_phishing":0,"predicted_malware":0,"predicted_spam":1,"all_threats_percent":0,"percent_phishing":0,"percent_malware":0,"percent_spam":0,"zerolist_domains":0,"zerolist_ip":false}
+
+        {"timestamp":"2026-12-16T08:16:51Z","ip":"5.135.250.71","pdns_resolutions":3,"bad_pdns_resolutions":0,"total_domains":11,"third_party_threats":0,"all_threats_combined_percent":0,"combined_phishing_percent":0,"combined_malware_percent":0,"combined_spam_percent":0,"asn":16276,"organization":"Duchateau
+        Luc-victor","city":"Paris","country":"FR","latitude":48.861,"longitude":2.338,"all_threats_combined_count":0,"malicious_phishing":0,"malicious_malware":0,"malicious_spam":0,"compromised_phishing":0,"compromised_malware":0,"compromised_spam":0,"predicted_phishing":0,"predicted_malware":0,"predicted_spam":0,"all_threats_percent":0,"percent_phishing":0,"percent_malware":0,"percent_spam":0,"zerolist_domains":0,"zerolist_ip":false}
+
+        {"timestamp":"2026-12-16T08:16:51Z","ip":"38.11.96.210","pdns_resolutions":8,"bad_pdns_resolutions":0,"total_domains":12,"third_party_threats":0,"all_threats_combined_percent":0,"combined_phishing_percent":0,"combined_malware_percent":0,"combined_spam_percent":0,"asn":54600,"organization":"PEG
+        TECH Inc","city":"San Jose","country":"US","latitude":37.36817,"longitude":-121.68528,"all_threats_combined_count":0,"malicious_phishing":0,"malicious_malware":0,"malicious_spam":0,"compromised_phishing":0,"compromised_malware":0,"compromised_spam":0,"predicted_phishing":0,"predicted_malware":0,"predicted_spam":0,"all_threats_percent":0,"percent_phishing":0,"percent_malware":0,"percent_spam":0,"zerolist_domains":0,"zerolist_ip":false}
+
+        '
+    headers:
+      cache-control:
+      - no-store, no-cache, must-revalidate
+      content-security-policy:
+      - 'default-src * data: blob: ''unsafe-eval'' ''unsafe-inline'''
+      content-type:
+      - application/x-ndjson
+      date:
+      - Wed, 16 Dec 2026 08:17:51 GMT
+      expires:
+      - Thu, 19 Nov 1981 08:52:00 GMT
+      pragma:
+      - no-cache
+      set-cookie:
+      - dtsession=hjmdu39htlockbeq6n5mmk0uum5n96ak04kqitp5ts6ov4g7ojsv5qrt94hohi1eqpe81447bpkvuq7mp6c3d4gifc9o6fr1klr7qtt;
+        expires=Fri, 15 Jan 2027 08:17:50 GMT; Max-Age=2592000; path=/; domain=.domaintools.com;
+        secure; HttpOnly; SameSite=Lax
+      - 4605c39fa31a26f1875dcc196dfb1832=2eb864689abde180318c3716d94dd72e; path=/;
+        HttpOnly
+      - c110362fe9c86b28e7af855ec0175a86=2c33220c626350e6af33283d4b6db784; path=/;
+        HttpOnly; Secure; SameSite=None
+      strict-transport-security:
+      - max-age=31536000; includeSubDomains
+      transfer-encoding:
+      - chunked
+      x-request-id:
+      - 01043eac-5d19-4177-b6d2-3fb4bdcd5790
+      x-time:
+      - '358021'
+    status:
+      code: 200
+      message: OK
+version: 1

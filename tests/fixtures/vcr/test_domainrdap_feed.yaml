@@ -1,0 +1,160 @@
+interactions:
+- request:
+    body: ''
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - identity
+      connection:
+      - keep-alive
+      host:
+      - api.domaintools.com
+      user-agent:
+      - python-httpx/0.28.1
+    method: GET
+    uri: https://api.domaintools.com/v1/feed/domainrdap/?after=-60&app_name=Python_SDK&app_version=1.0.0&top=2
+  response:
+    body:
+      string: '{"timestamp":"2026-12-16T08:17:44Z","domain":"hgvip31.vip","raw_record":{"first_request_timestamp":"2026-12-16T08:14:27Z","requests":[{"data":"{\"rdapConformance\":[\"rdap_level_0\",\"icann_rdap_response_profile_1\",\"icann_rdap_technical_implementation_guide_1\",\"redacted\"],\"objectClassName\":\"domain\",\"ldhName\":\"hgvip31.vip\",\"unicodeName\":\"hgvip31.vip\",\"status\":[\"client
+        transfer prohibited\"],\"events\":[{\"eventAction\":\"registration\",\"eventDate\":\"2026-10-08T03:37:11Z\",\"eventActor\":\"Spaceship,
+        Inc.\"},{\"eventAction\":\"expiration\",\"eventDate\":\"2027-10-08T03:37:11Z\"},{\"eventAction\":\"last
+        changed\",\"eventDate\":\"2026-12-07T03:37:12Z\"},{\"eventAction\":\"last
+        update of RDAP database\",\"eventDate\":\"2026-12-16T08:14:28Z\"}],\"secureDNS\":{\"delegationSigned\":false},\"entities\":[{\"objectClassName\":\"entity\",\"vcardArray\":[\"vcard\",[[\"version\",{},\"text\",\"4.0\"],[\"fn\",{},\"text\",\"\"],[\"adr\",{\"cc\":\"US\"},\"text\",[\"\",\"\",\"\",\"\",\"Delaware\",\"\",\"\"]]]],\"roles\":[\"registrant\"]},{\"objectClassName\":\"entity\",\"handle\":\"3862\",\"vcardArray\":[\"vcard\",[[\"version\",{},\"text\",\"4.0\"],[\"fn\",{},\"text\",\"Spaceship,
+        Inc.\"],[\"adr\",{\"cc\":\"US\"},\"text\",[\"\",\"\",[\"4600 East Washington
+        Street\",\"Suite 305\",\"\"],\"Phoenix\",\"AZ\",\"85034\",\"\"]],[\"tel\",{\"type\":\"voice\"},\"text\",\"\"],[\"email\",{},\"text\",\"support@spaceship.com\"]]],\"entities\":[{\"objectClassName\":\"entity\",\"vcardArray\":[\"vcard\",[[\"version\",{},\"text\",\"4.0\"],[\"fn\",{},\"text\",\"Spaceship,
+        Inc.\"],[\"tel\",{\"type\":\"voice\"},\"uri\",\"tel:+1.6613102107\"],[\"email\",{},\"text\",\"abuse@spaceship.com\"]]],\"roles\":[\"abuse\"]}],\"roles\":[\"registrar\"],\"publicIds\":[{\"identifier\":\"3862\",\"type\":\"IANA
+        Registrar ID\"}],\"events\":[{\"eventAction\":\"registration\",\"eventDate\":\"2023-03-09T11:16:00Z\",\"eventActor\":\"REGISTRY\"},{\"eventAction\":\"last
+        changed\",\"eventDate\":\"2024-11-04T15:12:54Z\",\"eventActor\":\"REGISTRY\"}],\"links\":[{\"title\":\"Authoritative
+        Registry object record\",\"rel\":\"self\",\"value\":\"https://rdap.nic.vip/entity/3862\",\"href\":\"https://rdap.nic.vip/entity/3862\",\"type\":\"application/rdap+json\"},{\"title\":\"Registrar
+        Details object record\",\"rel\":\"about\",\"value\":\"https://rdap.spaceship.com/\",\"href\":\"https://www.spaceship.com/\",\"type\":\"application/rdap+json\"}]}],\"nameservers\":[{\"objectClassName\":\"nameserver\",\"handle\":\"H1362557DCE8F486088DE3082F82E42CB-ARI\",\"ldhName\":\"dolly.ns.cloudflare.com\",\"status\":[\"associated\"],\"events\":[{\"eventAction\":\"registration\",\"eventDate\":\"2014-07-30T02:37:25Z\",\"eventActor\":\"Tucows
+        Domains Inc.\"}],\"links\":[{\"title\":\"Authoritative Registry object record\",\"rel\":\"self\",\"value\":\"https://rdap.nic.vip/nameserver/dolly.ns.cloudflare.com\",\"href\":\"https://rdap.nic.vip/nameserver/dolly.ns.cloudflare.com\",\"type\":\"application/rdap+json\"}]},{\"objectClassName\":\"nameserver\",\"handle\":\"H8EDC38FB23DB43228BA44E1775A3F306-ARI\",\"ldhName\":\"dom.ns.cloudflare.com\",\"status\":[\"associated\"],\"events\":[{\"eventAction\":\"registration\",\"eventDate\":\"2014-07-25T08:01:45Z\",\"eventActor\":\"Tucows
+        Domains Inc.\"}],\"links\":[{\"title\":\"Authoritative Registry object record\",\"rel\":\"self\",\"value\":\"https://rdap.nic.vip/nameserver/dom.ns.cloudflare.com\",\"href\":\"https://rdap.nic.vip/nameserver/dom.ns.cloudflare.com\",\"type\":\"application/rdap+json\"}]}],\"notices\":[{\"title\":\"Status
+        Codes\",\"description\":[\"For more information on domain status codes, please
+        visit https://icann.org/epp\"],\"links\":[{\"rel\":\"glossary\",\"value\":\"https://rdap.nic.vip/domain/hgvip31.vip\",\"href\":\"https://icann.org/epp\",\"type\":\"text/html\"}]},{\"title\":\"RDDS
+        Inaccuracy Complaint Form\",\"description\":[\"URL of the ICANN RDDS Inaccuracy
+        Complaint Form: https://icann.org/wicf\"],\"links\":[{\"rel\":\"help\",\"value\":\"https://rdap.nic.vip/domain/hgvip31.vip\",\"href\":\"https://icann.org/wicf\",\"type\":\"text/html\"}]},{\"title\":\"RDAP
+        Terms of Service\",\"description\":[\"The RDAP service (the Service) offered
+        by Registry Services LLC, or our designated representatives (GoDaddy Registry),
+        is provided for informational purposes only and is designed to assist a user
+        (you) to look up certain information related to the registration records of
+        existing domain names.\",\"The information provided by the Service is \\u2018as
+        is\\u2019 and we make no guarantee of its accuracy. Registry Services LLC
+        cannot, under any circumstances, be held liable in such instances where the
+        stored information would prove to be wrong, incomplete, or not accurate in
+        any sense.\",\"By submitting a query, you agree that you will not use this
+        data\",\"(i)            to allow, enable or otherwise support in any way the
+        transmission of unsolicited, commercial advertising or other solicitations
+        whether via direct mail, email, telephone or otherwise;\",\"(ii)           to
+        enable high volume, automated, electronic processes that apply to the Service
+        or associated systems;\",\"(iii)          for targeted advertising in any
+        possible way;\",\"(iv)         to cause nuisance in any possible way to individuals
+        by sending (whether by automated, electronic processes capable of enabling
+        high volumes or other possible means) messages to them;\",\"(v)          in
+        a way that is inconsistent with any applicable laws rule, regulation or statute
+        or any policy issued by Registry Services LLC; and/or\",\"(vi)         in
+        contravention of any applicable data and privacy protection acts.\",\"Without
+        prejudice to the above, the copying, compilation, repackaging, dissemination
+        or other use of the information provided by the Service is explicitly forbidden
+        without prior and explicit permission by Registry Services LLC.\",\"By your
+        use of the Service you agree to abide by these Terms of Service and accept
+        that Registry Services LLC can take measures to limit the use of the Service
+        in order to protect the privacy of registrants or the integrity of the Service.
+        Registry Services LLC may restrict, suspend or terminate your access to the
+        Service at any time. Registry Services LLC reserve the right to make changes
+        to the Service and these Terms of Service at any time without prior notice
+        to you. It is your responsibility to review these Terms of Service each time
+        you access or use the Service to keep apprised of any changes. If you do not
+        agree to the changes implemented by Registry Services LLC, your sole and exclusive
+        remedy is to terminate your use of the Service.\",\"By executing a query,
+        in any manner whatsoever, you agree to abide by these Terms of Service.\"],\"links\":[{\"rel\":\"terms-of-service\",\"value\":\"https://rdap.nic.vip/domain/hgvip31.vip\",\"href\":\"https://www.registry.godaddy/rdap\",\"type\":\"text/html\"}]}],\"links\":[{\"title\":\"Registrar
+        RDAP server object record\",\"rel\":\"related\",\"value\":\"https://rdap.nic.vip/domain/hgvip31.vip\",\"href\":\"https://rdap.spaceship.com/domain/hgvip31.vip\",\"type\":\"application/rdap+json\"},{\"title\":\"Authoritative
+        Registry object record\",\"rel\":\"self\",\"value\":\"https://rdap.nic.vip/domain/hgvip31.vip\",\"href\":\"https://rdap.nic.vip/domain/hgvip31.vip\",\"type\":\"application/rdap+json\"}],\"redacted\":[{\"name\":{\"type\":\"Registry
+        Domain ID\"},\"prePath\":\"$.handle\",\"pathLang\":\"jsonpath\",\"method\":\"removal\",\"reason\":{\"description\":\"Server
+        policy\"}},{\"name\":{\"type\":\"Registry Registrant ID\"},\"prePath\":\"$.entities[?(@.roles[0]==''registrant'')].handle\",\"pathLang\":\"jsonpath\",\"method\":\"removal\",\"reason\":{\"description\":\"Server
+        policy\"}},{\"name\":{\"type\":\"Registrant Name\"},\"postPath\":\"$.entities[?(@.roles[0]==''registrant'')].vcardArray[1][?(@[0]==''fn'')][3]\",\"pathLang\":\"jsonpath\",\"method\":\"emptyValue\",\"reason\":{\"description\":\"Server
+        policy\"}},{\"name\":{\"type\":\"Registrant Organization\"},\"prePath\":\"$.entities[?(@.roles[0]==''registrant'')].vcardArray[1][?(@[0]==''org'')]\",\"pathLang\":\"jsonpath\",\"method\":\"removal\",\"reason\":{\"description\":\"Server
+        policy\"}},{\"name\":{\"type\":\"Registrant Street\"},\"postPath\":\"$.entities[?(@.roles[0]==''registrant'')].vcardArray[1][?(@[0]==''adr'')][3][2]\",\"pathLang\":\"jsonpath\",\"method\":\"emptyValue\",\"reason\":{\"description\":\"Server
+        policy\"}},{\"name\":{\"type\":\"Registrant City\"},\"postPath\":\"$.entities[?(@.roles[0]==''registrant'')].vcardArray[1][?(@[0]==''adr'')][3][3]\",\"pathLang\":\"jsonpath\",\"method\":\"emptyValue\",\"reason\":{\"description\":\"Server
+        policy\"}},{\"name\":{\"type\":\"Registrant Postal Code\"},\"postPath\":\"$.entities[?(@.roles[0]==''registrant'')].vcardArray[1][?(@[0]==''adr'')][3][5]\",\"pathLang\":\"jsonpath\",\"method\":\"emptyValue\",\"reason\":{\"description\":\"Server
+        policy\"}},{\"name\":{\"type\":\"Registrant Email\"},\"prePath\":\"$.entities[?(@.roles[0]==''registrant'')].vcardArray[1][?(@[0]==''email'')]\",\"pathLang\":\"jsonpath\",\"method\":\"removal\",\"reason\":{\"description\":\"Server
+        policy\"}},{\"name\":{\"type\":\"Registrant Phone\"},\"prePath\":\"$.entities[?(@.roles[0]==''registrant'')].vcardArray[1][?(@[1].type==''voice'')]\",\"pathLang\":\"jsonpath\",\"method\":\"removal\",\"reason\":{\"description\":\"Server
+        policy\"}},{\"name\":{\"type\":\"Registrant Phone Ext\"},\"prePath\":\"$.entities[?(@.roles[0]==''registrant'')].vcardArray[1][?(@[1].type==''voice'')]\",\"pathLang\":\"jsonpath\",\"method\":\"removal\",\"reason\":{\"description\":\"Server
+        policy\"}},{\"name\":{\"type\":\"Registrant Fax\"},\"prePath\":\"$.entities[?(@.roles[0]==''registrant'')].vcardArray[1][?(@[1].type==''fax'')]\",\"pathLang\":\"jsonpath\",\"method\":\"removal\",\"reason\":{\"description\":\"Server
+        policy\"}},{\"name\":{\"type\":\"Registrant Fax Ext\"},\"prePath\":\"$.entities[?(@.roles[0]==''registrant'')].vcardArray[1][?(@[1].type==''fax'')]\",\"pathLang\":\"jsonpath\",\"method\":\"removal\",\"reason\":{\"description\":\"Server
+        policy\"}}]}","source_type":"registry","timestamp":"2026-12-16T08:14:27Z","url":"https://rdap.nic.vip/domain/hgvip31.vip"}]},"parsed_record":{"parsed_fields":{"conformance":["rdap_level_0","icann_rdap_response_profile_1","icann_rdap_technical_implementation_guide_1","redacted"],"contacts":[{"city":"","country":"US","name":"","postal":"","region":"Delaware","roles":["registrant"],"street":""}],"creation_date":"2026-10-08T03:37:11+00:00","dnssec":{"signed":false},"domain":"hgvip31.vip","domain_statuses":["client
+        transfer prohibited"],"email_domains":["spaceship.com"],"emails":["abuse@spaceship.com","support@spaceship.com"],"expiration_date":"2027-10-08T03:37:11+00:00","last_changed_date":"2026-12-07T03:37:12+00:00","links":[{"href":"https://rdap.spaceship.com/domain/hgvip31.vip","rel":"related"},{"href":"https://rdap.nic.vip/domain/hgvip31.vip","rel":"self"}],"nameservers":["dolly.ns.cloudflare.com","dom.ns.cloudflare.com"],"registrar":{"contacts":[{"email":"abuse@spaceship.com","name":"Spaceship,
+        Inc.","phone":"tel:+1.6613102107","roles":["abuse"]}],"iana_id":"3862","name":"Spaceship,
+        Inc."},"unclassified_emails":["support@spaceship.com"]},"registrar_request_url":null,"registry_request_url":"https://rdap.nic.vip/domain/hgvip31.vip"}}
+
+        {"timestamp":"2026-12-16T08:17:44Z","domain":"one-exchange.site","raw_record":{"first_request_timestamp":"2026-12-16T08:14:26Z","requests":[{"data":"{\"rdapConformance\":[\"rdap_level_0\",\"icann_rdap_response_profile_1\",\"icann_rdap_technical_implementation_guide_1\",\"redacted\"],\"notices\":[{\"title\":\"Terms
+        of Service\",\"description\":[\"The WHOIS information provided in this page
+        has been redacted\",\"in compliance with ICANN''s Temporary Specification
+        for gTLD\",\"Registration Data.\",\"\",\"The data in this record is provided
+        by Tucows Registry for informational\",\"purposes only, and it does not guarantee
+        its accuracy. Tucows Registry is\",\"authoritative for whois information in
+        top-level domains it operates\",\"under contract with the Internet Corporation
+        for Assigned Names and\",\"Numbers. Whois information from other top-level
+        domains is provided by\",\"a third-party under license to Tucows Registry.\",\"\",\"This
+        service is intended only for query-based access. By using this\",\"service,
+        you agree that you will use any data presented only for lawful\",\"purposes
+        and that, under no circumstances will you use (a) data\",\"acquired for the
+        purpose of allowing, enabling, or otherwise supporting\",\"the transmission
+        by e-mail, telephone, facsimile or other\",\"communications mechanism of mass  unsolicited,
+        commercial advertising\",\"or solicitations to entities other than your existing  customers;
+        or\",\"(b) this service to enable high volume, automated, electronic processes\",\"that
+        send queries or data to the systems of any Registrar or any\",\"Registry except
+        as reasonably necessary to register domain names or\",\"modify existing domain
+        name registrations.\",\"\",\"Tucows Registry reserves the right to modify
+        these terms at any time. By\",\"submitting this query, you agree to abide
+        by this policy. All rights\",\"reserved.\"],\"links\":[{\"value\":\"https://rdap.radix.host/rdap/domain/one-exchange.site\",\"rel\":\"terms-of-service\",\"href\":\"https://rdap.radix.host/\",\"type\":\"text/html\"}]},{\"title\":\"Status
+        Codes\",\"description\":[\"For more information on domain status codes, please
+        visit https://icann.org/epp\"],\"links\":[{\"value\":\"https://rdap.radix.host/rdap/domain/one-exchange.site\",\"rel\":\"glossary\",\"href\":\"https://icann.org/epp\",\"type\":\"text/html\"}]},{\"title\":\"RDDS
+        Inaccuracy Complaint Form\",\"description\":[\"URL of the ICANN RDDS Inaccuracy
+        Complaint Form: https://icann.org/wicf\"],\"links\":[{\"value\":\"https://rdap.radix.host/rdap/domain/one-exchange.site\",\"rel\":\"help\",\"href\":\"https://icann.org/wicf\",\"type\":\"text/html\"}]}],\"redacted\":[{\"name\":{\"type\":\"Registrant
+        Contact\"},\"prePath\":\"$.entities[?(@.roles[0]==''registrant'')]\",\"pathLang\":\"jsonpath\",\"method\":\"removal\"}],\"objectClassName\":\"domain\",\"handle\":\"DO_db9a316823c8aa14d9318c21ce832858-RADIX\",\"ldhName\":\"one-exchange.site\",\"unicodeName\":\"one-exchange.site\",\"nameservers\":[{\"objectClassName\":\"nameserver\",\"handle\":\"H44528-CNIC\",\"ldhName\":\"dns1.onamae.com\",\"unicodeName\":\"dns1.onamae.com\",\"status\":[\"associated\"],\"events\":[{\"eventAction\":\"last
+        update of RDAP database\",\"eventDate\":\"2026-12-16T08:14:27.726Z\"}]},{\"objectClassName\":\"nameserver\",\"handle\":\"H44529-CNIC\",\"ldhName\":\"dns2.onamae.com\",\"unicodeName\":\"dns2.onamae.com\",\"status\":[\"associated\"],\"events\":[{\"eventAction\":\"last
+        update of RDAP database\",\"eventDate\":\"2026-12-16T08:14:27.726Z\"}]}],\"secureDNS\":{\"delegationSigned\":false},\"entities\":[{\"objectClassName\":\"entity\",\"handle\":\"49\",\"vcardArray\":[\"vcard\",[[\"version\",{},\"text\",\"4.0\"],[\"fn\",{},\"text\",\"GMO
+        Internet Group, Inc. d/b/a Onamae.com\"],[\"adr\",{\"cc\":\"JP\"},\"text\",[\"\",\"\",\"Cerulean
+        Tower,, 26-1 Sakuragaoka-cho\",\"Shibuya-ku\",\"Tokyo\",\"150-8512\",\"\"]],[\"tel\",{\"type\":\"voice\"},\"uri\",\"tel:+81.337709199\"],[\"tel\",{\"type\":\"fax\"},\"uri\",\"tel:+81.354562556\"],[\"email\",{},\"text\",\"onamae@internet.gmo\"]]],\"roles\":[\"registrar\"],\"publicIds\":[{\"type\":\"IANA
+        Registrar ID\",\"identifier\":\"49\"}],\"entities\":[{\"objectClassName\":\"entity\",\"vcardArray\":[\"vcard\",[[\"version\",{},\"text\",\"4.0\"],[\"fn\",{},\"text\",\"\"],[\"tel\",{\"type\":\"voice\"},\"uri\",\"tel:+81.337709199\"],[\"email\",{},\"text\",\"onamae@internet.gmo\"]]],\"roles\":[\"abuse\"],\"events\":[{\"eventAction\":\"last
+        update of RDAP database\",\"eventDate\":\"2026-12-16T08:14:27.726Z\"}]}],\"links\":[{\"value\":\"https://rdap.gmo-onamae.com/rdap/v1/\",\"rel\":\"about\",\"href\":\"https://rdap.radix.host/rdap/entity/49\",\"type\":\"application/rdap+json\"}],\"events\":[{\"eventAction\":\"last
+        update of RDAP database\",\"eventDate\":\"2026-12-16T08:14:27.726Z\"}]}],\"status\":[\"active\"],\"links\":[{\"value\":\"https://rdap.radix.host/rdap/domain/one-exchange.site\",\"rel\":\"related\",\"href\":\"https://rdap.gmo-onamae.com/rdap/v1/domain/one-exchange.site\",\"type\":\"application/rdap+json\"},{\"value\":\"https://rdap.radix.host/rdap/domain/one-exchange.site\",\"rel\":\"self\",\"href\":\"https://rdap.radix.host/rdap/domain/one-exchange.site\",\"type\":\"application/rdap+json\"}],\"events\":[{\"eventAction\":\"registration\",\"eventActor\":\"gmoi\",\"eventDate\":\"2026-05-04T09:41:47.491Z\"},{\"eventAction\":\"expiration\",\"eventDate\":\"2027-05-04T09:41:47.491Z\"},{\"eventAction\":\"last
+        changed\",\"eventDate\":\"2026-05-09T09:43:00.823Z\"},{\"eventAction\":\"last
+        update of RDAP database\",\"eventDate\":\"2026-12-16T08:14:27.726Z\"}]}","source_type":"registry","timestamp":"2026-12-16T08:14:26Z","url":"https://rdap.radix.host/rdap/domain/one-exchange.site"}]},"parsed_record":{"parsed_fields":{"conformance":["rdap_level_0","icann_rdap_response_profile_1","icann_rdap_technical_implementation_guide_1","redacted"],"contacts":[],"creation_date":"2026-05-04T09:41:47.491000+00:00","dnssec":{"signed":false},"domain":"one-exchange.site","domain_statuses":["active"],"email_domains":["internet.gmo"],"emails":["onamae@internet.gmo"],"expiration_date":"2027-05-04T09:41:47.491000+00:00","handle":"DO_db9a316823c8aa14d9318c21ce832858-RADIX","last_changed_date":"2026-05-09T09:43:00.823000+00:00","links":[{"href":"https://rdap.gmo-onamae.com/rdap/v1/domain/one-exchange.site","rel":"related"},{"href":"https://rdap.radix.host/rdap/domain/one-exchange.site","rel":"self"}],"nameservers":["dns1.onamae.com","dns2.onamae.com"],"registrar":{"contacts":[{"email":"onamae@internet.gmo","name":"","phone":"tel:+81.337709199","roles":["abuse"]}],"iana_id":"49","name":"GMO
+        Internet Group, Inc. d/b/a Onamae.com"},"unclassified_emails":[]},"registrar_request_url":null,"registry_request_url":"https://rdap.radix.host/rdap/domain/one-exchange.site"}}
+
+        '
+    headers:
+      cache-control:
+      - no-store, no-cache, must-revalidate
+      content-security-policy:
+      - 'default-src * data: blob: ''unsafe-eval'' ''unsafe-inline'''
+      content-type:
+      - application/x-ndjson
+      date:
+      - Wed, 16 Dec 2026 08:17:44 GMT
+      expires:
+      - Thu, 19 Nov 1981 08:52:00 GMT
+      pragma:
+      - no-cache
+      set-cookie:
+      - dtsession=vs54qq9as4fr0kfegt0m32td0q2r9vfun4ibkdlrjvvla8a5ft5lbpva1nvn9i33thflojf4j1do6k2lduf5nprcoldb1iueh2imsu3;
+        expires=Fri, 15 Jan 2027 08:17:44 GMT; Max-Age=2592000; path=/; domain=.domaintools.com;
+        secure; HttpOnly; SameSite=Lax
+      - 0566fae076d9b6615cd8f47a9e9500f2=f5b727b8a20112e716171393288d4d30; path=/;
+        HttpOnly
+      - c110362fe9c86b28e7af855ec0175a86=937c1256aa9b85c63e7d168bfc4f8bca; path=/;
+        HttpOnly; Secure; SameSite=None
+      strict-transport-security:
+      - max-age=31536000; includeSubDomains
+      transfer-encoding:
+      - chunked
+      x-request-id:
+      - 2a4de0b2-f406-461a-9e19-1254a98c0469
+      x-time:
+      - '86996'
+    status:
+      code: 200
+      message: OK
+version: 1

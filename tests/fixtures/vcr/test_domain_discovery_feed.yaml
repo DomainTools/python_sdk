@@ -1,0 +1,62 @@
+interactions:
+- request:
+    body: ''
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - identity
+      connection:
+      - keep-alive
+      host:
+      - api.domaintools.com
+      user-agent:
+      - python-httpx/0.28.1
+    method: GET
+    uri: https://api.domaintools.com/v1/feed/domaindiscovery/?after=-60&app_name=Python_SDK&app_version=1.0.0&top=5
+  response:
+    body:
+      string: '{"timestamp":"2026-12-16T08:17:45Z","domain":"bqjv5knc.best"}
+
+        {"timestamp":"2026-12-16T08:17:44Z","domain":"socialzero.it"}
+
+        {"timestamp":"2026-12-16T08:17:44Z","domain":"ebrutokozel.com.tr"}
+
+        {"timestamp":"2026-12-16T08:17:44Z","domain":"txz8g9rk.cn"}
+
+        {"timestamp":"2026-12-16T08:17:44Z","domain":"xn--yetx82d14scfc.cn"}
+
+        '
+    headers:
+      cache-control:
+      - no-store, no-cache, must-revalidate
+      content-length:
+      - '320'
+      content-security-policy:
+      - 'default-src * data: blob: ''unsafe-eval'' ''unsafe-inline'''
+      content-type:
+      - application/x-ndjson
+      date:
+      - Wed, 16 Dec 2026 08:17:45 GMT
+      expires:
+      - Thu, 19 Nov 1981 08:52:00 GMT
+      pragma:
+      - no-cache
+      set-cookie:
+      - dtsession=9cit1s63o668qe9dfeo9ko65bmhl3hrrctb9pqjcl5o2661dshcs9te5cosjbodja6homb043d4rablku5h6aotq91055qlckcobttm;
+        expires=Fri, 15 Jan 2027 08:17:45 GMT; Max-Age=2592000; path=/; domain=.domaintools.com;
+        secure; HttpOnly; SameSite=Lax
+      - 0566fae076d9b6615cd8f47a9e9500f2=1916f963f729ed24c3219ac4f0243020; path=/;
+        HttpOnly
+      - c110362fe9c86b28e7af855ec0175a86=2c33220c626350e6af33283d4b6db784; path=/;
+        HttpOnly; Secure; SameSite=None
+      strict-transport-security:
+      - max-age=31536000; includeSubDomains
+      x-request-id:
+      - 9851a576-9e28-479e-a670-46cfa15397b0
+      x-time:
+      - '75161'
+    status:
+      code: 200
+      message: OK
+version: 1
