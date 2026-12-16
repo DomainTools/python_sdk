@@ -1887,4 +1887,134 @@ interactions:
     status:
       code: 200
       message: OK
+- request:
+    body: ''
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - gzip, deflate
+      connection:
+      - keep-alive
+      host:
+      - api.domaintools.com
+      user-agent:
+      - python-httpx/0.28.1
+    method: GET
+    uri: https://api.domaintools.com/v1/google.com/reverse-ip?app_name=Python_SDK_v3&app_version=3.0.0
+  response:
+    body:
+      string: !!binary |
+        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
+        AAA=
+    headers:
+      access-control-allow-origin:
+      - '*'
+      cache-control:
+      - no-store, no-cache, must-revalidate
+      content-encoding:
+      - gzip
+      content-security-policy:
+      - 'default-src * data: blob: ''unsafe-eval'' ''unsafe-inline'''
+      content-type:
+      - application/json;charset=utf-8
+      date:
+      - Thu, 12 Nov 2026 15:16:21 GMT
+      expires:
+      - Thu, 19 Nov 1981 08:52:00 GMT
+      pragma:
+      - no-cache
+      set-cookie:
+      - dtsession=2dhkki06stj4svv3asujl78rb72t5lehf4psu5pmk4jjd9uln5qo0eqntjc976ah3a6mn8tnasbd28ebk76boo3ur6tliqq708kjd3r;
+        expires=Sat, 12-Dec-2026 15:16:21 GMT; Max-Age=2592000; path=/; SameSite=Lax;
+        domain=.domaintools.com; secure; HttpOnly
+      strict-transport-security:
+      - max-age=31536000; includeSubDomains
+      transfer-encoding:
+      - chunked
+      vary:
+      - Accept-Encoding
+      x-time:
+      - '62165'
+    status:
+      code: 200
+      message: OK
 version: 1

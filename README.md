@@ -44,6 +44,38 @@ being passed in as method arguments:
 api.iris_enrich('domaintools.com')
 ```
 
+Namespaced Access
+===================
+
+In v3, each product family is also accessible as a named client attribute. Use namespaced
+access to scope calls to a specific product or to pass a single client to a helper function:
+
+```python
+api.iris.iris_investigate(domain='domaintools.com')
+api.feeds.nod(after='-60')
+api.domains.domain_profile('domaintools.com')
+api.detect.iris_detect_monitors()
+api.ips.host_domains('8.8.8.8')
+api.accounts.account_information()
+```
+
+Individual clients can also be constructed directly, sharing a single `DTAuth` object:
+
+```python
+from domaintools.auth.dt_auth import DTAuth
+from domaintools.clients.feeds import FeedsAPI
+
+auth = DTAuth('my_user', 'my_key')
+feeds = FeedsAPI(auth)
+```
+
+Pass `None` as the username if you are only using header-authenticated endpoints (RTTF feeds):
+
+```python
+auth = DTAuth(None, 'my_key')
+feeds = FeedsAPI(auth)
+```
+
 You can get an overview of every endpoint that you can interact with using the builtin help function:
 
 ```python
@@ -59,15 +91,15 @@ help(api.iris_investigate)
 If applicable, native Python looping can be used directly to loop through any results:
 
 ```python
-for result in api.iris_enrich('domaintools.com').response().get('results', {}):
+for result in api.iris_enrich('domaintools.com'):
     print(result['domain'])
 ```
 
 You can also use a context manager to ensure processing on the results only occurs if the request is successfully made:
 
 ```python
-with api.iris_enrich('domaintools.com').response().get('results', {}) as results:
-    print(results)
+with api.iris_enrich('domaintools.com') as results:
+    print(results['results'])
 ```
 
 For API calls where a single item is expected to be returned, you can directly interact with the result:
@@ -92,14 +124,22 @@ api.iris_enrich('domaintools.com').data() == {'response': { ... }}
 api.iris_enrich('domaintools.com').response() == { ... }
 ```
 
-You can directly get the html, xml, or json version of the response by calling `.(html|xml|json)()` These only work with non AsyncResults:
+You can get the html, xml, or json version of the response using the `.html`, `.xml`, and `.json` properties. These return a new result object configured for that format — use `str()` to get the raw string:
 ```python
-json = str(api.domain_search('google').json())
-xml = str(api.domain_search('google').xml())
-html = str(api.domain_search('google').html())
+json_str = str(api.domain_search('google').json)
+xml_str  = str(api.domain_search('google').xml)
+html_str = str(api.domain_search('google').html)
 ```
 
-If any API call is unsuccesfull, one of the exceptions defined in `domaintools.exceptions` will be raised:
+You can also pass `format` directly to any endpoint method. For `xml` and `html` the result is a raw string — use `str(result)` or `result.data()` to access it. Dict-style access (`result["key"]`, iteration) is JSON-only:
+```python
+result = api.whois('google.com', format='xml')
+xml_str = str(result)       # raw XML string
+xml_str = result.data()     # same
+result['registrant']        # TypeError — use format='json' for key access
+```
+
+If any API call is unsuccessful, one of the exceptions defined in `domaintools.exceptions` will be raised:
 
 ```python-traceback
 api.domain_profile('notvalid').data()
@@ -145,6 +185,69 @@ You can get the status code of a response outside of exception handling by doing
 api.domain_profile('google.com').status == 200
 ```
 
+Parsed WHOIS and RDAP
+===================
+
+`parsed_whois()` and `parsed_domain_rdap()` return the most recent registration record for a domain, already broken
+out into fields. Both return result objects that behave like the standard results (dict access, `.data()`,
+`.response()`) and add a `.flattened()` helper:
+
+```python
+whois = api.parsed_whois('domaintools.com')
+print(whois['parsed_whois']['registrar']['name'])
+print(whois['parsed_whois']['created_date'])
+
+rdap = api.parsed_domain_rdap('domaintools.com')
+print(rdap['parsed_domain_rdap']['nameservers'])
+```
+
+`.flattened()` returns a single-level `OrderedDict`, which is convenient for CSV rows or dataframes:
+
+```python
+flat = api.parsed_whois('domaintools.com').flattened()
+flat['domain']             # 'domaintools.com'
+flat['name_servers']       # 'ns1.example.net | ns2.example.net'  (lists are joined with ' | ')
+flat['registrar_name']     # registrar fields are prefixed with 'registrar_'
+flat['registrant_email']   # contact fields are prefixed with the contact type
+
+flat = api.parsed_domain_rdap('domaintools.com').flattened()
+flat['nameservers']        # 'ns1.example.net | ns2.example.net'
+flat['registrar_name']
+flat['contact_roles_1']    # RDAP contacts are numbered from 1: contact_<field>_<n>
+flat['contact_email_1']
+```
+
+`.flattened()` needs a JSON result. Calling it on a `format='xml'` or `format='html'` result raises
+`UnsupportedFormatOperation`.
+
+### Domain history with parsed records
+
+`domain_history()` returns the change events for a domain. It supports field filtering, pagination, and embedding the
+full parsed WHOIS / RDAP record in each event's `before` / `after` objects:
+
+```python
+history = api.domain_history(
+    'domaintools.com',
+    include_fields='ip,registrar',   # or exclude_fields='all_ssl' (do not combine the two)
+    page_size=50,                    # max 100
+    offset=0,                        # 0-indexed; increment by page_size for the next page
+    parsed_whois=True,               # embed the parsed WHOIS record in before/after
+    parsed_domain_rdap=True,         # embed the parsed Domain RDAP record in before/after
+)
+for change in history:
+    print(change)
+```
+
+Pass `next=True` to get a `next` URL in the response for cursor-based pagination.
+
+The same options are available on the command line:
+
+```bash
+domaintools parsed_whois -q domaintools.com -u $TEST_USER -k $TEST_KEY
+domaintools parsed_domain_rdap -q domaintools.com -u $TEST_USER -k $TEST_KEY
+domaintools domain_history -q domaintools.com --include-fields ip,registrar --page-size 50 --parsed-whois -u $TEST_USER -k $TEST_KEY
+```
+
 IrisQL
 ===================
 
@@ -171,6 +274,58 @@ results = api.iris_investigate(irisql=query, page_size=50, sort_by="risk_score",
 
 When `irisql` is set, any domain or filter parameters passed alongside it are silently ignored. IrisQL uses header-based authentication (`X-Api-Key`) automatically.
 
+Auto-pagination
+===================
+
+`iris_investigate` and the four Iris Detect list methods support auto-pagination. By default they return the first page only (backward-compatible). Pass `all_results=True` to fetch all pages automatically.
+
+```python
+# Stream all items across pages — memory-efficient, one page at a time
+results = api.iris_investigate("example.com", all_results=True)
+for item in results:
+    print(item["domain"])
+
+# Or process page by page (useful for batching)
+for page in results.iter_pages():
+    batch = list(page)
+    print(f"got {len(batch)} items")
+
+# Cap pages fetched
+results = api.iris_detect_new_domains(monitor_id="abc123", all_results=True, max_pages=5)
+print(results.pages_fetched)
+```
+
+> **Note**: Use `for item in results:` or `iter_pages()` for pagination. `.response()` only returns the first page and is not page-aware.
+
+See [docs/pagination.md](docs/pagination.md) for the full reference including async support, memory model, CLI flags, and manual pagination loops.
+
+Certificate API
+===================
+
+The Certificate API lets you search certificate transparency data using CertsQL queries and retrieve certificate discovery events by hostname, IP, or SHA-256 fingerprint.
+
+```python
+from domaintools.auth.dt_auth import DTAuth
+from domaintools.clients.certs import CertsAPI
+
+client = CertsAPI(DTAuth(None, "your_api_key"))  # no username needed
+
+# Search — query must begin with '# CertsQL-1.0'
+query = "# CertsQL-1.0\nsubject_organization equals \"Example Corp\""
+results = client.certificates_search(query)
+for cert in results:
+    print(cert["sha256"])
+
+# Events by hostname
+events = client.certificates_events(hostname="example.com")
+for event in events:
+    print(event)
+```
+
+Also accessible via the umbrella `API` object as `api.certs.certificates_search(...)` or `api.certificates_search(...)`.
+
+See [docs/certs.md](docs/certs.md) for full parameter reference, the complete CertsQL operator list (including `within`, `arc_begins_with`, `contains_ip`, `overlaps_range`, `matches_element`, and part-field dot notation), server-side breaking changes, pagination, and CLI usage.
+
 Using the API Asynchronously
 ===================
 
@@ -179,21 +334,20 @@ Using the API Asynchronously
 The DomainTools API automatically supports async usage:
 
 ```python
-
-search_results = await api.iris_enrich('domaintools.com').response().get('results', {})
+search_results = await api.iris_enrich('domaintools.com')
 ```
 
 There is built-in support for async context managers:
 
 ```python
-async with api.iris_enrich('domaintools.com').response().get('results', {}) as search_results:
+async with api.iris_enrich('domaintools.com') as search_results:
     # do things
 ```
 
 And direct async for loops:
 
 ```python
-async for result in api.iris_enrich('domaintools.com').response().get('results', {}):
+async for result in api.iris_enrich('domaintools.com'):
     print(result)
 ```
 
@@ -256,14 +410,24 @@ for the DomainTools Python support policy.
 Authentication
 ===================
 
-The wrapper supports two authentication modes, selected automatically based on the product:
+The wrapper supports two authentication modes:
 
-| Product | Default method | Params sent |
+| Mode | How to select | Params sent |
 |---|---|---|
-| Standard API (Iris, Whois, etc.) | HMAC-SHA256 signed | `api_username`, `timestamp`, `signature` as query params |
-| Real-Time Threat Feeds (RTTF) | Header authentication | `X-Api-Key` header |
+| `HEADER` (default) | No kwargs needed | `X-Api-Key` header |
+| `HMAC` | `always_sign_api_key=True` | `api_username`, `timestamp`, `signature` as query params |
 
-RTTF feeds also support HMAC signing as an opt-in via `always_sign_api_key=True` — see the RTTF section below.
+All product clients default to `HEADER`. To use HMAC pass `always_sign_api_key=True` to `API`, or set `auth_mode=AuthMode.HMAC` on a sub-client directly:
+
+```python
+# All clients use HMAC
+api = API(USERNAME, KEY, always_sign_api_key=True)
+
+# Single sub-client uses HMAC
+from domaintools.auth.dt_auth import AuthMode, DTAuth
+from domaintools.clients.iris import IrisAPI
+iris = IrisAPI(DTAuth(USERNAME, KEY), auth_mode=AuthMode.HMAC)
+```
 
 
 Real-Time Threat Feeds
@@ -277,12 +441,7 @@ Custom parameters aside from the common `GET` Request parameters:
     api = API(USERNAME, KEY)
     api.nod(endpoint="feed", **kwargs)
     ```
-- `header_authentication`: by default, all RTTF endpoints (both `feed` and `download`) use API Header Authentication, sending the API key via the `X-Api-Key` header. Set this to `False` to pass the API key as a query parameter instead.
-    ```python
-    api = API(USERNAME, KEY, header_authentication=False)
-    api.nod(**kwargs)
-    ```
-- `always_sign_api_key`: set to `True` to use HMAC-SHA256 signed authentication instead of header auth. When set, `header_authentication` automatically defaults to `False` — both methods do not fire simultaneously. The signing algorithm is identical to the standard API: `HMAC-SHA256(key, username + timestamp + path)`, with `timestamp` and `signature` sent as query parameters.
+- `always_sign_api_key`: set to `True` to use HMAC-SHA256 signed authentication instead of the default header auth. The signing algorithm: `HMAC-SHA256(key, username + timestamp + path)`, with `timestamp` and `signature` sent as query parameters.
     ```python
     api = API(USERNAME, KEY, always_sign_api_key=True)
     api.nod(after="-60")

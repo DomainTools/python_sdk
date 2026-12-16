@@ -46685,4 +46685,62 @@ interactions:
     status:
       code: 200
       message: OK
+- request:
+    body: ''
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - identity
+      connection:
+      - keep-alive
+      host:
+      - api.domaintools.com
+      user-agent:
+      - python-httpx/0.28.1
+    method: GET
+    uri: https://api.domaintools.com/v1/feed/nad/?after=-60&app_name=Python_SDK_v3&app_version=3.0.0&top=5
+  response:
+    body:
+      string: '{"timestamp":"2026-11-12T15:16:54Z","domain":"sipvoiplogic.com"}
+
+        {"timestamp":"2026-11-12T15:16:54Z","domain":"cabanaspedocostao.com.br"}
+
+        {"timestamp":"2026-11-12T15:16:54Z","domain":"axera-semi.net"}
+
+        {"timestamp":"2026-11-12T15:16:54Z","domain":"klimatyzatory.wroclaw.pl"}
+
+        {"timestamp":"2026-11-12T15:16:54Z","domain":"clearpowereurope.com"}
+
+        '
+    headers:
+      cache-control:
+      - no-store, no-cache, must-revalidate
+      content-length:
+      - '343'
+      content-security-policy:
+      - 'default-src * data: blob: ''unsafe-eval'' ''unsafe-inline'''
+      content-type:
+      - application/x-ndjson
+      date:
+      - Thu, 12 Nov 2026 15:16:54 GMT
+      expires:
+      - Thu, 19 Nov 1981 08:52:00 GMT
+      pragma:
+      - no-cache
+      set-cookie:
+      - dtsession=vsnbnercivi8nkp9dfa22vlulmo2dpsf5m0dajl5jgski1iesf3tl8gjorfd990s5gbmt0067i3lqhafloucvl5fdfbqrs5k74r9n2j;
+        expires=Sat, 12-Dec-2026 15:16:54 GMT; Max-Age=2592000; path=/; SameSite=Lax;
+        domain=.domaintools.com; secure; HttpOnly
+      - 0566fae076d9b6615cd8f47a9e9500f2=8067ea2b7df2d623c7fde5ce4e27079a; path=/;
+        HttpOnly
+      strict-transport-security:
+      - max-age=31536000; includeSubDomains
+      x-request-id:
+      - 0fd4755f-95f0-42ff-a669-a5a15974f573
+      x-time:
+      - '57394'
+    status:
+      code: 200
+      message: OK
 version: 1

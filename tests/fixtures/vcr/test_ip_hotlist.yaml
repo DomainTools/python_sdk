@@ -121,4 +121,67 @@ interactions:
     status:
       code: 200
       message: OK
+- request:
+    body: ''
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - identity
+      connection:
+      - keep-alive
+      host:
+      - api.domaintools.com
+      user-agent:
+      - python-httpx/0.28.1
+    method: GET
+    uri: https://api.domaintools.com/v1/feed/iphotlist/?after=-60&app_name=Python_SDK_v3&app_version=3.0.0&top=5
+  response:
+    body:
+      string: '{"timestamp":"2026-11-12T15:16:00Z","ip":"23.235.174.33","pdns_resolutions":13,"bad_pdns_resolutions":2,"total_domains":18,"third_party_threats":5,"all_threats_combined_percent":61,"combined_phishing_percent":61,"combined_malware_percent":0,"combined_spam_percent":0,"asn":138415,"organization":"Redluff
+        Llc","city":"Westlake Village","country":"US","latitude":34.14955,"longitude":-118.87821,"all_threats_combined_count":11,"malicious_phishing":5,"malicious_malware":0,"malicious_spam":0,"compromised_phishing":0,"compromised_malware":0,"compromised_spam":0,"predicted_phishing":6,"predicted_malware":0,"predicted_spam":0,"all_threats_percent":27,"percent_phishing":27,"percent_malware":0,"percent_spam":0,"zerolist_domains":0,"zerolist_ip":false}
+
+        {"timestamp":"2026-11-12T15:16:00Z","ip":"45.145.73.39","pdns_resolutions":38,"bad_pdns_resolutions":17,"total_domains":43,"third_party_threats":17,"all_threats_combined_percent":88,"combined_phishing_percent":88,"combined_malware_percent":0,"combined_spam_percent":0,"asn":201106,"organization":"Spartan
+        Host Ltd","city":"Albany","country":"US","latitude":42.65942,"longitude":-73.75772,"all_threats_combined_count":38,"malicious_phishing":17,"malicious_malware":0,"malicious_spam":0,"compromised_phishing":0,"compromised_malware":0,"compromised_spam":0,"predicted_phishing":21,"predicted_malware":0,"predicted_spam":0,"all_threats_percent":39,"percent_phishing":39,"percent_malware":0,"percent_spam":0,"zerolist_domains":0,"zerolist_ip":false}
+
+        {"timestamp":"2026-11-12T15:16:00Z","ip":"47.86.100.109","pdns_resolutions":44,"bad_pdns_resolutions":37,"total_domains":104,"third_party_threats":84,"all_threats_combined_percent":99,"combined_phishing_percent":18,"combined_malware_percent":99,"combined_spam_percent":0,"asn":45102,"organization":"Alibaba
+        Cloud - Hk","city":"Causeway Bay","country":"HK","latitude":22.28598,"longitude":114.19149,"all_threats_combined_count":103,"malicious_phishing":0,"malicious_malware":84,"malicious_spam":0,"compromised_phishing":0,"compromised_malware":0,"compromised_spam":0,"predicted_phishing":19,"predicted_malware":19,"predicted_spam":0,"all_threats_percent":80,"percent_phishing":0,"percent_malware":80,"percent_spam":0,"zerolist_domains":0,"zerolist_ip":false}
+
+        {"timestamp":"2026-11-12T15:16:00Z","ip":"75.203.102.125","pdns_resolutions":1,"bad_pdns_resolutions":1,"total_domains":1,"third_party_threats":1,"all_threats_combined_percent":100,"combined_phishing_percent":100,"combined_malware_percent":0,"combined_spam_percent":0,"asn":6167,"organization":"Verizon
+        Business","city":"Ashburn","country":"US","latitude":39.0437,"longitude":-77.4742,"all_threats_combined_count":1,"malicious_phishing":1,"malicious_malware":0,"malicious_spam":0,"compromised_phishing":0,"compromised_malware":0,"compromised_spam":0,"predicted_phishing":0,"predicted_malware":0,"predicted_spam":0,"all_threats_percent":100,"percent_phishing":100,"percent_malware":0,"percent_spam":0,"zerolist_domains":0,"zerolist_ip":false}
+
+        {"timestamp":"2026-11-12T15:16:00Z","ip":"156.239.69.174","pdns_resolutions":6,"bad_pdns_resolutions":4,"total_domains":7,"third_party_threats":5,"all_threats_combined_percent":100,"combined_phishing_percent":100,"combined_malware_percent":0,"combined_spam_percent":0,"asn":9294,"organization":"Gnet
+        Inc","city":"Aberdeen","country":"HK","latitude":22.24831,"longitude":114.1524,"all_threats_combined_count":7,"malicious_phishing":5,"malicious_malware":0,"malicious_spam":0,"compromised_phishing":0,"compromised_malware":0,"compromised_spam":0,"predicted_phishing":2,"predicted_malware":0,"predicted_spam":0,"all_threats_percent":71,"percent_phishing":71,"percent_malware":0,"percent_spam":0,"zerolist_domains":0,"zerolist_ip":false}
+
+        '
+    headers:
+      cache-control:
+      - no-store, no-cache, must-revalidate
+      content-security-policy:
+      - 'default-src * data: blob: ''unsafe-eval'' ''unsafe-inline'''
+      content-type:
+      - application/x-ndjson
+      date:
+      - Thu, 12 Nov 2026 15:16:59 GMT
+      expires:
+      - Thu, 19 Nov 1981 08:52:00 GMT
+      pragma:
+      - no-cache
+      set-cookie:
+      - dtsession=5qi2ahomcggjevrvbfnjt7ev2j6qpdtnu0359s5uc6s8vso5lvhc8q030i1gbd6tslrhd0u65blokvsjut2c4vgvcn3gc0b758tms4b;
+        expires=Sat, 12-Dec-2026 15:16:59 GMT; Max-Age=2592000; path=/; SameSite=Lax;
+        domain=.domaintools.com; secure; HttpOnly
+      - 0566fae076d9b6615cd8f47a9e9500f2=b391326518eab0c8cc32e418619f1d73; path=/;
+        HttpOnly
+      strict-transport-security:
+      - max-age=31536000; includeSubDomains
+      transfer-encoding:
+      - chunked
+      x-request-id:
+      - 0d378b83-19d7-400c-ad01-4c1a681cbb33
+      x-time:
+      - '65555'
+    status:
+      code: 200
+      message: OK
 version: 1

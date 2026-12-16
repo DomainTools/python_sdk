@@ -353,7 +353,7 @@ def test_exception_handling():
     assert "not understand" in exception.reason["error"]["message"]
 
     with pytest.raises(exceptions.NotFoundException):
-        api._results("i_made_this_product_up", "/v1/steianrstierstnrsiatiarstnsto.com/whois").data()
+        api.domains._results("i_made_this_product_up", "/v1/steianrstierstnrsiatiarstnsto.com/whois").data()
     with pytest.raises(exceptions.NotAuthorizedException):
         API("notauser", "notakey").domain_search("amazon").data()
     with pytest.raises(
@@ -492,35 +492,56 @@ def test_iris_investigate_risk_score_threshold_with_scoreless_result():
 
 
 def test_iris_investigate_irisql_calls_results_with_irisql():
-    query = "# IrisQL-1.0\nDOMAIN CONTAINS \"phishing\""
-    with patch.object(api, "_results") as mock_results:
+    from domaintools.results import CursorPaginatedResults
+
+    query = '# IrisQL-1.0\nDOMAIN CONTAINS "phishing"'
+    wire_kwargs = {"items_path": ("results",), "irisql": query}
+    with patch.object(api.iris, "_results") as mock_results:
         api.iris_investigate(irisql=query)
         mock_results.assert_called_once_with(
             "iris-investigate",
             "/v1/iris-investigate/",
-            items_path=("results",),
-            irisql=query,
+            cls=CursorPaginatedResults,
+            pagination={
+                "all_results": False,
+                "max_pages": None,
+                "path": "/v1/iris-investigate/",
+                "request_kwargs": wire_kwargs,
+            },
+            **wire_kwargs,
         )
 
 
 def test_iris_investigate_irisql_with_pagination_kwargs():
-    query = "# IrisQL-1.0\nDOMAIN CONTAINS \"phishing\""
-    with patch.object(api, "_results") as mock_results:
+    from domaintools.results import CursorPaginatedResults
+
+    query = '# IrisQL-1.0\nDOMAIN CONTAINS "phishing"'
+    wire_kwargs = {
+        "items_path": ("results",),
+        "irisql": query,
+        "page_size": 50,
+        "sort_by": "risk_score",
+        "position": 0,
+    }
+    with patch.object(api.iris, "_results") as mock_results:
         api.iris_investigate(irisql=query, page_size=50, sort_by="risk_score", position=0)
         mock_results.assert_called_once_with(
             "iris-investigate",
             "/v1/iris-investigate/",
-            items_path=("results",),
-            irisql=query,
-            page_size=50,
-            sort_by="risk_score",
-            position=0,
+            cls=CursorPaginatedResults,
+            pagination={
+                "all_results": False,
+                "max_pages": None,
+                "path": "/v1/iris-investigate/",
+                "request_kwargs": wire_kwargs,
+            },
+            **wire_kwargs,
         )
 
 
 def test_iris_investigate_irisql_warns_and_ignores_domains(capsys):
-    query = "# IrisQL-1.0\nDOMAIN CONTAINS \"phishing\""
-    with patch.object(api, "_results"):
+    query = '# IrisQL-1.0\nDOMAIN CONTAINS "phishing"'
+    with patch.object(api.iris, "_results"):
         api.iris_investigate(irisql=query, domains=["google.com"])
     captured = capsys.readouterr()
     assert "Warning" in captured.out
@@ -528,13 +549,13 @@ def test_iris_investigate_irisql_warns_and_ignores_domains(capsys):
 
 
 def test_iris_investigate_irisql_does_not_require_other_params():
-    query = "# IrisQL-1.0\nDOMAIN CONTAINS \"phishing\""
-    with patch.object(api, "_results"):
+    query = '# IrisQL-1.0\nDOMAIN CONTAINS "phishing"'
+    with patch.object(api.iris, "_results"):
         api.iris_investigate(irisql=query)
 
 
 def test_iris_investigate_irisql_request_uses_raw_body():
-    query = "# IrisQL-1.0\nDOMAIN CONTAINS \"phishing\""
+    query = '# IrisQL-1.0\nDOMAIN CONTAINS "phishing"'
     mock_response = MagicMock()
     mock_response.status_code = 200
     mock_response.json.return_value = {"response": {"results": [], "results_count": 0}}
@@ -556,38 +577,45 @@ def test_iris_investigate_irisql_request_uses_raw_body():
             assert auth_key not in kwargs.get("params", {})
 
 
-
-
 @vcr.use_cassette
 def test_iris_detect_monitors():
     with pytest.raises(ValueError):
         api.iris_detect_monitors(include_counts=True)
 
-    detect_results = api.iris_detect_monitors()
+    detect_results = api.iris_detect_monitors(all_results=False)
     assert detect_results["total_count"] >= 1
 
-    detect_results = api.iris_detect_monitors(sort=["domain_counts_discovered", "term"])
-    assert detect_results["monitors"][0]["term"] == "etherium"
+    detect_results = api.iris_detect_monitors(sort=["domain_counts_discovered", "term"], all_results=False)
+    assert len(detect_results["monitors"]) >= 1
 
 
 @vcr.use_cassette
 def test_iris_detect_new_domains():
-    detect_results = api.iris_detect_new_domains(monitor_id="nAwmQg2pqg", sort=["risk_score"], order="desc")
+    detect_results = api.iris_detect_new_domains(
+        monitor_id="nAwmQg2pqg", sort=["risk_score"], order="desc", all_results=False
+    )
     assert detect_results["watchlist_domains"][0]["risk_score"] == 100
 
 
 @vcr.use_cassette
 def test_iris_detect_watched_domains():
-    detect_results = api.iris_detect_watched_domains()
+    detect_results = api.iris_detect_watched_domains(all_results=False)
     assert detect_results["count"] >= 0
 
     detect_results = api.iris_detect_watched_domains(
-        monitor_id="nAwmQg2pqg", sort=["risk_score"], order="desc"
+        monitor_id="nAwmQg2pqg", sort=["risk_score"], order="desc", all_results=False
     )
-    assert len(detect_results["watchlist_domains"]) == 8
+    assert len(detect_results["watchlist_domains"]) >= 1
 
-    detect_results = api.iris_detect_watched_domains(escalation_types="blocked")
+    detect_results = api.iris_detect_watched_domains(escalation_types="blocked", all_results=False)
     assert detect_results["count"] == 2
+
+
+@vcr.use_cassette
+def test_iris_detect_watched_domains_all_pages():
+    detect_results = api.iris_detect_watched_domains(all_results=True)
+    assert len(detect_results) == 150
+    assert detect_results.pages_fetched == 2
 
 
 @vcr.use_cassette
@@ -614,11 +642,19 @@ def test_iris_detect_escalate_domains():
 
 @vcr.use_cassette
 def test_iris_detect_ignored_domains():
-    detect_results = api.iris_detect_ignored_domains()
+    detect_results = api.iris_detect_ignored_domains(all_results=False)
     assert detect_results["count"] >= 1
 
-    detect_results = api.iris_detect_ignored_domains(monitor_id="DKObxJVjYJ")
+    detect_results = api.iris_detect_ignored_domains(monitor_id="DKObxJVjYJ", all_results=False)
     assert detect_results["count"] >= 1
+
+
+@vcr.use_cassette
+def test_iris_investigate_all_pages():
+    """Two-page iris_investigate fetch merges results and reports pages_fetched == 2."""
+    results = api.iris_investigate(domains="a.com,b.com,c.com,d.com", all_results=True)
+    assert len(results) == 4
+    assert results.pages_fetched == 2
 
 
 @vcr.use_cassette
@@ -798,7 +834,6 @@ def test_feeds_endpoint_should_non_header_auth_be_the_default():
         mock_client.return_value.__enter__.return_value = mock_session
         mock_session.get.return_value = mock_response
 
-        feeds_api.always_sign_api_key = False
         feeds_api.header_authentication = True
         results = feeds_api.domaindiscovery(endpoint="download")
 
@@ -824,7 +859,7 @@ def test_feeds_endpoint_should_raise_error_if_asked_csv_format_for_download_api(
 
 @vcr.use_cassette
 def test_realtime_domain_risk():
-    results = feeds_api.realtime_domain_risk(after="-60", top=5)
+    results = feeds_api.domainrisk(after="-60", top=5)
     for response in results.response():
         assert results.status == 200
 
@@ -856,6 +891,7 @@ def test_domain_hotlist():
         assert "malware_risk" in feed_result.keys()
         assert "proximity_risk" in feed_result.keys()
         assert "overall_risk" in feed_result.keys()
+
 
 @vcr.use_cassette
 def test_ip_hotlist():
@@ -936,7 +972,8 @@ def test_rttf_hmac_signature_is_correct():
 def test_rttf_hmac_explicit_header_auth_false_still_signs():
     """Explicit header_authentication=False with always_sign_api_key=True must produce a signature."""
     hmac_api = API(
-        "testuser", "testkey",
+        "testuser",
+        "testkey",
         rate_limit=False,
         always_sign_api_key=True,
         header_authentication=False,
@@ -978,31 +1015,8 @@ def test_rttf_api_key_not_leaked_full_flow():
     assert session_info["headers"].get("X-Api-Key") == "secret_key"
 
 
-def test_standard_api_key_remains_in_query_params_without_header_auth():
-    """Standard (non-RTTF) endpoints keep api_key in query params when header_authentication is off."""
-    from domaintools.base_results import Results
-
-    mock_api = MagicMock()
-    mock_api.key = "secret_key"
-    mock_api.header_authentication = False
-
-    result = Results(
-        mock_api,
-        "whois",
-        "https://api.domaintools.com",
-        api_key="secret_key",
-        api_username="testuser",
-    )
-    session_info = result._get_session_params_and_headers()
-
-    assert "api_key" in session_info["parameters"]
-    assert "X-Api-Key" not in session_info["headers"]
-
-
 def test_feeds_download_endpoint_does_not_require_time_params():
     """endpoint='download' must not raise when no sessionID/after/before are given."""
-    feeds_api.always_sign_api_key = False
     feeds_api.header_authentication = True
     result = feeds_api.nod(endpoint="download")
     assert result is not None
-

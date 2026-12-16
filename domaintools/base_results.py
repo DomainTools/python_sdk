@@ -1,15 +1,17 @@
 """Defines the base result object - which specifies how DomainTools API endpoints will be interacted with"""
 
+
 import json
 import re
 import time
 import logging
 
 from copy import deepcopy
-from datetime import datetime
-from httpx import Client
+from httpx import Client, Timeout
 
 from domaintools.constants import (
+    JSON_BODY_KWARG,
+    JSON_POST_PRODUCTS,
     RTTF_PRODUCTS_LIST,
     OutputFormat,
     HEADER_ACCEPT_KEY_CSV_FORMAT,
@@ -20,10 +22,12 @@ from domaintools.exceptions import (
     NotAcceptableException,
     NotAuthorizedException,
     NotFoundException,
+    RateLimitWaitTooLongError,
     ServiceException,
     ServiceUnavailableException,
     IncompleteResponseException,
     RequestUriTooLongException,
+    UnsupportedFormatOperation,
 )
 
 try:  # pragma: no cover
@@ -37,6 +41,10 @@ log = logging.getLogger(__name__)
 class Results(MutableMapping, MutableSequence):
     """The base (abstract) DomainTools result definition"""
 
+    # Mapping.__eq__ sets __hash__ = None; restore identity hashing so Results can be used with
+    # asyncio.gather / sets / dict keys. Equality semantics (Mapping.__eq__) are unchanged.
+    __hash__ = object.__hash__
+
     def __init__(
         self,
         api,
@@ -44,13 +52,11 @@ class Results(MutableMapping, MutableSequence):
         url,
         items_path=(),
         response_path=("response",),
-        proxy_url=None,
         **kwargs,
     ):
         self.api = api
         self.product = product
         self.url = url
-        self.proxy_url = proxy_url
         self.items_path = items_path
         self.response_path = response_path
         self.kwargs = kwargs
@@ -60,25 +66,9 @@ class Results(MutableMapping, MutableSequence):
         self._status = None
 
     def _wait_time(self):
-        if not self.api.rate_limit or not self.product in self.api.limits:
+        if not self.api.rate_limit:
             return 0
-
-        now = datetime.now()
-        limit = self.api.limits[self.product]
-        if "last_scheduled" not in limit:
-            limit["last_scheduled"] = now
-            return None
-
-        safe_after = limit["last_scheduled"] + limit["interval"]
-        wait_for = 0
-        if now < safe_after:
-            wait_for = safe_after - now
-            wait_for = float(wait_for.seconds) + (float(wait_for.microseconds) / 1000000.0)
-            limit["last_scheduled"] = safe_after
-        else:
-            limit["last_scheduled"] = now
-
-        return wait_for
+        return self.api._rate_limiter.acquire(self.product)
 
     def _get_session_params_and_headers(self):
         headers = {}
@@ -99,10 +89,24 @@ class Results(MutableMapping, MutableSequence):
         session_param_and_headers = {"parameters": parameters, "headers": headers}
         return session_param_and_headers
 
+    def _json_post_request_parts(self) -> tuple:
+        body = deepcopy(self.kwargs.get(JSON_BODY_KWARG, {}))
+        query_params = {k: v for k, v in self.kwargs.items() if k not in (JSON_BODY_KWARG, "format")}
+        query_params.update(self.api.extra_request_params)
+        return body, query_params
+
     def _make_request(self):
-        with Client(verify=self.api.verify_ssl, proxy=self.api.proxy_url, timeout=None) as session:
+        proxy_kwargs = {"proxy": self.api.proxy_url} if self.api.proxy_url else {}
+        _raw_timeout = getattr(self.api, "_http_timeout", None)
+        _timeout = _raw_timeout if _raw_timeout is not None else Timeout(connect=10, read=60, write=30, pool=10)
+        if not isinstance(_timeout, Timeout):
+            _timeout = Timeout(_timeout)
+        with Client(verify=self.api.verify_ssl, timeout=_timeout, **proxy_kwargs) as session:
             session_params_and_headers = self._get_session_params_and_headers()
             headers = session_params_and_headers.get("headers")
+            if self.product in JSON_POST_PRODUCTS:
+                body, query_params = self._json_post_request_parts()
+                return session.post(url=self.url, json=body, params=query_params, headers=headers)
             if self.product in [
                 "iris-investigate",
                 "iris-enrich",
@@ -137,26 +141,50 @@ class Results(MutableMapping, MutableSequence):
                     **self.api.extra_request_params,
                 )
 
-    def _get_results(self):
-        wait_for = self._wait_time()
-        if self.api.rate_limit and (wait_for is None or self.product == "account-information"):
-            data = self._make_request()
-            if data.status_code == 503 and self.product != "account-information":  # pragma: no cover
-                sleeptime = 60
-                log.info(
-                    "503 encountered for [%s] - sleeping [%s] seconds before retrying request.",
-                    self.product,
-                    sleeptime,
-                )
-                time.sleep(sleeptime)
-                self._wait_time()
-                data = self._make_request()
-            return data
+    def _retry_delay(self, response) -> float:
+        header = getattr(response, "headers", {}).get("Retry-After", "")
+        if header:
+            try:
+                return min(float(header), 300.0)
+            except (ValueError, TypeError):
+                pass
+        return min(self.api.retry_delay, 300.0)
 
-        if wait_for > 0:
-            log.info("Sleeping for [%s] prior to requesting [%s].", wait_for, self.product)
-            time.sleep(wait_for)
-        return self._make_request()
+    def _get_results(self):
+        retry_enabled = (
+            self.api.rate_limit
+            and self.product != "account-information"
+            and self.product not in RTTF_PRODUCTS_LIST
+        )
+        attempt = 0
+        while True:
+            wait_for = self._wait_time()
+            if wait_for > 0:
+                if wait_for > 10:
+                    log.warning("Rate-limit wait for [%s] is %.1fs.", self.product, wait_for)
+                else:
+                    log.info("Rate-limit wait for [%s] is %.1fs.", self.product, wait_for)
+                max_wait = getattr(self.api, "_max_wait", None)
+                if max_wait is not None and wait_for > max_wait:
+                    raise RateLimitWaitTooLongError(
+                        503,
+                        f"Rate-limit wait for {self.product!r} is {wait_for:.1f}s — exceeds max_wait={max_wait}s.",
+                    )
+                time.sleep(wait_for)
+            data = self._make_request()
+            if not retry_enabled or data.status_code != 503 or attempt >= self.api.max_retries:
+                return data
+            delay = self._retry_delay(data)
+            log.warning(
+                "503 for [%s]; retry %d/%d in %.1fs",
+                self.product,
+                attempt + 1,
+                self.api.max_retries,
+                delay,
+            )
+            self.api._rate_limiter.penalize(self.product, delay)
+            time.sleep(delay)
+            attempt += 1
 
     def data(self):
         if self._data is None:
@@ -173,20 +201,19 @@ class Results(MutableMapping, MutableSequence):
     def check_limit_exceeded(self):
         limit_exceeded, reason = False, ""
 
-        if isinstance(self._data, dict) and (
-            "response" in self._data
-            and "limit_exceeded" in self._data["response"]
-            and self._data["response"]["limit_exceeded"] is True
-        ):
-            limit_exceeded, reason = True, self._data["response"]["message"]
-        elif "response" in self._data and "limit_exceeded" in self._data:
-            # check for xml format, and return the actual error message
-            if self.kwargs.get("format") == "xml" and isinstance(self._data, str):
-                if re.search(r"<limit_exceeded>1</limit_exceeded>", self._data):
-                    msg = re.search(r"<message>(.*?)</message>", self._data)
-                    limit_exceeded, reason = True, msg.group(1) if msg else ""
-            else:
+        if isinstance(self._data, dict):
+            if (
+                "response" in self._data
+                and "limit_exceeded" in self._data["response"]
+                and self._data["response"]["limit_exceeded"] is True
+            ):
+                limit_exceeded, reason = True, self._data["response"]["message"]
+            elif "response" in self._data and "limit_exceeded" in self._data:
                 limit_exceeded = True
+        elif isinstance(self._data, str) and self.kwargs.get("format") == "xml":
+            if re.search(r"<limit_exceeded>1</limit_exceeded>", self._data):
+                msg = re.search(r"<message>(.*?)</message>", self._data)
+                limit_exceeded, reason = True, msg.group(1) if msg else ""
 
         if limit_exceeded:
             raise ServiceException(503, f"Limit Exceeded {reason}")
@@ -236,14 +263,33 @@ class Results(MutableMapping, MutableSequence):
 
     def response(self):
         if self._response is None:
-            response = self.data()
+            data = self.data()
+            if self.kwargs.get("format", "json") != "json":
+                self._response = data
+                return self._response
+            response = data
             for step in self.response_path:
                 response = response[step]
             self._response = response
 
         return self._response
 
+    def _require_structured(self, op: str):
+        """Raise UnsupportedFormatOperation if the result is a raw (non-JSON) format.
+
+        Call at the top of any method that requires dict/list access (e.g. __getitem__,
+        __iter__, items). xml/html results are raw strings — structured access is meaningless.
+        """
+        fmt = self.kwargs.get("format", "json")
+        if fmt not in ("json", "jsonl"):
+            raise UnsupportedFormatOperation(
+                f"'{op}' is not available for format={fmt!r} results; "
+                f"the payload is a raw string. Use str(result) or result.data(), "
+                f"or request format='json'."
+            )
+
     def items(self):
+        self._require_structured("items")
         return self.response().items()
 
     def emails(self):
@@ -251,6 +297,7 @@ class Results(MutableMapping, MutableSequence):
         return set(re.findall(r"[\w\.-]+@[\w\.-]+", str(self.response())))
 
     def _items(self):
+        self._require_structured("iteration")
         if self._items_list is None:
             if not self.items_path:
                 return self.items()
@@ -263,30 +310,38 @@ class Results(MutableMapping, MutableSequence):
         return self._items_list
 
     def __getitem__(self, key):
+        self._require_structured("__getitem__")
         return self.response()[key]
 
     def __setitem__(self, key, item):
+        self._require_structured("__setitem__")
         self.response()[key] = item
 
     def __delitem__(self, key):
+        self._require_structured("__delitem__")
         del self.response()[key]
 
     def __iter__(self):
         return self._items().__iter__()
 
     def has_key(self, key):
+        self._require_structured("has_key")
         return key in self.response()
 
     def values(self):
+        self._require_structured("values")
         return self.response().values()
 
     def insert(self, index, item):
+        self._require_structured("insert")
         return self._items().insert(index, item)
 
     def update(self, *args, **kwargs):
+        self._require_structured("update")
         return self.response().update(*args, **kwargs)
 
     def __len__(self):
+        self._require_structured("__len__")
         return len(self._items())
 
     def __enter__(self):
@@ -296,74 +351,48 @@ class Results(MutableMapping, MutableSequence):
     def __exit__(self, *args):
         return
 
+    def _clone(self, **overrides) -> "Results":
+        """Return a new instance of the same class with kwargs overridden.
+
+        Strips ``format`` from the stored kwargs so the caller can supply the desired format via
+        ``overrides``. Subclasses extend this to carry extra constructor arguments (e.g. pagination
+        config) into format copies.
+        """
+        base_kwargs = {k: v for k, v in self.kwargs.items() if k != "format"}
+        return self.__class__(
+            api=self.api,
+            product=self.product,
+            url=self.url,
+            items_path=self.items_path,
+            response_path=self.response_path,
+            **base_kwargs,
+            **overrides,
+        )
+
     @property
     def json(self):
         if self._data is not None:
             return self
-        self.kwargs.pop("format", None)
-        return self.__class__(
-            format="json",
-            product=self.product,
-            url=self.url,
-            items_path=self.items_path,
-            response_path=self.response_path,
-            api=self.api,
-            **self.kwargs,
-        )
+        return self._clone(format="json")
 
     @property
     def jsonl(self):
-        self.kwargs.pop("format", None)
-        return self.__class__(
-            format="jsonl",
-            product=self.product,
-            url=self.url,
-            items_path=self.items_path,
-            response_path=self.response_path,
-            api=self.api,
-            **self.kwargs,
-        )
+        return self._clone(format="jsonl")
 
     @property
     def csv(self):
-        self.kwargs.pop("format", None)
-        return self.__class__(
-            format="csv",
-            product=self.product,
-            url=self.url,
-            items_path=self.items_path,
-            response_path=self.response_path,
-            api=self.api,
-            **self.kwargs,
-        )
+        return self._clone(format="csv")
 
     @property
     def xml(self):
-        self.kwargs.pop("format", None)
-        return self.__class__(
-            format="xml",
-            product=self.product,
-            url=self.url,
-            items_path=self.items_path,
-            response_path=self.response_path,
-            api=self.api,
-            **self.kwargs,
-        )
+        return self._clone(format="xml")
 
     @property
     def html(self):
-        self.kwargs.pop("format", None)
-        return self.__class__(
-            api=self.api,
-            product=self.product,
-            url=self.url,
-            items_path=self.items_path,
-            response_path=self.response_path,
-            format="html",
-            **self.kwargs,
-        )
+        return self._clone(format="html")
 
     def as_list(self):
+        self._require_structured("as_list")
         return "\n".join([json.dumps(item, indent=4, separators=(",", ": ")) for item in self._items()])
 
     def __str__(self):

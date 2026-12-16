@@ -35,12 +35,22 @@ def iris_detect_monitors(
         help="Provides options for sorting the monitor list. Available values : {asc, desc}",
     ),
     offset: int = typer.Option(
-        0, "--offset", help="For paginating requests beyond the limit."
+        0, "--offset", help="Starting offset. With --all-results, pagination continues from here."
     ),
     limit: int = typer.Option(
         None,
         "--limit",
-        help="Limit for pagination. Restricted to maximum 100 if include_counts is set to True.",
+        help="Page size per request.",
+    ),
+    all_results: bool = typer.Option(
+        False,
+        "--all-results/--first-page-only",
+        help="Fetch all pages automatically (default: first page only).",
+    ),
+    max_pages: int = typer.Option(
+        None,
+        "--max-pages",
+        help="Stop after this many pages (default: no cap).",
     ),
     user: str = typer.Option(None, "-u", "--user", help="Domaintools API Username."),
     key: str = typer.Option(None, "-k", "--key", help="DomainTools API key"),
@@ -88,9 +98,7 @@ def iris_detect_new_domains(
         "--monitor-id",
         help="Monitor ID from monitors response. Only used when requesting domains for a specific monitor.",
     ),
-    tlds: str = typer.Option(
-        None, "--tlds", help="Comma-separated TLDs to filter domains by."
-    ),
+    tlds: str = typer.Option(None, "--tlds", help="Comma-separated TLDs to filter domains by."),
     risk_score_ranges=typer.Option(
         None,
         "--risk-score-ranges",
@@ -128,17 +136,27 @@ def iris_detect_new_domains(
         help="Includes DNS and whois data in the response.",
     ),
     offset: int = typer.Option(
-        0, "--offset", help="For paginating requests beyond the limit."
+        0, "--offset", help="Starting offset. With --all-results, pagination continues from here."
     ),
     limit: int = typer.Option(
         None,
         "--limit",
-        help="Limit for pagination. Restricted to maximum 100 if include_counts is set to True.",
+        help="Page size per request.",
     ),
     preview: bool = typer.Option(
         None,
         "--preview",
         help="Preview mode used for testing. If set to True, only the first 10 results are returned but not limited by hourly restrictions.",
+    ),
+    all_results: bool = typer.Option(
+        False,
+        "--all-results/--first-page-only",
+        help="Fetch all pages automatically (default: first page only).",
+    ),
+    max_pages: int = typer.Option(
+        None,
+        "--max-pages",
+        help="Stop after this many pages (default: no cap).",
     ),
     user: str = typer.Option(None, "-u", "--user", help="Domaintools API Username."),
     key: str = typer.Option(None, "-k", "--key", help="DomainTools API key"),
@@ -185,9 +203,7 @@ def iris_detect_watched_domains(
         "--monitor-id",
         help="Monitor ID from monitors response. Only used when requesting domains for a specific monitor.",
     ),
-    tlds: str = typer.Option(
-        None, "--tlds", help="Comma-separated TLDs to filter domains by."
-    ),
+    tlds: str = typer.Option(None, "--tlds", help="Comma-separated TLDs to filter domains by."),
     escalation_types: str = typer.Option(
         None,
         "--escalation-types",
@@ -239,17 +255,27 @@ def iris_detect_watched_domains(
         help="Includes DNS and whois data in the response.",
     ),
     offset: int = typer.Option(
-        0, "--offset", help="For paginating requests beyond the limit."
+        0, "--offset", help="Starting offset. With --all-results, pagination continues from here."
     ),
     limit: int = typer.Option(
         None,
         "--limit",
-        help="Limit for pagination. Restricted to maximum 100 if include_counts is set to True.",
+        help="Page size per request.",
     ),
     preview: bool = typer.Option(
         None,
         "--preview",
         help="Preview mode used for testing. If set to True, only the first 10 results are returned but not limited by hourly restrictions.",
+    ),
+    all_results: bool = typer.Option(
+        False,
+        "--all-results/--first-page-only",
+        help="Fetch all pages automatically (default: first page only).",
+    ),
+    max_pages: int = typer.Option(
+        None,
+        "--max-pages",
+        help="Stop after this many pages (default: no cap).",
     ),
     user: str = typer.Option(None, "-u", "--user", help="Domaintools API Username."),
     key: str = typer.Option(None, "-k", "--key", help="DomainTools API key"),
@@ -296,9 +322,7 @@ def iris_detect_manage_watchlist_domains(
         "--watchlist-domain-ids",
         help="Comma-separated Iris Detect domain IDs to manage.",
     ),
-    state: str = typer.Option(
-        None, "--state", help="Valid values are: {'watched', 'ignored'}"
-    ),
+    state: str = typer.Option(None, "--state", help="Valid values are: {'watched', 'ignored'}"),
     user: str = typer.Option(None, "-u", "--user", help="Domaintools API Username."),
     key: str = typer.Option(None, "-k", "--key", help="DomainTools API key"),
     creds_file: str = typer.Option(
@@ -394,9 +418,7 @@ def iris_detect_ignored_domains(
         "--monitor-id",
         help="Monitor ID from monitors response. Only used when requesting domains for a specific monitor.",
     ),
-    tlds: str = typer.Option(
-        None, "--tlds", help="Comma-separated TLDs to filter domains by."
-    ),
+    tlds: str = typer.Option(None, "--tlds", help="Comma-separated TLDs to filter domains by."),
     escalation_types: str = typer.Option(
         None,
         "--escalation-types",
@@ -448,17 +470,27 @@ def iris_detect_ignored_domains(
         help="Includes DNS and whois data in the response.",
     ),
     offset: int = typer.Option(
-        0, "--offset", help="For paginating requests beyond the limit."
+        0, "--offset", help="Starting offset. With --all-results, pagination continues from here."
     ),
     limit: int = typer.Option(
         None,
         "--limit",
-        help="Limit for pagination. Restricted to maximum 100 if include_counts is set to True.",
+        help="Page size per request.",
     ),
     preview: bool = typer.Option(
         None,
         "--preview",
         help="Preview mode used for testing. If set to True, only the first 10 results are returned but not limited by hourly restrictions.",
+    ),
+    all_results: bool = typer.Option(
+        False,
+        "--all-results/--first-page-only",
+        help="Fetch all pages automatically (default: first page only).",
+    ),
+    max_pages: int = typer.Option(
+        None,
+        "--max-pages",
+        help="Stop after this many pages (default: no cap).",
     ),
     user: str = typer.Option(None, "-u", "--user", help="Domaintools API Username."),
     key: str = typer.Option(None, "-k", "--key", help="DomainTools API key"),

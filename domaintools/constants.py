@@ -1,5 +1,8 @@
 from enum import Enum
 
+DEFAULT_MAX_PAGES = 1000
+DEFAULT_DETECT_PAGE_LIMIT = 100
+
 
 class Endpoint(Enum):
     FEED = "feed"
@@ -55,8 +58,8 @@ RTTF_PRODUCTS_CMD_MAPPING = {
     "real-time-domain-hotlist-(s3)": "domainhotlist",
     "domain-registration-data-access-protocol-feed-(api)": "domainrdap",
     "domain-registration-data-access-protocol-feed-(s3)": "domainrdap",
-    "real-time-domain-risk-(api)": "realtime_domain_risk",
-    "real-time-domain-risk-(s3)": "realtime_domain_risk",
+    "real-time-domain-risk-(api)": "domainrisk",
+    "real-time-domain-risk-(s3)": "domainrisk",
     "real-time-domain-discovery-feed-(api)": "domaindiscovery",
     "real-time-domain-discovery-feed-(s3)": "domaindiscovery",
     "real-time-ip-hotlist-(api)": "iphotlist",
@@ -64,6 +67,10 @@ RTTF_PRODUCTS_CMD_MAPPING = {
     "real-time-ip-risk-(api)": "iprisk",
     "real-time-ip-risk-(s3)": "iprisk",
 }
+
+JSON_POST_PRODUCTS = ["certificate-search", "certificate-events"]
+
+JSON_BODY_KWARG = "json_body"
 
 SPECS_MAPPING = {
     "iris": "iris-openapi.yaml",

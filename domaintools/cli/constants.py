@@ -30,7 +30,6 @@ REVERSE_IP_WHOIS = "reverse_ip_whois"
 # iris
 IRIS_INVESTIGATE = "iris_investigate"
 IRIS_ENRICH = "iris_enrich_cli"
-IRIS = "iris"
 
 # detect
 IRIS_DETECT_MONITORS = "iris_detect_monitors"
@@ -40,6 +39,10 @@ IRIS_DETECT_MANAGE_WATCHLIST_DOMAINS = "iris_detect_manage_watchlist_domains"
 IRIS_DETECT_ESCALATE_DOMAINS = "iris_detect_escalate_domains"
 IRIS_DETECT_IGNORED_DOMAINS = "iris_detect_ignored_domains"
 
+# certs
+CERTS_SEARCH = "certificates_search"
+CERTS_EVENTS = "certificates_events"
+
 # feeds
 FEEDS_NAD = "nad"
 FEEDS_NOD = "nod"
@@ -47,6 +50,6 @@ FEEDS_NOH = "noh"
 FEEDS_DOMAINHOTLIST = "domainhotlist"
 FEEDS_DOMAINRDAP = "domainrdap"
 FEEDS_DOMAINDISCOVERY = "domaindiscovery"
-FEEDS_REALTIME_DOMAIN_RISK = "realtime_domain_risk"
+FEEDS_REALTIME_DOMAIN_RISK = "domainrisk"
 FEEDS_IPHOTLIST = "iphotlist"
 FEEDS_IPRISK = "iprisk"

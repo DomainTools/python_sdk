@@ -210,7 +210,7 @@ def hosting_history(
     ),
     out_file: typer.FileTextWrite = typer.Option(sys.stdout, "-o", "--out-file", help="Output file (defaults to stdout)"),
     no_verify_ssl: bool = typer.Option(
-        True,
+        False,
         "--no-verify-ssl",
         help="Skip verification of SSL certificate when making HTTPs API calls",
     ),

@@ -1693,4 +1693,77 @@ interactions:
     status:
       code: 200
       message: OK
+- request:
+    body: ''
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - gzip, deflate
+      connection:
+      - keep-alive
+      host:
+      - api.domaintools.com
+      user-agent:
+      - python-httpx/0.28.1
+    method: GET
+    uri: https://api.domaintools.com/v1/google.com/rdap/parsed/?app_name=Python_SDK_v3&app_version=3.0.0
+  response:
+    body:
+      string: !!binary |
+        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
+        AAA=
+    headers:
+      cache-control:
+      - no-store, no-cache, must-revalidate
+      content-encoding:
+      - gzip
+      content-security-policy:
+      - 'default-src * data: blob: ''unsafe-eval'' ''unsafe-inline'''
+      content-type:
+      - application/json
+      date:
+      - Thu, 12 Nov 2026 15:16:19 GMT
+      expires:
+      - Thu, 19 Nov 1981 08:52:00 GMT
+      pragma:
+      - no-cache
+      set-cookie:
+      - dtsession=bt2a6cts0ppes9bvf2q56l6h0o25pp3a2vjgfpd0k9p4169jpankmev8c9a94h3lq8r5lgcp3qirnhlvhd4apt5fglu71ck5981q9u4;
+        expires=Sat, 12-Dec-2026 15:16:18 GMT; Max-Age=2592000; path=/; SameSite=Lax;
+        domain=.domaintools.com; secure; HttpOnly
+      strict-transport-security:
+      - max-age=31536000; includeSubDomains
+      transfer-encoding:
+      - chunked
+      vary:
+      - Accept-Encoding
+      x-time:
+      - '62566'
+    status:
+      code: 200
+      message: OK
 version: 1

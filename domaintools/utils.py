@@ -1,7 +1,7 @@
 import re
 
 from datetime import datetime
-from typing import Optional
+from typing import Iterator, List, Optional, Sequence
 
 from domaintools.constants import Endpoint, OutputFormat
 
@@ -170,8 +170,53 @@ def get_pivots(data_obj, name, return_data=None, count=0, pivot_threshold=500):
         return return_data
 
 
+def chunk_list(items: Sequence, size: int) -> Iterator[List]:
+    """
+    Splits a sequence into consecutive chunks of at most `size` items each.
+    Useful for staying under per-request domain/item limits on bulk endpoints
+    such as iris_investigate or iris_enrich.
+    Args:
+        items: Sequence to split up.
+        size: Maximum number of items per chunk.
+
+    Returns: Generator yielding successive chunks (lists) of `items`.
+    """
+    if size <= 0:
+        raise ValueError("size must be a positive integer")
+
+    for i in range(0, len(items), size):
+        yield list(items[i : i + size])
+
+
 def convert_str_to_dateobj(string_date: str, date_format: Optional[str] = "%Y-%m-%d") -> datetime:
     return datetime.strptime(string_date, date_format)
+
+
+def validate_domain_or_ip(value: str) -> str:
+    """Reject values that contain URL structural characters.
+
+    Accepts bare FQDNs (example.com) and IP addresses (1.2.3.4, ::1).
+    Raises ValueError for full URLs, path segments, query strings, or fragments.
+    """
+    if not value:
+        raise ValueError("domain/IP must not be empty.")
+    if "://" in value:
+        raise ValueError(f"{value!r} looks like a URL — pass a bare domain or IP address without a scheme.")
+    if "/" in value:
+        raise ValueError(f"{value!r} contains a path separator — pass a bare domain or IP address.")
+    if "?" in value or "#" in value or "@" in value:
+        raise ValueError(f"{value!r} contains URL structural characters — pass a bare domain or IP address.")
+    return value
+
+
+def to_date_string(value):
+    """
+    Return value as a YYYY-MM-DD string if it is date-like (date, datetime, or any object with strftime); otherwise return value unchanged.
+    Time components are intentionally truncated — not suitable for date-time fields.
+    """
+    if hasattr(value, "strftime"):
+        return value.strftime("%Y-%m-%d")
+    return value
 
 
 def validate_feeds_parameters(params):

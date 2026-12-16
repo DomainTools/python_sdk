@@ -1,11 +1,12 @@
 import json
 import pytest
 
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 
 from tests.responses import iris_investigate_data
 from tests.responses.expected_data import prune_domaintools_expected
 from tests.settings import utils
+from domaintools.utils import to_date_string
 
 
 def test_get_domain_age():
@@ -116,7 +117,11 @@ def test_find_ips():
 
 def test_get_pivots():
     pivots = utils.get_pivots(iris_investigate_data.domaintools().get("results"), "")
-    assert pivots == [["IP ADDRESS", ("199.30.228.112", 4)], ["IP ASN", (17318, 111)], ["IP ISP", ("DomainTools LLC", 222)]]
+    assert pivots == [
+        ["IP ADDRESS", ("199.30.228.112", 4)],
+        ["IP ASN", (17318, 111)],
+        ["IP ISP", ("DomainTools LLC", 222)],
+    ]
 
 
 def test_validate_feeds_parameters_should_raise_error_if_no_required_params():
@@ -143,3 +148,76 @@ def test_validate_feeds_parameters_should_raise_error_if_asked_csv_format_for_do
         utils.validate_feeds_parameters(test_feeds_params)
 
     assert str(excinfo.value) == "csv format is not available in download API."
+
+
+class TestToDateString:
+    """to_date_string() coerces date-like objects to YYYY-MM-DD and passes other values through unchanged."""
+
+    def test_date_object_formatted(self):
+        """A date object is returned as a YYYY-MM-DD string."""
+        assert to_date_string(date(2024, 1, 2)) == "2024-01-02"
+
+    def test_datetime_truncated_to_date(self):
+        """A datetime object is truncated to its date part as a YYYY-MM-DD string."""
+        assert to_date_string(datetime(2024, 1, 2, 15, 30)) == "2024-01-02"
+
+    def test_string_passed_through(self):
+        """A string value is returned unchanged."""
+        assert to_date_string("2024-01-02") == "2024-01-02"
+
+    def test_none_passed_through(self):
+        """None is returned unchanged."""
+        assert to_date_string(None) is None
+
+    def test_dict_passed_through(self):
+        """A dict is returned unchanged (no strftime attribute)."""
+        d = {"year": 2024}
+        assert to_date_string(d) is d
+
+
+class TestValidateDomainOrIp:
+    """validate_domain_or_ip rejects URL-structured inputs and accepts bare domains/IPs."""
+
+    def test_accepts_fqdn(self):
+        assert utils.validate_domain_or_ip("example.com") == "example.com"
+
+    def test_accepts_subdomain(self):
+        assert utils.validate_domain_or_ip("sub.example.com") == "sub.example.com"
+
+    def test_accepts_ipv4(self):
+        assert utils.validate_domain_or_ip("1.2.3.4") == "1.2.3.4"
+
+    def test_accepts_ipv6(self):
+        assert utils.validate_domain_or_ip("::1") == "::1"
+
+    def test_rejects_url_scheme(self):
+        with pytest.raises(ValueError, match="URL"):
+            utils.validate_domain_or_ip("https://example.com")
+
+    def test_rejects_path_traversal(self):
+        with pytest.raises(ValueError, match="path separator"):
+            utils.validate_domain_or_ip("../admin")
+
+    def test_rejects_embedded_path(self):
+        with pytest.raises(ValueError, match="path separator"):
+            utils.validate_domain_or_ip("example.com/path")
+
+    def test_rejects_query_string(self):
+        with pytest.raises(ValueError, match="URL structural"):
+            utils.validate_domain_or_ip("example.com?foo=bar")
+
+    def test_rejects_fragment(self):
+        with pytest.raises(ValueError, match="URL structural"):
+            utils.validate_domain_or_ip("example.com#section")
+
+    def test_rejects_userinfo(self):
+        with pytest.raises(ValueError, match="URL structural"):
+            utils.validate_domain_or_ip("user@example.com")
+
+    def test_rejects_empty_string(self):
+        with pytest.raises(ValueError, match="must not be empty"):
+            utils.validate_domain_or_ip("")
+
+    def test_rejects_full_url_with_path_and_query(self):
+        with pytest.raises(ValueError, match="URL"):
+            utils.validate_domain_or_ip("https://example.com/../../v1/account?x=1")

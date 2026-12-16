@@ -141,9 +141,7 @@ class DocstringPatcher:
                 resolved_schema = {}
                 current_schema_for_props = schema
                 while "$ref" in current_schema_for_props or "$ref:" in current_schema_for_props:
-                    ref = current_schema_for_props.get("$ref") or current_schema_for_props.get(
-                        "$ref:"
-                    )
+                    ref = current_schema_for_props.get("$ref") or current_schema_for_props.get("$ref:")
                     if not ref:
                         break
                     current_schema_for_props = DocstringPatcher._resolve_ref(spec, ref)
@@ -178,9 +176,7 @@ class DocstringPatcher:
                 resolved_body_params = []
                 for param_def in body_level_params:
                     if "$ref" in param_def:
-                        resolved_body_params.append(
-                            DocstringPatcher._resolve_ref(spec, param_def["$ref"])
-                        )
+                        resolved_body_params.append(DocstringPatcher._resolve_ref(spec, param_def["$ref"]))
                     else:
                         resolved_body_params.append(param_def)
 
@@ -328,9 +324,7 @@ class DocstringPatcher:
                 lines.append(f"      Parameters (associated with this body):")
                 for param in body["parameters"]:
                     param_in = param.get("in", "N/A")
-                    lines.append(
-                        f"\n        **{param['name']}** ({param['type']}) [in: {param_in}]"
-                    )
+                    lines.append(f"\n        **{param['name']}** ({param['type']}) [in: {param_in}]")
                     lines.append(f"          Required:    {param['required']}")
                     lines.append(f"          Description: {param['description']}")
 

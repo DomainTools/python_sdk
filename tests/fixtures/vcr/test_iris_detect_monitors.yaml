@@ -2108,4 +2108,116 @@ interactions:
     status:
       code: 200
       message: OK
+- request:
+    body: ''
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - gzip, deflate
+      connection:
+      - keep-alive
+      host:
+      - api.domaintools.com
+      user-agent:
+      - python-httpx/0.28.1
+    method: GET
+    uri: https://api.domaintools.com/v1/iris-detect/monitors/?app_name=Python_SDK_v3&app_version=3.0.0&offset=0&order=desc
+  response:
+    body:
+      string: !!binary |
+        H4sIAAAAAAAAA72TUWvbMBDHv4te5whJlqxYTx3sqaMbhTBoSjGKfXHlWVYmyVm20u++WzPYRkv6
+        lL6I4/5/3Z1+6B5IDtmOTRvmKRMjCxK22wQYsoKMzjuMFMPYh8nlEBMxtw8kQ/TEEOvtzzARFG1u
+        75s0b1KObuqbvY3OZhcmtG/tmKAgk/WQIO4hNnBoxzkd1du7Aqsd8rOk67DBh4+fN4fLL8PNJTZp
+        I9gMXdPhiZpgQiyYWvB6xTXOaISgFWNclWs0z7vuhJkbKajWTJfstznlo8u22e3hT2LGQUgb/G4E
+        LPRP/80PFNyUoY/HN77LkDK/6IK3mA5hTBTvkcfiL6hofRvOCGoNg2Q39fCJvwiqWrB6wfiKV4aV
+        hmta1TVTy5dB/W8uNRW11MvqTUBBvofoZn9GVGE9qGt2NVx9fRWVMEJRqUol+OuohJGcllxJKd8E
+        VR9CP8IZQU3vv/vrXuy+9SeWT68EM5wbIWmFn0rrU8u3fDLX+K0oU1yU5RlB3T3+AuQqELTbBAAA
+    headers:
+      cache-control:
+      - no-store, no-cache, must-revalidate
+      content-encoding:
+      - gzip
+      content-security-policy:
+      - 'default-src * data: blob: ''unsafe-eval'' ''unsafe-inline'''
+      content-type:
+      - application/json
+      date:
+      - Thu, 12 Nov 2026 15:16:46 GMT
+      expires:
+      - Thu, 19 Nov 1981 08:52:00 GMT
+      pragma:
+      - no-cache
+      set-cookie:
+      - dtsession=3h0qs0c887t6p0h5snr0aho3gn0uiulm7hg2kt0kbtq585ssgvta3cgvn6uasoftj76orro0vkv25cbta0nknees7qnqu2vf6jv3c5u;
+        expires=Sat, 12-Dec-2026 15:16:46 GMT; Max-Age=2592000; path=/; SameSite=Lax;
+        domain=.domaintools.com; secure; HttpOnly
+      strict-transport-security:
+      - max-age=31536000; includeSubDomains
+      transfer-encoding:
+      - chunked
+      vary:
+      - Accept-Encoding
+      x-time:
+      - '100582'
+    status:
+      code: 200
+      message: OK
+- request:
+    body: ''
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - gzip, deflate
+      connection:
+      - keep-alive
+      host:
+      - api.domaintools.com
+      user-agent:
+      - python-httpx/0.28.1
+    method: GET
+    uri: https://api.domaintools.com/v1/iris-detect/monitors/?app_name=Python_SDK_v3&app_version=3.0.0&offset=0&order=desc&sort%5B%5D=domain_counts_discovered&sort%5B%5D=term
+  response:
+    body:
+      string: !!binary |
+        H4sIAAAAAAAAA73UXWvbMBQG4P+i2zlGn1asqw521dGNQhg0pRjFVhxltpRZcpIt5L/vJC5bxtoU
+        FrIbc6zzWsd6MN6h6KNuitL3LiLFE+Tn82CgxAlqbGuhEhjq1jsbfReQetyhaLoWKWTiwnS2bxG0
+        dSwXRehnIXbW1cVad1ZH6x08MNdNMAlyujXBdGvTFWZbNn0Yuo9PCey3jX8t2gpG+OlS3OO75d1X
+        GFJ2RkdTFRVcoUcxzUY4H2EyIZnCVFGRcsEEJVMI96vqbJiTlBHBOT+EQxxSuox2bZ4XengRVPp2
+        1RjYCBYr32rrBivo7ZAzG6TkOEGbw/Ehc1AzodTNYfTxrlxoVx/r/e8DzL7DztZFU3cD0rtoQiQ3
+        w4DofRNSGIz2yS9r3em29FeUnpolxw/58hN5U5opItMsz7EYvy3NFJMpzbkcZ5dKU0L/B3Xtfd2Y
+        K1K795v2vqarb/WL1HSExYjICcWKEEV5moG1lC9TD+HxMZyDdooFoYxdTJ1LJk+w5R/Y9ASbXfhd
+        t/qHd1fE/vDx82x7+2X5cHsGO58QCf85RWmaYUwEO4c9hIniNJUSS4YvxWZcZKfY7NUvm/wL9tP+
+        J3X20T3mBQAA
+    headers:
+      cache-control:
+      - no-store, no-cache, must-revalidate
+      content-encoding:
+      - gzip
+      content-security-policy:
+      - 'default-src * data: blob: ''unsafe-eval'' ''unsafe-inline'''
+      content-type:
+      - application/json
+      date:
+      - Thu, 12 Nov 2026 15:16:47 GMT
+      expires:
+      - Thu, 19 Nov 1981 08:52:00 GMT
+      pragma:
+      - no-cache
+      set-cookie:
+      - dtsession=vr4d1oc2e6rekre22av3phpqqovoh047ie5lohg8ohc2g1oq8jtd2bkgkssita527j5ge3k2nopn5h8645hdet29i8gdmmdtil67fpn;
+        expires=Sat, 12-Dec-2026 15:16:47 GMT; Max-Age=2592000; path=/; SameSite=Lax;
+        domain=.domaintools.com; secure; HttpOnly
+      strict-transport-security:
+      - max-age=31536000; includeSubDomains
+      transfer-encoding:
+      - chunked
+      vary:
+      - Accept-Encoding
+      x-time:
+      - '388929'
+    status:
+      code: 200
+      message: OK
 version: 1
