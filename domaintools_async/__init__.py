@@ -75,8 +75,8 @@ class AsyncResults(Results):
                 return await session.post(url=self.url, data=post_data, headers=headers)
         elif self.product in ["iris-detect-manage-watchlist-domains"]:
             patch_data = self.kwargs.copy()
-            patch_data.update(self.api.extra_request_params, headers=headers)
-            return await session.patch(url=self.url, json=patch_data)
+            patch_data.update(self.api.extra_request_params)
+            return await session.patch(url=self.url, json=patch_data, headers=headers)
         else:
             parameters = session_params_and_headers.get("parameters")
             return await session.get(
