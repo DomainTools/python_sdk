@@ -2,7 +2,7 @@ from typing import Optional, Union
 
 from importlib.metadata import version as _pkg_version
 
-_sdk_version = _pkg_version("domaintools_api")
+_sdk_version = _pkg_version("domaintools_python_sdk")
 from domaintools.auth.dt_auth import AuthMode, DTAuth
 from domaintools.clients import (
     METHOD_REGISTRY,
@@ -63,7 +63,7 @@ class API:
         always_sign_api_key: Optional[bool] = None,
         header_authentication: Optional[bool] = None,
         key_sign_hash: str = "sha256",
-        app_name: str = "Python_SDK_v3",
+        app_name: str = "Python_SDK",
         app_version: str = _sdk_version,
         api_url: Optional[str] = None,
         api_port: Optional[int] = None,

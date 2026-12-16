@@ -2,7 +2,7 @@
 
 from importlib.metadata import version as _pkg_version
 
-__version__ = _pkg_version("domaintools_api")
+__version__ = _pkg_version("domaintools_python_sdk")
 
 from domaintools.api import API
 from domaintools.auth.dt_auth import AuthMode, DTAuth

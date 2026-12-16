@@ -3,7 +3,7 @@ requires = ["setuptools>=61"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "domaintools_api"
+name = "domaintools_python_sdk"
 dependencies = [
     "httpx==0.28.1",
     "pyyaml",
@@ -12,7 +12,7 @@ dependencies = [
 ]
 requires-python = ">= 3.9"
 authors = [{ name = "DomainTools", email = "integrations@domaintools.com" }]
-description = "DomainTools Official Python API"
+description = "DomainTools Official Python SDK"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -31,10 +31,10 @@ classifiers = [
     "Topic :: Software Development :: Libraries",
     "Topic :: Utilities",
 ]
-version = "3.0.0"
+version = "1.0.0"
 
 [project.urls]
-Homepage = "https://github.com/domaintools/python_api"
+Homepage = "https://github.com/DomainTools/python_sdk"
 
 
 [project.scripts]

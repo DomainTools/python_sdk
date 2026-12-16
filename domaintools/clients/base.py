@@ -10,7 +10,7 @@ import httpx
 
 from importlib.metadata import version as _pkg_version
 
-_sdk_version = _pkg_version("domaintools_api")
+_sdk_version = _pkg_version("domaintools_python_sdk")
 from domaintools.auth.dt_auth import AuthMode, DTAuth
 from domaintools.constants import RTTF_PRODUCTS_LIST, SPECS_MAPPING
 from domaintools.exceptions import RateLimitConfigurationError, ServiceException, ServiceUnavailableException
@@ -87,7 +87,7 @@ class BaseClient:
         verify_ssl: Union[str, bool] = True,
         rate_limit: bool = True,
         proxy_url: Optional[str] = None,
-        app_name: str = "Python_SDK_v3",
+        app_name: str = "Python_SDK",
         app_version: str = _sdk_version,
         api_url: Optional[str] = None,
         api_port: Optional[int] = None,

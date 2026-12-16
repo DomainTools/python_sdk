@@ -18,7 +18,7 @@ from domaintools.cli.utils import get_file_extension
 from domaintools.exceptions import ServiceException
 from importlib.metadata import version as _pkg_version
 
-_sdk_version = _pkg_version("domaintools_api")
+_sdk_version = _pkg_version("domaintools_python_sdk")
 
 
 class DTCLICommand:

@@ -1,16 +1,16 @@
-![domaintools](https://github.com/DomainTools/python_api/raw/main/artwork/logo.png)
+![domaintools](https://github.com/DomainTools/python_sdk/raw/main/artwork/logo.png)
 ===================
 
-[![PyPI version](https://badge.fury.io/py/domaintools_api.svg)](http://badge.fury.io/py/domaintools_api)
-[![CI Status](https://github.com/domaintools/python_api/workflows/Tests/badge.svg)](https://github.com/domaintools/python_api/actions)
-[![Coverage Status](https://coveralls.io/repos/github/DomainTools/python_api/badge.svg?branch=main)](https://coveralls.io/github/DomainTools/python_api?branch=main)
-[![License](https://img.shields.io/github/license/mashape/apistatus.svg)](https://pypi.python.org/pypi/domaintools_api/)
+[![PyPI version](https://badge.fury.io/py/domaintools_python_sdk.svg)](http://badge.fury.io/py/domaintools_python_sdk)
+[![CI Status](https://github.com/DomainTools/python_sdk/workflows/Tests/badge.svg)](https://github.com/DomainTools/python_sdk/actions)
+[![Coverage Status](https://coveralls.io/repos/github/DomainTools/python_sdk/badge.svg?branch=main)](https://coveralls.io/github/DomainTools/python_sdk?branch=main)
+[![License](https://img.shields.io/github/license/mashape/apistatus.svg)](https://pypi.python.org/pypi/domaintools_python_sdk/)
 
-DomainTools Official Python API
+DomainTools Official Python SDK
 
-![domaintools Example](https://github.com/DomainTools/python_api/raw/main/artwork/example.gif)
+![domaintools Example](https://github.com/DomainTools/python_sdk/raw/main/artwork/example.gif)
 
-The DomainTools Python API Wrapper provides an interface to work with our cybersecurity and related data tools provided by our Iris Investigate™, Iris Enrich™, and Iris Detect™ products. It is actively maintained and may be downloaded via <a href="https://github.com/DomainTools/python_api">GitHub</a> or <a href="https://pypi.org/project/domaintools-api/">PyPI</a>. See the included README file, the examples folder, and API documentation (https://app.swaggerhub.com/apis-docs/DomainToolsLLC/DomainTools_APIs/1.0#) for more info.
+The DomainTools Python SDK provides an interface to work with our cybersecurity and related data tools provided by our Iris Investigate™, Iris Enrich™, and Iris Detect™ products. It is actively maintained and may be downloaded via <a href="https://github.com/DomainTools/python_sdk">GitHub</a> or <a href="https://pypi.org/project/domaintools-python-sdk/">PyPI</a>. See the included README file, the examples folder, and API documentation (https://app.swaggerhub.com/apis-docs/DomainToolsLLC/DomainTools_APIs/1.0#) for more info.
 
 Installing the DomainTools API
 ===================
@@ -18,7 +18,7 @@ Installing the DomainTools API
 To install the API run
 
 ```bash
-pip install domaintools_api --upgrade
+pip install domaintools_python_sdk --upgrade
 ```
 
 Ideally, within a virtual environment.
@@ -329,7 +329,7 @@ See [docs/certs.md](docs/certs.md) for full parameter reference, the complete Ce
 Using the API Asynchronously
 ===================
 
-![domaintools Async Example](https://github.com/DomainTools/python_api/raw/main/artwork/example_async.gif)
+![domaintools Async Example](https://github.com/DomainTools/python_sdk/raw/main/artwork/example_async.gif)
 
 The DomainTools API automatically supports async usage:
 
@@ -361,9 +361,9 @@ title = profile['website_data']['title']
 Interacting with the API via the command line client
 ===================
 
-![domaintools CLI Example](https://github.com/DomainTools/python_api/raw/main/artwork/example_cli.gif)
+![domaintools CLI Example](https://github.com/DomainTools/python_sdk/raw/main/artwork/example_cli.gif)
 
-Immediately after installing `domaintools_api` with pip, a `domaintools` command line client will become available to you:
+Immediately after installing `domaintools_python_sdk` with pip, a `domaintools` command line client will become available to you:
 
 ```bash
 domaintools --help
@@ -403,7 +403,7 @@ API_KEY
 Python Version Support Policy
 ===================
 
-Please see the [supported versions](https://github.com/DomainTools/python_api/raw/main/PYTHON_SUPPORT.md) document
+Please see the [supported versions](https://github.com/DomainTools/python_sdk/raw/main/PYTHON_SUPPORT.md) document
 for the DomainTools Python support policy.
 
 
