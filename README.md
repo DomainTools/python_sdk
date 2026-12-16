@@ -10,18 +10,20 @@ DomainTools Official Python SDK
 
 ![domaintools Example](https://github.com/DomainTools/python_sdk/raw/main/artwork/example.gif)
 
-The DomainTools Python SDK provides an interface to work with our cybersecurity and related data tools provided by our Iris Investigate™, Iris Enrich™, and Iris Detect™ products. It is actively maintained and may be downloaded via <a href="https://github.com/DomainTools/python_sdk">GitHub</a> or <a href="https://pypi.org/project/domaintools-python-sdk/">PyPI</a>. See the included README file, the examples folder, and API documentation (https://docs.domaintools.com/api/) for more info.
+The DomainTools Python SDK provides an interface to work with our cybersecurity and related data tools provided by our Iris Investigate™, Iris Enrich™, and Iris Detect™ products. It is actively maintained and may be downloaded via <a href="https://github.com/DomainTools/python_sdk">GitHub</a> or <a href="https://pypi.org/project/domaintools-python-sdk/">PyPI</a>. See the included README file, the examples folder, and the [SDK](https://docs.domaintools.com/python-sdk/) and [API](https://docs.domaintools.com/api/) documentation for more info.
 
-Installing the DomainTools API
+Installing the DomainTools Python SDK
 ===================
 
-To install the API run
+To install the SDK, run:
 
 ```bash
 pip install domaintools_python_sdk --upgrade
 ```
 
 Ideally, within a virtual environment.
+
+If the environment already has the Legacy Python SDK (`domaintools_api`), uninstall it first or use a new virtual environment. Both packages install the `domaintools` Python module and the `domaintools` command.
 
 
 Using the API
@@ -51,7 +53,7 @@ feeds.nod(after='-60')
 domains.domain_profile('domaintools.com')
 ```
 
-Pass `None` as the username if you are only using header-authenticated endpoints (e.g. RTTF feeds):
+The username is needed only for HMAC signing (see the Authentication section). With the default header authentication, you can pass `None` as the username:
 
 ```python
 from domaintools import DTAuth, FeedsAPI
@@ -60,7 +62,7 @@ auth  = DTAuth(None, KEY)
 feeds = FeedsAPI(auth)
 ```
 
-> **Legacy:** The umbrella `API` class is still fully supported. It creates all product clients under the hood and proxies every endpoint method, so existing code requires no changes. See [docs/migration.md](docs/migration.md) for a full upgrade guide from `domaintools_api`.
+> **The `API` class:** The umbrella `API` class creates all product clients and exposes every endpoint method directly. Flat calls written for the Legacy SDK, such as `api.iris_enrich()`, still work. Some calls and authentication options changed. See [Migrate from the Legacy Python SDK](https://docs.domaintools.com/python-sdk/migration/).
 >
 > ```python
 > from domaintools import API
@@ -145,28 +147,9 @@ If any API call is unsuccessful, one of the exceptions defined in `domaintools.e
 ```python-traceback
 api.domain_profile('notvalid').data()
 
-
----------------------------------------------------------------------------
-BadRequestException                       Traceback (most recent call last)
-<ipython-input-3-f9e22e2cf09d> in <module>()
-----> 1 api.domain_profile('google').data()
-
-/home/tcrosley/projects/external/python_api/venv/lib/python3.5/site-packages/domaintools-0.0.1-py3.5.egg/domaintools/base_results.py in data(self)
-     25                 self.api._request_session = Session()
-     26             results = self.api._request_session.get(self.url, params=self.kwargs)
----> 27             self.status = results.status_code
-     28             if self.kwargs.get('format', 'json') == 'json':
-     29                 self._data = results.json()
-
-/home/tcrosley/projects/external/python_api/venv/lib/python3.5/site-packages/domaintools-0.0.1-py3.5.egg/domaintools/base_results.py in status(self, code)
-     44
-     45         elif code == 400:
----> 46             raise BadRequestException()
-     47         elif code == 403:
-     48             raise NotAuthorizedException()
-
-BadRequestException:
-
+Traceback (most recent call last):
+  ...
+domaintools.exceptions.BadRequestException: We could not understand your request. It may be missing important parameters or is simply malformed. Consult the API documentation for more details.
 ```
 
 the exception will contain the status code and the reason for the exception:
@@ -273,7 +256,7 @@ Pagination parameters (`page_size`, `sort_by`, `position`) are supported alongsi
 results = api.iris_investigate(irisql=query, page_size=50, sort_by="risk_score", position=0)
 ```
 
-When `irisql` is set, any domain or filter parameters passed alongside it are silently ignored. IrisQL uses header-based authentication (`X-Api-Key`) automatically.
+When `irisql` is set, any domain or filter parameters passed alongside it are ignored. IrisQL uses header-based authentication (`X-Api-Key`) automatically.
 
 Auto-pagination
 ===================
@@ -309,7 +292,7 @@ The Certificate API lets you search certificate transparency data using CertsQL 
 from domaintools.auth.dt_auth import DTAuth
 from domaintools.clients.certs import CertsAPI
 
-client = CertsAPI(DTAuth(None, "your_api_key"))  # no username needed
+client = CertsAPI(DTAuth(None, "YOUR_API_KEY"))  # no username needed
 
 # Search — query must begin with '# CertsQL-1.0'
 query = "# CertsQL-1.0\nsubject_organization equals \"Example Corp\""
@@ -332,7 +315,7 @@ Using the API Asynchronously
 
 ![domaintools Async Example](https://github.com/DomainTools/python_sdk/raw/main/artwork/example_async.gif)
 
-The DomainTools API automatically supports async usage:
+The SDK automatically supports async usage:
 
 ```python
 search_results = await api.iris_enrich('domaintools.com')
@@ -342,7 +325,7 @@ There is built-in support for async context managers:
 
 ```python
 async with api.iris_enrich('domaintools.com') as search_results:
-    # do things
+    print(search_results['results'])
 ```
 
 And direct async for loops:
@@ -379,7 +362,7 @@ domaintools iris_investigate --domains domaintools.com -u $TEST_USER -k $TEST_KE
 Optionally, you can specify the desired format (html, xml, json, or list) of the results:
 
 ```bash
-domaintools domain_search google --max_length 10 -u $TEST_USER -k $TEST_KEY -f html
+domaintools domain_search --query google --max-length 10 -u $TEST_USER -k $TEST_KEY -f html
 ```
 
 IrisQL queries are supported via the `--irisql` flag on `iris_investigate`. The query must begin with `# IrisQL-1.0` on its own line:
@@ -404,14 +387,14 @@ API_KEY
 Python Version Support Policy
 ===================
 
-Please see the [supported versions](https://github.com/DomainTools/python_sdk/raw/main/PYTHON_SUPPORT.md) document
+Please see the [supported versions](https://github.com/DomainTools/python_sdk/blob/main/PYTHON_SUPPORT.md) document
 for the DomainTools Python support policy.
 
 
 Authentication
 ===================
 
-The wrapper supports two authentication modes:
+The SDK supports two authentication modes:
 
 | Mode | How to select | Params sent |
 |---|---|---|
@@ -421,7 +404,7 @@ The wrapper supports two authentication modes:
 All product clients default to `HEADER`. To use HMAC pass `always_sign_api_key=True` to `API`, or set `auth_mode=AuthMode.HMAC` on a sub-client directly:
 
 ```python
-# All clients use HMAC
+# HMAC for all clients except api.certs; IrisQL requests still use the X-Api-Key header
 api = API(USERNAME, KEY, always_sign_api_key=True)
 
 # Single sub-client uses HMAC
@@ -492,7 +475,7 @@ The feed methods accept the following parameters, grouped by purpose. Availabili
 #### Filter Parameters
 
 - `domain`: Filter for an exact domain or a substring contained within a domain by prefixing or suffixing your substring with `*`.
-- `overall_min`, `malware_min`, `phishing_min`, `spam_min`, `proximity_min`: Integer risk score thresholds (range `1` to `99`, optional). Available on the `realtime_domain_risk` and `domainhotlist` feeds only. When multiple are supplied they act as a logical AND — a domain must meet ALL specified thresholds to be returned.
+- `overall_min`, `malware_min`, `phishing_min`, `spam_min`, `proximity_min`: Integer risk score thresholds (range `1` to `99`, optional). Available on the `domainrisk` and `domainhotlist` feeds only. When multiple are supplied they act as a logical AND — a domain must meet ALL specified thresholds to be returned.
 
     ```python
     api = API(USERNAME, KEY)
@@ -521,8 +504,8 @@ The feed methods accept the following parameters, grouped by purpose. Availabili
 These parameters are only accepted when `endpoint="download"`. They are ignored for the `feed` endpoint.
 
 - `limit`: Maximum number of files to return in the response.
-- `page`: Zero-indexed page of results to return. Available on `realtime_domain_risk`, `domainhotlist`, `iphotlist`, and `iprisk`.
-- `prefix`: Filter files by date prefix (e.g. `"2026-08-"`). Available on `realtime_domain_risk`, `domainhotlist`, `iphotlist`, and `iprisk`.
+- `page`: Zero-indexed page of results to return. Available on `domainrisk`, `domainhotlist`, `iphotlist`, and `iprisk`.
+- `prefix`: Filter files by date prefix (e.g. `"2026-08-"`). Available on `domainrisk`, `domainhotlist`, `iphotlist`, and `iprisk`.
 
 ```python
 api = API(USERNAME, KEY)
@@ -531,7 +514,7 @@ api.iphotlist(endpoint="download", limit=10, page=0, prefix="2026-08-")
 
 ## Handling iterative response from RTTF endpoints:
 
-Since we may be dealing with large feeds datasets, the python wrapper uses `generator` for efficient memory handling. Therefore, we need to iterate through the `generator` if we're accessing the partial results of the feeds data.
+Since we may be dealing with large feeds datasets, the SDK uses a `generator` for efficient memory handling. Therefore, we need to iterate through the `generator` if we're accessing the partial results of the feeds data.
 
 ### Single request because the requested data is within the maximum result:
 ```python
@@ -540,26 +523,26 @@ from domaintools import API
 api = API(USERNAME, KEY)
 results = api.nod(sessionID="my-session-id", after=-60)
 
-for result in results.response() # generator that holds NOD feeds data for the past 60 seconds and is expected to request only once
-    # do things to result
+for result in results.response():  # generator that holds NOD feeds data for the past 60 seconds and is expected to request only once
+    pass  # do things to result
 ```
 
-## Multiple requests because the requested data is more than the maximum result per request:
+### Multiple requests because the requested data is more than the maximum result per request:
 ```python
 from domaintools import API
 
 api = API(USERNAME, KEY)
 results = api.nod(sessionID="my-session-id", after=-7200)
 
-for partial_result in results.response() # generator that holds NOD feeds data for the past 2 hours and is expected to request multiple times
-    # do things to partial_result
+for partial_result in results.response():  # generator that holds NOD feeds data for the past 2 hours and is expected to request multiple times
+    pass  # do things to partial_result
 ```
 
 
 Running E2E Tests Locally
 ===================
 For now, e2e tests only covers proxy and ssl testing. We are expected to broaden our e2e tests to other scenarios moving forward.
-To add more e2e tests, put these in the `../tests/e2e` folder.
+To add more e2e tests, put these in the `tests/e2e` folder.
 
 ## Preparation
 - Create virtual environment.
@@ -583,12 +566,12 @@ To add more e2e tests, put these in the `../tests/e2e` folder.
 
 - Export api credentials to use.
     ```bash
-        export TEST_USER=<user-key>
-        export TEST_KEY=<api-key>
+        export TEST_USER=YOUR_API_USERNAME
+        export TEST_KEY=YOUR_API_KEY
     ```
 - Run unit tests.
     ```bash
-        tox -e
+        tox
     ```
 
 ## Run the end-to-end test script
