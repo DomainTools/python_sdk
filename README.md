@@ -10,7 +10,7 @@ DomainTools Official Python SDK
 
 ![domaintools Example](https://github.com/DomainTools/python_sdk/raw/main/artwork/example.gif)
 
-The DomainTools Python SDK provides an interface to work with our cybersecurity and related data tools provided by our Iris Investigate™, Iris Enrich™, and Iris Detect™ products. It is actively maintained and may be downloaded via <a href="https://github.com/DomainTools/python_sdk">GitHub</a> or <a href="https://pypi.org/project/domaintools-python-sdk/">PyPI</a>. See the included README file, the examples folder, and API documentation (https://app.swaggerhub.com/apis-docs/DomainToolsLLC/DomainTools_APIs/1.0#) for more info.
+The DomainTools Python SDK provides an interface to work with our cybersecurity and related data tools provided by our Iris Investigate™, Iris Enrich™, and Iris Detect™ products. It is actively maintained and may be downloaded via <a href="https://github.com/DomainTools/python_sdk">GitHub</a> or <a href="https://pypi.org/project/domaintools-python-sdk/">PyPI</a>. See the included README file, the examples folder, and API documentation (https://docs.domaintools.com/api/) for more info.
 
 Installing the DomainTools API
 ===================
